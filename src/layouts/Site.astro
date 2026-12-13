@@ -67,7 +67,14 @@ const ogImage = Astro.site ? new URL(image, Astro.site).toString() : image
     <header class="site-header">
       <div class="container bar">
         <a class="brand" href="/" aria-label="Halo0sama 首页">
-          <Icon name="cat" size={40} />
+          <img
+            class="brand-mark"
+            src="/brand-mark.webp"
+            alt=""
+            width="42"
+            height="42"
+            decoding="async"
+          />
           Halo0sama
         </a>
         <nav aria-label="主导航">
@@ -108,7 +115,14 @@ const ogImage = Astro.site ? new URL(image, Astro.site).toString() : image
     <footer>
       <div class="container footer-in">
         <a href="/" class="brand">
-          <Icon name="cat" size={30} />
+          <img
+            class="brand-mark"
+            src="/brand-mark.webp"
+            alt=""
+            width="32"
+            height="32"
+            decoding="async"
+          />
           Halo0sama
         </a>
         <small>© {new Date().getFullYear()} Halo0sama · Engineering never lies.</small>
@@ -157,6 +171,8 @@ const ogImage = Astro.site ? new URL(image, Astro.site).toString() : image
                 p.repo,
                 p.intro,
                 p.platform,
+                p.started,
+                p.started.slice(0, 7),
                 ...p.tags,
                 p.repo ? '已公开' : '未发布',
                 p.fork ? '社区分支' : '',

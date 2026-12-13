@@ -267,6 +267,19 @@
   border-radius: 24%;
   filter: drop-shadow(0 3px 4px #11274722);
 }
+.started-pill {
+  font:
+    600 12px/1 ui-monospace,
+    'SFMono-Regular',
+    monospace;
+  letter-spacing: 0.02em;
+  color: var(--soft);
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--copy) 6%, transparent);
+  border: 1px solid color-mix(in srgb, var(--copy) 14%, transparent);
+  font-variant-numeric: tabular-nums;
+}
 .platform img.icon-light-bg,
 .related-top img.icon-light-bg {
   background: #f9fbff;

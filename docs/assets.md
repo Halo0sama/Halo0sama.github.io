@@ -2,7 +2,7 @@
 
 ## 项目范围
 
-站点共收录 **30 件作品**（含 **16 个公开 GitHub 仓库** 与 14 件本地在研/未公开发布作品），按「云雀系列」「实用工具」「游戏」「创意实验」四个集合组织。多端作品中尚未开源的子端（如净听 Android 版、云雀灵感闪现 macOS 版）以角标明确标注。
+站点共收录 **30 件作品**（含 **16 个公开 GitHub 仓库** 与 14 件本地在研/未公开发布作品），按「云雀系列」「实用工具」「游戏」「创意实验」四个集合组织。多端作品中尚未开源的子端（如净听 Android 版、云雀灵感闪现 macOS 版）以角标明确标注，每件作品均标明自本地/首次提交溯源的动工日期。
 
 ## 图标、预览与画廊素材
 
@@ -13,4 +13,4 @@
 
 ## 个人信息与首页背景
 
-头像取自 GitHub 公开头像，个人简介沿用 “Engineering never lies.”。首页像素风日出云海背景 [sunrise.webp](../public/art/sunrise.webp) 仅作为站点装饰，夜间模式由 CSS 滤镜与调色调和。
+头像采用《光·遇》太阳与云海高清重绘版 [avatar.jpg](../public/avatar.jpg)（`1024×1024`），全局导航、页脚与网页标签徽标为配套手绘云山旭日线稿 [brand-mark.webp](../public/brand-mark.webp) / [favicon.svg](../public/favicon.svg)。个人简介沿用 “Engineering never lies.”。首页背景分设日间 [sunrise.webp](../public/art/sunrise.webp) 与夜间专属夜景 [night.webp](../public/art/night.webp)，随深浅色主题无缝切换。

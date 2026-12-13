@@ -294,6 +294,7 @@ try {
     assert.equal(await page.locator('nav.crumb').count(), 1, id + ' missing nav.crumb')
     assert.equal(await page.locator('nav.siblings').count(), 1, id + ' missing nav.siblings')
     assert.equal(await page.locator('.motif').count(), 1, id + ' missing project motif')
+    assert.equal(await page.locator('.started-pill').count(), 1, id + ' missing started date pill')
     assert.ok((await page.locator('.specs-bar .spec-item').count()) >= 3, id + ' missing specs')
     assert.equal(
       await page.locator('.bespoke-stage[data-showcase="' + id + '"]').count(),

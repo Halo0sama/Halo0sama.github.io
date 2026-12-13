@@ -73,6 +73,9 @@ const displayPlatform = p.localEdition
             <div class="platform">
               {icon && <img src={icon} alt="" width="48" height="48" decoding="async" />}
               <span>{displayPlatform}</span>
+              <time class="started-pill" datetime={p.started.replace(/\./g, '-')}>
+                始于 {p.started}
+              </time>
               {p.localEdition && <span class="edition-badge">{p.localEdition} 版未发布</span>}
               {!p.repo && <span class="status draft">未发布</span>}
               {p.fork && <span class="status fork">社区分支</span>}

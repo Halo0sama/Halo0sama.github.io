@@ -150,10 +150,22 @@ nav,
   height: 78px;
 }
 .brand {
-  gap: 11px;
+  gap: 10px;
   font: 400 33px/1 var(--display);
   white-space: nowrap;
   transition: transform 160ms ease;
+}
+.brand-mark {
+  display: block;
+  flex: none;
+  object-fit: contain;
+  filter: brightness(0) saturate(100%) invert(13%) sepia(32%) saturate(1600%) hue-rotate(196deg)
+    brightness(95%) contrast(96%);
+  transition: filter 180ms ease;
+}
+[data-theme='dark'] .brand-mark,
+.home .site-header:not(.scrolled) .brand-mark {
+  filter: brightness(0) invert(1);
 }
 .brand:hover {
   transform: translateY(-1px);
@@ -300,6 +312,9 @@ nav a:hover,
   color: white;
   border-bottom: 3px solid var(--navy);
 }
+[data-theme='dark'] .hero {
+  background: #07103b;
+}
 .sky,
 .hero:after {
   position: absolute;
@@ -310,6 +325,19 @@ nav a:hover,
   object-fit: cover;
   object-position: 56% 62%;
 }
+.sky {
+  transition: opacity 280ms ease;
+}
+.sky-night {
+  opacity: 0;
+  pointer-events: none;
+}
+[data-theme='dark'] .sky-day {
+  opacity: 0;
+}
+[data-theme='dark'] .sky-night {
+  opacity: 1;
+}
 .hero:after {
   content: '';
   z-index: -1;
@@ -319,11 +347,16 @@ nav a:hover,
 }
 [data-theme='dark'] .hero:after {
   background:
-    linear-gradient(180deg, #030a36b0, #34258235 65%, #130e3766),
-    linear-gradient(80deg, #00123cab, transparent 70%);
+    linear-gradient(180deg, #03092858 0%, transparent 28%),
+    linear-gradient(96deg, #040a2c96 0%, #040a2c38 44%, transparent 68%);
 }
-[data-theme='dark'] .sky {
-  filter: saturate(0.8) hue-rotate(19deg) brightness(0.76);
+[data-theme='dark'] .hero h1 {
+  text-shadow:
+    0 5px 0 #0b1952,
+    3px 6px 0 #0b1952;
+}
+[data-theme='dark'] .greeting {
+  text-shadow: 2px 3px 0 #0b1952;
 }
 .hero-text {
   position: relative;

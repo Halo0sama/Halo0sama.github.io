@@ -95,12 +95,20 @@ const benchFilters = [
   <link rel="preload" as="image" href="/art/sunrise.webp" slot="head" />
   <section class="hero" aria-label="个人简介">
     <img
-      class="sky"
+      class="sky sky-day"
       src="/art/sunrise.webp"
       fetchpriority="high"
       width="2042"
       height="770"
       alt=""
+    />
+    <img
+      class="sky sky-night"
+      src="/art/night.webp"
+      width="2022"
+      height="778"
+      alt=""
+      decoding="async"
     />
     <div class="container hero-text">
       <div class="greeting">
@@ -111,6 +119,7 @@ const benchFilters = [
         <Icon name="stars" size={52} />
       </h1>
       <p>Engineering never lies.</p>
+      <p class="hero-note">用软件很挑剔——遇到痛点就改造，工具不顺手就亲手造一个顺手的。</p>
       <div class="actions">
         <a class="pixel-button primary" href="#projects">
           浏览作品
@@ -176,6 +185,9 @@ const benchFilters = [
               </span>
               <span class="commit-plat">
                 {collections[p.collection]} · {displayPlatform(p)}
+                <time class="card-date" datetime={p.started.replace(/\./g, '-')}>
+                  {p.started}
+                </time>
               </span>
             </div>
             <div class="commit-head">
@@ -260,7 +272,7 @@ const benchFilters = [
             <img src={iconFor(skylarkHub.id)} alt="" width="64" height="64" decoding="async" />
           )}
           <div>
-            <span class="hub-badge">本地 AI 中枢</span>
+            <span class="hub-badge">本地 AI 中枢 · {skylarkHub.started}</span>
             <h3>{skylarkHub.title}</h3>
             <p>{skylarkHub.intro}</p>
           </div>
@@ -278,6 +290,9 @@ const benchFilters = [
             <div class="orbit-node-body">
               <div class="orbit-node-top">
                 <h4>{sat.title.replace('云雀 · ', '')}</h4>
+                <time class="orbit-date" datetime={sat.started.replace(/\./g, '-')}>
+                  {sat.started}
+                </time>
                 <span class="orbit-dot" aria-hidden="true" />
               </div>
               <p>{sat.intro}</p>
@@ -348,7 +363,10 @@ const benchFilters = [
                   <div>
                     <h3>{g.title}</h3>
                     <div class="game-plat">
-                      {g.platform}
+                      {g.platform} ·{' '}
+                      <time class="game-date" datetime={g.started.replace(/\./g, '-')}>
+                        {g.started}
+                      </time>
                       {!g.repo ? ' · 未发布' : ''}
                     </div>
                   </div>
@@ -421,6 +439,9 @@ const benchFilters = [
               </div>
               <div class="tool-meta">
                 <span>{displayPlatform(t)}</span>
+                <time class="card-date" datetime={t.started.replace(/\./g, '-')}>
+                  {t.started}
+                </time>
                 {t.localEdition && <span class="status draft">{t.localEdition} 版未发布</span>}
                 {!t.repo && <span class="status draft">未发布</span>}
               </div>
@@ -484,6 +505,9 @@ const benchFilters = [
                   <h3>{l.title}</h3>
                   <div class="lab-plat">
                     <span>{l.platform}</span>
+                    <time class="card-date" datetime={l.started.replace(/\./g, '-')}>
+                      {l.started}
+                    </time>
                     {l.live && <span class="lab-live">可在线体验</span>}
                     {!l.repo && <span class="status draft">原型</span>}
                   </div>
@@ -573,6 +597,9 @@ const benchFilters = [
               <div class="card-title-group">
                 <div class="card-meta">
                   <span>{displayPlatform(p)}</span>
+                  <time class="card-date" datetime={p.started.replace(/\./g, '-')}>
+                    {p.started}
+                  </time>
                   {p.localEdition && <span class="status draft">{p.localEdition} 版未发布</span>}
                   {!p.repo && <span class="status draft">未发布</span>}
                   {p.fork && <span class="status fork">社区分支</span>}
@@ -619,10 +646,10 @@ const benchFilters = [
         decoding="async"
       />
       <div class="outro-copy">
-        <h2>关于 Halo0sama</h2>
+        <h2>挑剔，是造软件的起点</h2>
         <p>
-          热衷于用工程解决自己反复遇到的真实问题——从云雀本地 AI
-          协同生态、无损音频与系统级工具，到会进化的坦克游戏、Minecraft 破高巨构与液光硬件原型。
+          用软件向来挑剔，有痛点就忍不住动手改造，找不到顺手的工具干脆亲手造一个——从云雀本地 AI
+          协同生态、无损音频与系统级工具，到会进化的坦克对战、Minecraft 破高巨构与液光硬件原型。
         </p>
       </div>
       <div class="outro-actions">

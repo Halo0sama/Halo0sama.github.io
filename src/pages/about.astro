@@ -43,8 +43,8 @@ const summary = [
         </h1>
         <blockquote>Engineering never lies.</blockquote>
         <p>
-          我做 Android 和 macOS
-          应用，也写浏览器扩展、折腾音频和硬件。这里收录了我公开的项目，也给正在做的作品留了位置。
+          我写 Android 与 macOS
+          原生应用，也做浏览器扩展、独立游戏、音频链路和硬件原型。这里收录了我已经公开的仓库，也给仍在打磨中的本机作品留了位置。
         </p>
         <dl class="facts" aria-label="作品概览">
           {summary.map((item) => (
@@ -64,6 +64,15 @@ const summary = [
         </div>
       </div>
     </div>
+
+    <aside class="manifesto" aria-label="创作理念">
+      <div class="manifesto-kicker">WHY I BUILD · 挑剔即起点</div>
+      <h2>挑剔，是我造软件的动力。</h2>
+      <p>
+        我对日常用到的软件向来很挑剔——多一次多余的切换、一次悄无声息的采样率劣化、或是一个别扭的交互细节，都会让我坐立不安。遇到痛点就忍不住动手改造；如果实在找不到顺手的工具，那就干脆亲手造一个顺手的。这个网站里的大多数作品，最初都始于某次「用着实在不痛快」。
+      </p>
+    </aside>
+
     <div class="directions" aria-label="作品方向">
       {Object.entries(collections).map(([key, label]) => (
         <a href={'/?category=' + key + '#projects'}>
@@ -151,8 +160,44 @@ const summary = [
     margin-top: 26px;
     flex-wrap: wrap;
   }
+  .manifesto {
+    margin-top: 56px;
+    padding: 28px 32px;
+    border-radius: 16px;
+    background:
+      radial-gradient(
+        ellipse at 92% 18%,
+        color-mix(in srgb, var(--yellow) 16%, transparent),
+        transparent 52%
+      ),
+      var(--card);
+    border: 2px solid var(--border);
+    box-shadow: 0 5px 0 var(--shadow);
+  }
+  .manifesto-kicker {
+    font:
+      700 11.5px/1 ui-monospace,
+      'SFMono-Regular',
+      monospace;
+    letter-spacing: 0.12em;
+    color: var(--blue);
+    margin-bottom: 10px;
+  }
+  .manifesto h2 {
+    font-size: clamp(20px, 2.1vw, 25px);
+    line-height: 1.35;
+    margin-bottom: 12px;
+    white-space: normal;
+  }
+  .manifesto p {
+    font-size: 15.5px;
+    line-height: 1.9;
+    color: var(--ink);
+    opacity: 0.88;
+    text-wrap: pretty;
+  }
   .directions {
-    margin-top: 72px;
+    margin-top: 32px;
     display: grid;
     gap: 16px;
   }
@@ -192,14 +237,14 @@ const summary = [
     color: var(--blue);
     transform: translateX(4px);
   }
-  h2 {
+  .directions h2 {
     display: flex;
     gap: 10px;
     align-items: center;
     font-size: 21px;
     white-space: nowrap;
   }
-  h2 small {
+  .directions h2 small {
     font-size: 13px;
     color: var(--muted);
     font-weight: 550;
@@ -239,8 +284,12 @@ const summary = [
     .actions {
       justify-content: center;
     }
+    .manifesto {
+      margin-top: 36px;
+      padding: 20px 22px;
+    }
     .directions {
-      margin-top: 44px;
+      margin-top: 24px;
       gap: 14px;
     }
     .directions a {
@@ -256,7 +305,7 @@ const summary = [
       grid-row: 2;
       font-size: 14px;
     }
-    h2 {
+    .directions h2 {
       font-size: 19px;
     }
   }
