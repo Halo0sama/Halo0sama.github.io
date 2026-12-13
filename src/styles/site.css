@@ -18,6 +18,7 @@
   --shadow: #c4d3e8;
   --amber: #d97706;
   --header-h: 78px;
+  --header-scrolled-h: 48px;
   font-family: var(--font);
   color: var(--ink);
   background: var(--page);
@@ -148,13 +149,17 @@ nav,
   align-items: center;
 }
 .bar {
-  height: 78px;
+  height: var(--header-h);
+  transition: height 180ms ease;
 }
 .brand {
   gap: 10px;
   font: 400 33px/1 var(--display);
   white-space: nowrap;
-  transition: transform 160ms ease;
+  transition:
+    transform 160ms ease,
+    font-size 180ms ease,
+    gap 180ms ease;
 }
 .brand-mark {
   display: block;
@@ -162,7 +167,10 @@ nav,
   object-fit: contain;
   filter: brightness(0) saturate(100%) invert(13%) sepia(32%) saturate(1600%) hue-rotate(196deg)
     brightness(95%) contrast(96%);
-  transition: filter 180ms ease;
+  transition:
+    filter 180ms ease,
+    width 180ms ease,
+    height 180ms ease;
 }
 [data-theme='dark'] .brand-mark,
 .home .site-header:not(.scrolled) .brand-mark {
@@ -274,31 +282,60 @@ nav a:hover,
   outline-color: #ffdb51;
 }
 .home .site-header.scrolled {
-  background: color-mix(in srgb, var(--card) 92%, transparent);
+  background: color-mix(in srgb, var(--card) 94%, transparent);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border-bottom-color: var(--line);
+  border-bottom-color: color-mix(in srgb, var(--line) 70%, transparent);
   color: var(--ink);
   text-shadow: none;
-  box-shadow: 0 4px 16px color-mix(in srgb, var(--shadow) 35%, transparent);
+  box-shadow: none;
+}
+.home .site-header.scrolled .bar {
+  height: var(--header-scrolled-h);
 }
 .home .site-header.scrolled .brand {
   filter: none;
+  font-size: 24px;
+  gap: 8px;
+}
+.home .site-header.scrolled .brand .brand-mark {
+  width: 28px;
+  height: 28px;
+}
+.home .site-header.scrolled nav {
+  gap: 26px;
+  font-size: 14px;
+}
+.home .site-header.scrolled nav a {
+  padding: 6px 1px;
 }
 .home .site-header.scrolled nav a[aria-current]:after {
   background: var(--blue);
   box-shadow: none;
+  height: 3px;
 }
 .home .site-header.scrolled nav a:hover,
 .home .site-header.scrolled .bar-tools button:hover {
   color: var(--blue);
 }
+.home .site-header.scrolled .bar-tools {
+  margin-left: 22px;
+  padding-left: 16px;
+  gap: 6px;
+}
 .home .site-header.scrolled .bar-tools:before {
   opacity: 0.42;
+  height: 16px;
 }
 .home .site-header.scrolled .bar-tools .btn-icon {
   background: none;
   filter: none;
+  width: 30px;
+  height: 30px;
+}
+.home .site-header.scrolled .bar-tools .btn-icon svg {
+  width: 18px;
+  height: 18px;
 }
 .home .site-header.scrolled .bar-tools .btn-icon:hover {
   background: color-mix(in srgb, var(--line) 75%, transparent);
@@ -995,6 +1032,7 @@ dialog input[type='search']::-webkit-search-decoration {
 @media (max-width: 1150px) {
   :root {
     --header-h: 72px;
+    --header-scrolled-h: 48px;
   }
   .container {
     width: 89%;
@@ -1024,6 +1062,7 @@ dialog input[type='search']::-webkit-search-decoration {
 @media (max-width: 900px) {
   :root {
     --header-h: 66px;
+    --header-scrolled-h: 46px;
   }
   #works {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1095,6 +1134,7 @@ dialog input[type='search']::-webkit-search-decoration {
 @media (max-width: 720px) {
   :root {
     --header-h: 62px;
+    --header-scrolled-h: 44px;
   }
   .container {
     width: 90%;
@@ -1313,6 +1353,7 @@ dialog input[type='search']::-webkit-search-decoration {
 @media (max-width: 380px) {
   :root {
     --header-h: 57px;
+    --header-scrolled-h: 42px;
   }
   .filters button {
     font-size: 12px;
