@@ -13,4 +13,4 @@
 
 ## 个人信息与首页背景
 
-头像采用《光·遇》太阳与云海高清重绘版 [avatar.jpg](../public/avatar.jpg)（`1024×1024`），全局导航、页脚与网页标签徽标为配套手绘云山旭日线稿 [brand-mark.webp](../public/brand-mark.webp) / [favicon.svg](../public/favicon.svg)。个人简介沿用 “Engineering never lies.”。首页背景分设日间 [sunrise.webp](../public/art/sunrise.webp) 与夜间专属夜景 [night.webp](../public/art/night.webp)，随深浅色主题无缝切换。
+头像采用云海与旭日山峰高清版 [avatar.jpg](../public/avatar.jpg)（`1024×1024`），全局导航、页脚与网页标签徽标为配套手绘云山旭日线稿 [brand-mark.webp](../public/brand-mark.webp) / [favicon.svg](../public/favicon.svg)。个人简介沿用 “Engineering never lies.”。首页背景分设日间 [sunrise.webp](../public/art/sunrise.webp) 与夜间专属夜景 [night.webp](../public/art/night.webp)，随深浅色主题无缝切换。

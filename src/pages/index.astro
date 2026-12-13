@@ -154,8 +154,51 @@ const benchFilters = [
     </div>
   </section>
 
+  <!-- Sticky Homepage Section Quick-Nav (Scroll-Spy) -->
+  <nav class="section-nav" id="section-nav" aria-label="主页板块快速导航">
+    <div class="container section-nav-inner">
+      <span class="section-nav-label" aria-hidden="true">
+        板块导航
+      </span>
+      <div class="section-nav-track" id="section-nav-track">
+        <a href="#spotlight" data-section-link="spotlight" class="is-active">
+          <Icon name="stars" size={14} />
+          <span>精选代表作</span>
+        </a>
+        <a href="#skylark" data-section-link="skylark">
+          <Icon name="skylark" size={14} />
+          <span>云雀专栏</span>
+        </a>
+        <a href="#tools" data-section-link="tools">
+          <Icon name="tools" size={14} />
+          <span>实用工具</span>
+        </a>
+        <a href="#games" data-section-link="games">
+          <Icon name="games" size={14} />
+          <span>游戏专栏</span>
+        </a>
+        <a href="#lab" data-section-link="lab">
+          <Icon name="lab" size={14} />
+          <span>创意实验</span>
+        </a>
+        <a href="#projects" data-section-link="projects">
+          <Icon name="grid" size={14} />
+          <span>全部作品</span>
+        </a>
+      </div>
+      <a href="#main" class="section-nav-top" id="section-nav-top" aria-label="回到顶部">
+        ↑ 顶部
+      </a>
+    </div>
+  </nav>
+
   <!-- BAND 1: Top Committed Works (Real GitHub + Local Git Commit Activity) -->
-  <section class="container band spotlight" aria-labelledby="spotlight-title" data-reveal>
+  <section
+    class="container band spotlight"
+    id="spotlight"
+    aria-labelledby="spotlight-title"
+    data-reveal
+  >
     <div class="band-head">
       <div class="band-head-left">
         <span class="band-kicker">MOST ACTIVE · 按真实提交频次精选</span>
@@ -241,7 +284,12 @@ const benchFilters = [
   </section>
 
   <!-- BAND 2: Skylark Constellation (Centered on 云雀 Hub, Satellites Orbiting Around) -->
-  <section class="container band skylark-constellation" aria-labelledby="skylark-title" data-reveal>
+  <section
+    class="container band skylark-constellation"
+    id="skylark"
+    aria-labelledby="skylark-title"
+    data-reveal
+  >
     <div class="band-head">
       <div class="band-head-left">
         <span class="band-kicker">SKYLARK ECOSYSTEM · 本地 AI 协同星环</span>
@@ -303,8 +351,73 @@ const benchFilters = [
     </div>
   </section>
 
-  <!-- BAND 3: Dedicated Games Hall (Dark Arcade Exhibition) -->
-  <section class="container band" aria-labelledby="games-title" data-reveal>
+  <!-- BAND 3: Practical Tools Workbench (Bare-Icon App Directory Dock) -->
+  <section class="container band tools-bench" id="tools" aria-labelledby="tools-title" data-reveal>
+    <div class="band-head">
+      <div class="band-head-left">
+        <span class="band-kicker">UTILITY WORKBENCH · 音频、系统与扩展</span>
+        <h2 id="tools-title">
+          <Icon name="tools" size={28} />
+          实用工具
+        </h2>
+      </div>
+      <div class="bench-bar" role="group" aria-label="按平台筛选工具">
+        {benchFilters.map((bf) => (
+          <button type="button" data-bench={bf.key} aria-pressed={bf.key === 'all'}>
+            {bf.label}
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <div class="tools-grid" id="tools-grid">
+      {toolProjects.map((t) => {
+        const icon = iconFor(t.id)
+        return (
+          <a
+            href={'/projects/' + t.id + '/'}
+            class="tool-tile"
+            data-tool-buckets={toolBucket(t.platform)}
+            style={'--t-accent:' + colors[t.id]}
+          >
+            {icon ? (
+              <img
+                src={icon}
+                alt=""
+                width="48"
+                height="48"
+                class="tool-icon"
+                loading="lazy"
+                decoding="async"
+              />
+            ) : (
+              <span class="tool-glyph" aria-hidden="true">
+                <Icon name="tools" size={22} />
+              </span>
+            )}
+            <div class="tool-info">
+              <div class="tool-top">
+                <h3>{t.title}</h3>
+                <Icon name="diagonal" size={15} class="card-arrow" />
+              </div>
+              <div class="tool-meta">
+                <span>{displayPlatform(t)}</span>
+                <time class="card-date" datetime={t.started.replace(/\./g, '-')}>
+                  {t.started}
+                </time>
+                {t.localEdition && <span class="status draft">{t.localEdition} 版未发布</span>}
+                {!t.repo && <span class="status draft">未发布</span>}
+              </div>
+              <p>{t.intro}</p>
+            </div>
+          </a>
+        )
+      })}
+    </div>
+  </section>
+
+  <!-- BAND 4: Dedicated Games Hall (Dark Arcade Exhibition) -->
+  <section class="container band" id="games" aria-labelledby="games-title" data-reveal>
     <div class="games-hall">
       <div class="band-head">
         <div class="band-head-left">
@@ -388,73 +501,8 @@ const benchFilters = [
     </div>
   </section>
 
-  <!-- BAND 4: Practical Tools Workbench (Bare-Icon App Directory Dock) -->
-  <section class="container band tools-bench" aria-labelledby="tools-title" data-reveal>
-    <div class="band-head">
-      <div class="band-head-left">
-        <span class="band-kicker">UTILITY WORKBENCH · 音频、系统与扩展</span>
-        <h2 id="tools-title">
-          <Icon name="tools" size={28} />
-          实用工具
-        </h2>
-      </div>
-      <div class="bench-bar" role="group" aria-label="按平台筛选工具">
-        {benchFilters.map((bf) => (
-          <button type="button" data-bench={bf.key} aria-pressed={bf.key === 'all'}>
-            {bf.label}
-          </button>
-        ))}
-      </div>
-    </div>
-
-    <div class="tools-grid" id="tools-grid">
-      {toolProjects.map((t) => {
-        const icon = iconFor(t.id)
-        return (
-          <a
-            href={'/projects/' + t.id + '/'}
-            class="tool-tile"
-            data-tool-buckets={toolBucket(t.platform)}
-            style={'--t-accent:' + colors[t.id]}
-          >
-            {icon ? (
-              <img
-                src={icon}
-                alt=""
-                width="48"
-                height="48"
-                class="tool-icon"
-                loading="lazy"
-                decoding="async"
-              />
-            ) : (
-              <span class="tool-glyph" aria-hidden="true">
-                <Icon name="tools" size={22} />
-              </span>
-            )}
-            <div class="tool-info">
-              <div class="tool-top">
-                <h3>{t.title}</h3>
-                <Icon name="diagonal" size={15} class="card-arrow" />
-              </div>
-              <div class="tool-meta">
-                <span>{displayPlatform(t)}</span>
-                <time class="card-date" datetime={t.started.replace(/\./g, '-')}>
-                  {t.started}
-                </time>
-                {t.localEdition && <span class="status draft">{t.localEdition} 版未发布</span>}
-                {!t.repo && <span class="status draft">未发布</span>}
-              </div>
-              <p>{t.intro}</p>
-            </div>
-          </a>
-        )
-      })}
-    </div>
-  </section>
-
   <!-- BAND 5: Creative Lab Gallery (Editorial Visual & Hardware Exhibition) -->
-  <section class="container band lab-gallery" aria-labelledby="lab-title" data-reveal>
+  <section class="container band lab-gallery" id="lab" aria-labelledby="lab-title" data-reveal>
     <div class="band-head">
       <div class="band-head-left">
         <span class="band-kicker">EXPERIMENTS & HARDWARE · 交互视觉与硬件原型</span>
@@ -639,7 +687,7 @@ const benchFilters = [
     <div class="outro-card">
       <img
         src="/avatar.jpg"
-        alt="《光·遇》中越过云海与山峰的太阳"
+        alt="越过云海与山峰的太阳"
         width="78"
         height="78"
         loading="lazy"
@@ -681,9 +729,21 @@ const benchFilters = [
     const stats = document.querySelector<HTMLElement>('#stats')!
     const projectsEl = document.querySelector<HTMLElement>('#projects')!
     const heroEl = document.querySelector<HTMLElement>('.hero')!
-    const skyEl = document.querySelector<HTMLElement>('.sky')!
+    const skyEls = [...document.querySelectorAll<HTMLElement>('.sky')]
     const headerEl = document.querySelector<HTMLElement>('.site-header')!
     const navLinks = [...document.querySelectorAll<HTMLElement>('[data-nav]')]
+    const sectionNav = document.querySelector<HTMLElement>('#section-nav')
+    const sectionNavTrack = document.querySelector<HTMLElement>('#section-nav-track')
+    const sectionLinks = [...document.querySelectorAll<HTMLAnchorElement>('[data-section-link]')]
+    const sectionTargets = sectionLinks
+      .map((a) => ({
+        id: a.dataset.sectionLink!,
+        link: a,
+        el: document.getElementById(a.dataset.sectionLink!),
+      }))
+      .filter((item): item is { id: string; link: HTMLAnchorElement; el: HTMLElement } =>
+        Boolean(item.el),
+      )
 
     // Inline platform filter for Tools Workbench
     benchBtns.forEach((btn) =>
@@ -815,24 +875,58 @@ const benchFilters = [
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
     let wasScrolled = false
+    let activeSectionId = sectionTargets[0]?.id ?? ''
     function onScroll() {
       const threshold = Math.max(80, heroEl.offsetHeight - headerEl.offsetHeight - 12)
       const scrolled = window.scrollY > threshold
       if (scrolled !== wasScrolled) {
         wasScrolled = scrolled
         headerEl.classList.toggle('scrolled', scrolled)
+        sectionNav?.classList.toggle('is-stuck', scrolled)
         window.dispatchEvent(new CustomEvent('halo:header-scroll'))
       }
       if (!reducedMotion.matches && window.scrollY < heroEl.offsetHeight + 120) {
-        skyEl.style.transform = `translate3d(0, ${Math.round(window.scrollY * 0.14)}px, 0)`
-      } else if (skyEl.style.transform) {
-        skyEl.style.transform = ''
+        const shift = `translate3d(0, ${Math.round(window.scrollY * 0.14)}px, 0)`
+        for (const sky of skyEls) sky.style.transform = shift
+      } else {
+        for (const sky of skyEls) if (sky.style.transform) sky.style.transform = ''
       }
       const atProjects = projectsEl.getBoundingClientRect().top <= window.innerHeight * 0.45
       for (const el of navLinks) {
         if (el.dataset.nav === (atProjects ? 'projects' : 'home'))
           el.setAttribute('aria-current', 'page')
         else el.removeAttribute('aria-current')
+      }
+
+      // Scroll-spy for sticky section quick-nav
+      if (sectionTargets.length) {
+        const probeY = headerEl.offsetHeight + (sectionNav?.offsetHeight ?? 48) + 90
+        let current = sectionTargets[0].id
+        for (const item of sectionTargets) {
+          if (item.el.getBoundingClientRect().top <= probeY) current = item.id
+        }
+        if (current !== activeSectionId) {
+          activeSectionId = current
+          for (const item of sectionTargets) {
+            const active = item.id === current
+            item.link.classList.toggle('is-active', active)
+            if (active) item.link.setAttribute('aria-current', 'location')
+            else item.link.removeAttribute('aria-current')
+          }
+          const activeLink = sectionTargets.find((item) => item.id === current)?.link
+          if (
+            activeLink &&
+            sectionNavTrack &&
+            sectionNavTrack.scrollWidth > sectionNavTrack.clientWidth
+          ) {
+            const targetLeft =
+              activeLink.offsetLeft - sectionNavTrack.clientWidth / 2 + activeLink.offsetWidth / 2
+            sectionNavTrack.scrollTo({
+              left: Math.max(0, targetLeft),
+              behavior: reducedMotion.matches ? 'auto' : 'smooth',
+            })
+          }
+        }
       }
     }
     onScroll()

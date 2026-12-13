@@ -152,7 +152,18 @@ try {
   await selected('lab').click()
   assert.equal(await page.locator('.project:visible:not([data-type="lab"])').count(), 0)
 
-  // Verify all 5 bespoke homepage bands: commit spotlight, Skylark orbit, games hall, tools bench, lab gallery
+  // Verify all 5 bespoke homepage bands + sticky section quick-nav + Tools above Games order
+  assert.equal(await page.locator('#section-nav [data-section-link]').count(), 6)
+  assert.ok(
+    await page.evaluate(() => {
+      const tools = document.getElementById('tools')
+      const games = document.getElementById('games')
+      return Boolean(
+        tools && games && tools.compareDocumentPosition(games) & Node.DOCUMENT_POSITION_FOLLOWING,
+      )
+    }),
+    'Tools section should appear above Games section',
+  )
   assert.equal(await page.locator('.commit-grid .commit-card').count(), 5)
   assert.equal(await page.locator('.orbit-hub').count(), 1)
   assert.equal(await page.locator('.orbit-node').count(), 5)

@@ -17,6 +17,7 @@
   --blue: #1564dc;
   --shadow: #c4d3e8;
   --amber: #d97706;
+  --header-h: 78px;
   font-family: var(--font);
   color: var(--ink);
   background: var(--page);
@@ -992,6 +993,9 @@ dialog input[type='search']::-webkit-search-decoration {
   color: var(--ink);
 }
 @media (max-width: 1150px) {
+  :root {
+    --header-h: 72px;
+  }
   .container {
     width: 89%;
   }
@@ -1018,6 +1022,9 @@ dialog input[type='search']::-webkit-search-decoration {
   }
 }
 @media (max-width: 900px) {
+  :root {
+    --header-h: 66px;
+  }
   #works {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1070,8 +1077,10 @@ dialog input[type='search']::-webkit-search-decoration {
   .brand {
     font-size: 28px;
   }
-  .brand svg {
+  .brand svg,
+  .brand .brand-mark {
     width: 35px;
+    height: 35px;
   }
   nav {
     gap: 23px;
@@ -1084,6 +1093,9 @@ dialog input[type='search']::-webkit-search-decoration {
   }
 }
 @media (max-width: 720px) {
+  :root {
+    --header-h: 62px;
+  }
   .container {
     width: 90%;
   }
@@ -1189,14 +1201,14 @@ dialog input[type='search']::-webkit-search-decoration {
   .bar-tools svg {
     width: 19px;
   }
-  nav {
+  .site-header nav {
     gap: 16px;
     font-size: 14px;
   }
-  nav a:first-child {
+  .site-header nav a:first-child {
     display: none;
   }
-  nav a[aria-current]:after {
+  .site-header nav a[aria-current]:after {
     height: 3px;
   }
   .hero {
@@ -1299,6 +1311,9 @@ dialog input[type='search']::-webkit-search-decoration {
   }
 }
 @media (max-width: 380px) {
+  :root {
+    --header-h: 57px;
+  }
   .filters button {
     font-size: 12px;
     padding: 0 4px;
@@ -1307,8 +1322,10 @@ dialog input[type='search']::-webkit-search-decoration {
     margin-left: 6px;
     padding-left: 4px;
   }
-  .brand svg {
-    width: 26px;
+  .brand svg,
+  .brand .brand-mark {
+    width: 28px;
+    height: 28px;
   }
   nav {
     gap: 10px;
