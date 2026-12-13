@@ -1,0 +1,1204 @@
+---
+import type { Project } from '../../data/projects'
+
+interface Props {
+  p: Project
+}
+
+const { p } = Astro.props
+---
+
+<section
+  class="container bespoke-stage"
+  data-showcase="liquid"
+  data-accent={p.accent}
+  aria-label={`${p.title} 8 通道电毛细发光液柱频谱与概念图集`}
+>
+  <div class="liquid-shell" data-palette="amber">
+    <div class="liquid-topbar">
+      <div class="liquid-brand">
+        <span class="liquid-led" aria-hidden="true"></span>
+        <span class="liquid-title">OILDANCE · 8-CH EWOD LIQUID SPECTRUM</span>
+      </div>
+
+      <div class="palette-group" role="group" aria-label="液柱侧入光色板">
+        <button type="button" class="pal-chip is-active" data-pal="amber" aria-pressed="true">
+          <span class="pal-dot dot-amber" aria-hidden="true"></span>
+          琥珀金
+        </button>
+        <button type="button" class="pal-chip" data-pal="glacier" aria-pressed="false">
+          <span class="pal-dot dot-glacier" aria-hidden="true"></span>
+          冰川青
+        </button>
+        <button type="button" class="pal-chip" data-pal="emerald" aria-pressed="false">
+          <span class="pal-dot dot-emerald" aria-hidden="true"></span>
+          霓虹翠
+        </button>
+      </div>
+    </div>
+
+    <div class="liquid-deck">
+      <div class="chassis-stage">
+        <div class="chassis-ambient" aria-hidden="true"></div>
+
+        <div class="hardware-unit">
+          <div class="bezel-frame">
+            <div class="glass-cavity">
+              <canvas
+                class="liquid-canvas"
+                data-liquid-canvas
+                width="640"
+                height="460"
+                aria-label="8 通道电毛细发光液柱实时动态模拟画布"
+              ></canvas>
+              <div class="cavity-gloss" aria-hidden="true"></div>
+            </div>
+            <div class="band-labels" aria-hidden="true">
+              <span>63</span>
+              <span>125</span>
+              <span>250</span>
+              <span>500</span>
+              <span>1k</span>
+              <span>2k</span>
+              <span>4k</span>
+              <span>8k</span>
+            </div>
+          </div>
+
+          <div class="hardware-base">
+            <button
+              type="button"
+              class="ec11-knob"
+              data-ec11-knob
+              title="旋转 EC11 编码器切换液柱光色"
+              aria-label="旋转 EC11 编码器切换液柱光色"
+            >
+              <span class="knob-cap">
+                <span class="knob-notch"></span>
+              </span>
+            </button>
+
+            <div class="base-status" aria-hidden="true">
+              <span class="hv-badge">HV 1.5kHz</span>
+              <span class="usbc-port" title="USB-C 5V"></span>
+            </div>
+          </div>
+          <div class="base-underglow" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <div class="control-column">
+        <div class="control-block">
+          <div class="block-label">驱动模式</div>
+          <div class="mode-stack" role="group" aria-label="选择频谱驱动模式">
+            <button type="button" class="mode-btn is-active" data-mode="synth" aria-pressed="true">
+              <span class="mode-name">合成律动</span>
+              <span class="mode-tag">8-Band FFT</span>
+            </button>
+            <button type="button" class="mode-btn" data-mode="pulse" aria-pressed="false">
+              <span class="mode-name">低频脉冲</span>
+              <span class="mode-tag">Sub-Bass</span>
+            </button>
+            <button type="button" class="mode-btn" data-mode="sweep" aria-pressed="false">
+              <span class="mode-name">逐柱扫压自检</span>
+              <span class="mode-tag">CH1 → CH8</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="telemetry-grid" aria-label="实时液柱遥测参数">
+          <div class="tele-cell">
+            <span class="tele-k">峰值液位</span>
+            <span class="tele-v" data-peak-mm>
+              14.2 mm
+            </span>
+          </div>
+          <div class="tele-cell">
+            <span class="tele-k">线性补偿</span>
+            <span class="tele-v" data-duty-readout>
+              √level · 78%
+            </span>
+          </div>
+          <div class="tele-cell">
+            <span class="tele-k">黏滞惯性</span>
+            <span class="tele-v">τ ≈ 0.30 s</span>
+          </div>
+          <div class="tele-cell">
+            <span class="tele-k">当前通道</span>
+            <span class="tele-v" data-active-ch>
+              ALL · 8 CH
+            </span>
+          </div>
+        </div>
+
+        <div class="spec-chips" aria-label="硬件关键参数">
+          <span class="spec-chip">4.5×0.27×26 mm</span>
+          <span class="spec-chip">EWOD 无泵直驱</span>
+          <span class="spec-chip">USB-C ≤ 5W</span>
+        </div>
+
+        <p class="touch-hint">划过或点按液柱表面，可手动施加局部电毛细抽吸。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="liquid-gallery" aria-label="液光律动概念渲染图集">
+    <figure class="gallery-card">
+      <div class="gallery-frame">
+        <img
+          src="/previews/gallery/liquid-desk.webp"
+          alt="液光律动桌面概念图：黑色阳极氧化铝机身内嵌发光琥珀液柱，底座配有金属旋钮与 USB-C 接口"
+          width="1200"
+          height="800"
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
+      <figcaption>桌面概念 · 侧入光导光板与 EC11 旋钮底座</figcaption>
+    </figure>
+
+    <figure class="gallery-card">
+      <div class="gallery-frame">
+        <img
+          src="/previews/gallery/liquid-bars.webp"
+          alt="液光律动微距概念图：7 根发光琥珀液柱在透明玻璃槽内形成弯曲弯月面，液面上方空气段保持暗态"
+          width="1200"
+          height="800"
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
+      <figcaption>微距特写 · 弯曲弯月面与全反射漏光液柱</figcaption>
+    </figure>
+  </div>
+</section>
+
+<script>
+  const liquidStages = document.querySelectorAll<HTMLElement>('[data-showcase="liquid"]')
+
+  interface PaletteConfig {
+    coreTop: string
+    coreMid: string
+    coreBot: string
+    glow: string
+    meniscusRim: string
+    meniscusSpec: string
+    wallTint: string
+  }
+
+  const PALETTES: Record<string, PaletteConfig> = {
+    amber: {
+      coreTop: '#ffae42',
+      coreMid: '#ff5d08',
+      coreBot: '#c92a00',
+      glow: 'rgba(255, 112, 24, 0.56)',
+      meniscusRim: '#ffe6ad',
+      meniscusSpec: '#fff9eb',
+      wallTint: 'rgba(255, 140, 48, 0.24)',
+    },
+    glacier: {
+      coreTop: '#9bf7ff',
+      coreMid: '#0ea5e9',
+      coreBot: '#0369a1',
+      glow: 'rgba(34, 211, 238, 0.52)',
+      meniscusRim: '#e0fbff',
+      meniscusSpec: '#ffffff',
+      wallTint: 'rgba(56, 189, 248, 0.24)',
+    },
+    emerald: {
+      coreTop: '#a7ffdf',
+      coreMid: '#10d988',
+      coreBot: '#047857',
+      glow: 'rgba(16, 224, 146, 0.5)',
+      meniscusRim: '#d9ffef',
+      meniscusSpec: '#f5fffb',
+      wallTint: 'rgba(52, 211, 153, 0.24)',
+    },
+  }
+
+  const PALETTE_ORDER = ['amber', 'glacier', 'emerald'] as const
+
+  liquidStages.forEach((stage) => {
+    const shell = stage.querySelector<HTMLElement>('.liquid-shell')
+    const canvas = stage.querySelector<HTMLCanvasElement>('[data-liquid-canvas]')
+    const palBtns = stage.querySelectorAll<HTMLButtonElement>('[data-pal]')
+    const modeBtns = stage.querySelectorAll<HTMLButtonElement>('[data-mode]')
+    const knobBtn = stage.querySelector<HTMLButtonElement>('[data-ec11-knob]')
+    const peakEl = stage.querySelector<HTMLElement>('[data-peak-mm]')
+    const dutyEl = stage.querySelector<HTMLElement>('[data-duty-readout]')
+    const chEl = stage.querySelector<HTMLElement>('[data-active-ch]')
+
+    if (!shell || !canvas) return
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    const COLS = 8
+    const levels = new Float32Array([0.36, 0.54, 0.78, 0.92, 0.68, 0.45, 0.58, 0.32])
+    const velocities = new Float32Array(COLS)
+    const manualBoost = new Float32Array(COLS)
+    let mode: 'synth' | 'pulse' | 'sweep' = 'synth'
+    let paletteKey: keyof typeof PALETTES = 'amber'
+    let knobAngle = -28
+    let pointerCol = -1
+    let pointerHeight = 0
+    let rafId = 0
+    let lastTs = performance.now()
+    let simTime = 0
+    let lastTeleTs = 0
+
+    const syncPalette = (next: string) => {
+      if (!(next in PALETTES)) return
+      paletteKey = next as keyof typeof PALETTES
+      shell.dataset.palette = next
+      palBtns.forEach((btn) => {
+        const active = btn.dataset.pal === next
+        btn.classList.toggle('is-active', active)
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false')
+      })
+      if (reducedMotion) renderFrame(0.016)
+    }
+
+    const syncMode = (next: 'synth' | 'pulse' | 'sweep') => {
+      mode = next
+      modeBtns.forEach((btn) => {
+        const active = btn.dataset.mode === next
+        btn.classList.toggle('is-active', active)
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false')
+      })
+      if (reducedMotion) {
+        if (next === 'synth') levels.set([0.36, 0.54, 0.78, 0.92, 0.68, 0.45, 0.58, 0.32])
+        if (next === 'pulse') levels.set([0.92, 0.84, 0.62, 0.42, 0.28, 0.2, 0.16, 0.14])
+        if (next === 'sweep') levels.set([0.16, 0.24, 0.38, 0.95, 0.52, 0.24, 0.16, 0.14])
+        renderFrame(0.016)
+      }
+    }
+
+    palBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (btn.dataset.pal) syncPalette(btn.dataset.pal)
+      })
+    })
+
+    modeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const m = btn.dataset.mode
+        if (m === 'synth' || m === 'pulse' || m === 'sweep') syncMode(m)
+      })
+    })
+
+    knobBtn?.addEventListener('click', () => {
+      knobAngle += 120
+      knobBtn.style.setProperty('--knob-rot', `${knobAngle}deg`)
+      const idx = PALETTE_ORDER.indexOf(paletteKey as (typeof PALETTE_ORDER)[number])
+      const next = PALETTE_ORDER[(idx + 1) % PALETTE_ORDER.length]
+      syncPalette(next)
+    })
+
+    const updatePointer = (e: PointerEvent) => {
+      const rect = canvas.getBoundingClientRect()
+      const xRatio = (e.clientX - rect.left) / rect.width
+      const yRatio = 1 - (e.clientY - rect.top) / rect.height
+      const col = Math.floor(xRatio * COLS)
+      if (col >= 0 && col < COLS) {
+        pointerCol = col
+        pointerHeight = Math.max(0.15, Math.min(0.98, yRatio))
+        if (reducedMotion) {
+          levels[col] = pointerHeight
+          renderFrame(0.016)
+        }
+      }
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      updatePointer(e)
+    })
+    canvas.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'mouse' || e.buttons > 0) {
+        updatePointer(e)
+      }
+    })
+    canvas.addEventListener('pointerleave', () => {
+      pointerCol = -1
+    })
+    canvas.addEventListener('pointerup', () => {
+      pointerCol = -1
+    })
+
+    const computeTargets = (t: number): { targets: number[]; activeChLabel: string } => {
+      const targets = new Array<number>(COLS).fill(0.12)
+      let activeChLabel = 'ALL · 8 CH'
+
+      if (mode === 'synth') {
+        const beat = Math.pow(0.5 + 0.5 * Math.sin(t * 3.1), 2.2)
+        const groove = 0.5 + 0.5 * Math.sin(t * 1.55 + 0.6)
+        for (let i = 0; i < COLS; i++) {
+          const wave1 = 0.5 + 0.5 * Math.sin(t * (1.8 + i * 0.37) + i * 0.85)
+          const wave2 = 0.5 + 0.5 * Math.cos(t * (2.6 - i * 0.18) - i * 0.55)
+          const arch = 1 - Math.abs(i - 3.1) * 0.11
+          const raw =
+            (0.18 + 0.42 * wave1 + 0.28 * wave2 * groove + (i < 3 ? 0.24 * beat : 0.08 * beat)) *
+            arch
+          // Authentic firmware square-root compensation: duty = sqrt(level)
+          const clamped = Math.max(0.04, Math.min(1, raw))
+          targets[i] = Math.sqrt(clamped)
+        }
+      } else if (mode === 'pulse') {
+        const phase = (t * 0.95) % 1
+        const kick = Math.exp(-phase * 5.2)
+        const sub = 0.5 + 0.5 * Math.sin(t * 2.2)
+        for (let i = 0; i < COLS; i++) {
+          const ripplePhase = Math.max(0, phase - i * 0.055)
+          const ripple = Math.exp(-ripplePhase * 6.5) * Math.exp(-i * 0.16)
+          const raw = 0.07 + 0.84 * ripple + 0.14 * sub * (1 - i / 9) + (i < 2 ? 0.16 * kick : 0)
+          targets[i] = Math.sqrt(Math.max(0.04, Math.min(1, raw)))
+        }
+        activeChLabel = 'SUB · 63–250Hz'
+      } else {
+        // Sequential channel-by-channel EWOD calibration sweep (CH1 -> CH8)
+        const period = 1.15
+        const total = COLS * period
+        const pos = (t % total) / period
+        const activeIdx = Math.floor(pos) % COLS
+        const local = pos - Math.floor(pos)
+        activeChLabel = `CAL · CH ${activeIdx + 1}/8`
+        for (let i = 0; i < COLS; i++) {
+          if (i === activeIdx) {
+            const ramp = local < 0.65 ? local / 0.65 : 1 - (local - 0.65) / 0.35
+            targets[i] = Math.sqrt(Math.max(0.06, Math.min(1, 0.08 + 0.9 * ramp)))
+          } else {
+            const dist = (activeIdx - i + COLS) % COLS
+            targets[i] = dist === 1 ? 0.22 : 0.12
+          }
+        }
+      }
+
+      // Apply interactive direct-touch electric field override
+      for (let i = 0; i < COLS; i++) {
+        if (i === pointerCol) {
+          manualBoost[i] = pointerHeight
+          activeChLabel = `TOUCH · CH ${i + 1}`
+        } else {
+          manualBoost[i] *= 0.88
+        }
+        if (manualBoost[i] > 0.14) {
+          targets[i] = Math.max(targets[i], manualBoost[i])
+        }
+      }
+
+      return { targets, activeChLabel }
+    }
+
+    const resizeCanvas = () => {
+      const rect = canvas.getBoundingClientRect()
+      if (rect.width < 10 || rect.height < 10) return
+      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      const w = Math.round(rect.width * dpr)
+      const h = Math.round(rect.height * dpr)
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w
+        canvas.height = h
+      }
+    }
+
+    const renderFrame = (dt: number) => {
+      resizeCanvas()
+      const w = canvas.width
+      const h = canvas.height
+      if (w < 10 || h < 10) return
+
+      const pal = PALETTES[paletteKey]
+      const { targets, activeChLabel } = computeTargets(simTime)
+
+      // Critically damped viscous fluid inertia (tau ~ 0.30s)
+      if (!reducedMotion) {
+        const tau = 0.3
+        const omega = 1 / tau
+        for (let i = 0; i < COLS; i++) {
+          const x = levels[i]
+          const v = velocities[i]
+          const target = targets[i]
+          const accel = omega * omega * (target - x) - 1.85 * omega * v
+          const nextV = v + accel * dt
+          const nextX = Math.max(0.08, Math.min(0.98, x + nextV * dt))
+          velocities[i] = nextV
+          levels[i] = nextX
+        }
+      }
+
+      ctx.clearRect(0, 0, w, h)
+
+      // Deep dark optical backing inside glass chamber
+      const bg = ctx.createLinearGradient(0, 0, 0, h)
+      bg.addColorStop(0, '#07080b')
+      bg.addColorStop(0.55, '#0b0d12')
+      bg.addColorStop(1, '#100c0b')
+      ctx.fillStyle = bg
+      ctx.fillRect(0, 0, w, h)
+
+      // Subtle internal lightguide glow pooled at bottom
+      const baseGlow = ctx.createRadialGradient(
+        w * 0.5,
+        h * 0.96,
+        w * 0.05,
+        w * 0.5,
+        h * 0.96,
+        w * 0.65,
+      )
+      baseGlow.addColorStop(0, pal.wallTint)
+      baseGlow.addColorStop(1, 'rgba(0, 0, 0, 0)')
+      ctx.fillStyle = baseGlow
+      ctx.fillRect(0, 0, w, h)
+
+      const padX = w * 0.065
+      const padTop = h * 0.07
+      const padBot = h * 0.065
+      const availW = w - padX * 2
+      const slotW = availW / COLS
+      const tubeW = slotW * 0.56
+      const tubeH = h - padTop - padBot
+      const radius = tubeW * 0.44
+
+      let maxLevel = 0
+
+      for (let i = 0; i < COLS; i++) {
+        const lvl = levels[i]
+        if (lvl > maxLevel) maxLevel = lvl
+
+        const cx = padX + slotW * i + slotW * 0.5
+        const left = cx - tubeW * 0.5
+        const right = cx + tubeW * 0.5
+        const top = padTop
+        const bot = padTop + tubeH
+
+        // 1. Dark glass capillary channel (unlit air section stays dark via TIR)
+        ctx.save()
+        ctx.beginPath()
+        ctx.roundRect(left, top, tubeW, tubeH, radius)
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.032)'
+        ctx.fill()
+        ctx.lineWidth = Math.max(1, w * 0.0022)
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.09)'
+        ctx.stroke()
+
+        // Vertical fine glass wall specular highlight on unlit upper section
+        const airGlass = ctx.createLinearGradient(left, top, right, top)
+        airGlass.addColorStop(0, 'rgba(255, 255, 255, 0.14)')
+        airGlass.addColorStop(0.18, 'rgba(255, 255, 255, 0.02)')
+        airGlass.addColorStop(0.84, 'rgba(255, 255, 255, 0.01)')
+        airGlass.addColorStop(1, 'rgba(255, 255, 255, 0.11)')
+        ctx.fillStyle = airGlass
+        ctx.fill()
+        ctx.clip()
+
+        // 2. Glowing liquid column (only lit where fluid contacts lightguide!)
+        const fillH = Math.max(tubeW * 0.9, tubeH * (0.08 + lvl * 0.87))
+        const fluidTop = bot - fillH
+        // Meniscus curvature dynamically responds slightly to vertical velocity
+        const meniscusDepth = Math.max(
+          tubeW * 0.24,
+          Math.min(tubeW * 0.44, tubeW * 0.34 - velocities[i] * tubeW * 0.12),
+        )
+
+        // Ambient bloom halo inside & around channel
+        const halo = ctx.createRadialGradient(
+          cx,
+          fluidTop + fillH * 0.45,
+          tubeW * 0.1,
+          cx,
+          fluidTop + fillH * 0.45,
+          tubeW * 1.4,
+        )
+        halo.addColorStop(0, pal.glow)
+        halo.addColorStop(1, 'rgba(0,0,0,0)')
+        ctx.fillStyle = halo
+        ctx.fillRect(left - tubeW, fluidTop - tubeW, tubeW * 3, fillH + tubeW * 2)
+
+        // Fluid body with concave meniscus upper contour
+        ctx.beginPath()
+        ctx.moveTo(left, fluidTop - meniscusDepth * 0.55)
+        ctx.quadraticCurveTo(
+          cx,
+          fluidTop + meniscusDepth * 1.15,
+          right,
+          fluidTop - meniscusDepth * 0.55,
+        )
+        ctx.lineTo(right, bot + 2)
+        ctx.lineTo(left, bot + 2)
+        ctx.closePath()
+
+        const fluidGrad = ctx.createLinearGradient(0, fluidTop, 0, bot)
+        fluidGrad.addColorStop(0, pal.coreTop)
+        fluidGrad.addColorStop(0.32, pal.coreMid)
+        fluidGrad.addColorStop(1, pal.coreBot)
+        ctx.fillStyle = fluidGrad
+        ctx.fill()
+
+        // Horizontal cylindrical depth shading inside glowing column
+        const cylGrad = ctx.createLinearGradient(left, 0, right, 0)
+        cylGrad.addColorStop(0, 'rgba(255, 255, 255, 0.34)')
+        cylGrad.addColorStop(0.22, 'rgba(255, 255, 255, 0.08)')
+        cylGrad.addColorStop(0.55, 'rgba(255, 255, 255, 0.0)')
+        cylGrad.addColorStop(0.84, 'rgba(0, 0, 0, 0.16)')
+        cylGrad.addColorStop(1, 'rgba(255, 255, 255, 0.22)')
+        ctx.fillStyle = cylGrad
+        ctx.fill()
+
+        // 3. Curved concave meniscus optical rim & bright specular caustic
+        ctx.beginPath()
+        ctx.moveTo(left + 1, fluidTop - meniscusDepth * 0.52)
+        ctx.quadraticCurveTo(
+          cx,
+          fluidTop + meniscusDepth * 1.18,
+          right - 1,
+          fluidTop - meniscusDepth * 0.52,
+        )
+        ctx.lineWidth = Math.max(1.8, tubeW * 0.085)
+        ctx.strokeStyle = pal.meniscusRim
+        ctx.shadowColor = pal.coreTop
+        ctx.shadowBlur = tubeW * 0.35
+        ctx.stroke()
+        ctx.shadowBlur = 0
+
+        // Crisp upper specular glint bead inside meniscus
+        ctx.beginPath()
+        ctx.moveTo(left + tubeW * 0.2, fluidTop + meniscusDepth * 0.16)
+        ctx.quadraticCurveTo(
+          cx,
+          fluidTop + meniscusDepth * 0.62,
+          right - tubeW * 0.22,
+          fluidTop + meniscusDepth * 0.14,
+        )
+        ctx.lineWidth = Math.max(1.2, tubeW * 0.045)
+        ctx.strokeStyle = pal.meniscusSpec
+        ctx.stroke()
+
+        // Bright bottom capillary seat reflection
+        const seatGlow = ctx.createRadialGradient(
+          cx,
+          bot - radius * 0.5,
+          1,
+          cx,
+          bot - radius * 0.5,
+          tubeW * 0.65,
+        )
+        seatGlow.addColorStop(0, pal.meniscusRim)
+        seatGlow.addColorStop(1, 'rgba(255, 255, 255, 0)')
+        ctx.fillStyle = seatGlow
+        ctx.fillRect(left, bot - tubeW, tubeW, tubeW)
+
+        ctx.restore()
+
+        // Soft outer light spill around the lit segment onto adjacent dark backdrop
+        ctx.save()
+        ctx.globalCompositeOperation = 'screen'
+        const spill = ctx.createRadialGradient(
+          cx,
+          fluidTop + fillH * 0.4,
+          2,
+          cx,
+          fluidTop + fillH * 0.4,
+          slotW * 0.92,
+        )
+        spill.addColorStop(0, pal.wallTint)
+        spill.addColorStop(1, 'rgba(0,0,0,0)')
+        ctx.fillStyle = spill
+        ctx.fillRect(cx - slotW, fluidTop - tubeW * 0.6, slotW * 2, fillH + tubeW)
+        ctx.restore()
+      }
+
+      // Throttled telemetry text update (~10 Hz)
+      const now = performance.now()
+      if (now - lastTeleTs > 95 || reducedMotion) {
+        lastTeleTs = now
+        const mm = 2.0 + maxLevel * 18.0
+        if (peakEl) peakEl.textContent = `${mm.toFixed(1)} mm`
+        if (dutyEl) dutyEl.textContent = `√level · ${Math.round(maxLevel * 100)}%`
+        if (chEl) chEl.textContent = activeChLabel
+      }
+    }
+
+    const tick = (ts: number) => {
+      const dt = Math.min(0.05, Math.max(0.004, (ts - lastTs) / 1000))
+      lastTs = ts
+      simTime += dt
+      renderFrame(dt)
+      if (!reducedMotion) {
+        rafId = requestAnimationFrame(tick)
+      }
+    }
+
+    const ro = new ResizeObserver(() => renderFrame(0.016))
+    ro.observe(canvas)
+
+    // Pause animation when offscreen to stay super power-efficient
+    const io = new IntersectionObserver(
+      (entries) => {
+        const visible = entries[0]?.isIntersecting ?? true
+        if (visible && !reducedMotion && !rafId) {
+          lastTs = performance.now()
+          rafId = requestAnimationFrame(tick)
+        } else if (!visible && rafId) {
+          cancelAnimationFrame(rafId)
+          rafId = 0
+        }
+      },
+      { threshold: 0.05 },
+    )
+    io.observe(stage)
+
+    if (reducedMotion) {
+      renderFrame(0.016)
+    } else {
+      rafId = requestAnimationFrame(tick)
+    }
+  })
+</script>
+
+<style>
+  .bespoke-stage {
+    margin-block: clamp(26px, 4vw, 44px);
+    max-width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(18px, 2.5vw, 24px);
+  }
+
+  .liquid-shell {
+    border-radius: 22px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    box-shadow: 0 14px 36px color-mix(in srgb, var(--shadow) 42%, transparent);
+    overflow: hidden;
+    --liq-glow: rgba(255, 114, 28, 0.44);
+    --liq-accent: #ff7a18;
+    --liq-led: #ff8c2e;
+  }
+
+  :global([data-theme='dark']) .liquid-shell {
+    box-shadow: 0 18px 46px rgba(3, 8, 20, 0.56);
+  }
+
+  .liquid-shell[data-palette='glacier'] {
+    --liq-glow: rgba(34, 211, 238, 0.44);
+    --liq-accent: #0ea5e9;
+    --liq-led: #38e0ff;
+  }
+
+  .liquid-shell[data-palette='emerald'] {
+    --liq-glow: rgba(16, 224, 146, 0.42);
+    --liq-accent: #10b981;
+    --liq-led: #34f5b0;
+  }
+
+  .liquid-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 14px;
+    padding: 13px 18px;
+    border-bottom: 1px solid var(--line);
+    background: var(--card);
+  }
+
+  .liquid-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .liquid-led {
+    width: 9px;
+    height: 9px;
+    border-radius: 999px;
+    background: var(--liq-led);
+    box-shadow: 0 0 11px var(--liq-glow);
+    flex-shrink: 0;
+  }
+
+  .liquid-title {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+
+  .palette-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .pal-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: color-mix(in srgb, var(--page) 72%, var(--card));
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 600;
+    transition:
+      border-color 150ms ease,
+      background-color 150ms ease,
+      transform 120ms ease;
+  }
+
+  .pal-chip:hover {
+    border-color: var(--border);
+  }
+
+  .pal-chip:active {
+    transform: scale(0.96);
+  }
+
+  .pal-chip.is-active {
+    background: var(--ink);
+    color: var(--card);
+    border-color: var(--ink);
+  }
+
+  :global([data-theme='dark']) .pal-chip.is-active {
+    background: #edf4ff;
+    color: #0f192d;
+    border-color: #edf4ff;
+  }
+
+  .pal-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    flex-shrink: 0;
+  }
+
+  .dot-amber {
+    background: linear-gradient(135deg, #ffd166, #ff5d08);
+  }
+  .dot-glacier {
+    background: linear-gradient(135deg, #a5f3fc, #0284c7);
+  }
+  .dot-emerald {
+    background: linear-gradient(135deg, #a7f3d0, #059669);
+  }
+
+  /* Hardware + Controls Deck */
+  .liquid-deck {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    min-width: 0;
+  }
+
+  .chassis-stage {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(22px, 3.8vw, 40px) clamp(14px, 3vw, 32px);
+    background: radial-gradient(circle at 50% 42%, #1a1f2b 0%, #0d1017 65%, #07090e 100%);
+    overflow: hidden;
+    min-width: 0;
+  }
+
+  .chassis-ambient {
+    position: absolute;
+    width: 78%;
+    height: 58%;
+    bottom: -14%;
+    left: 11%;
+    border-radius: 999px;
+    background: radial-gradient(circle, var(--liq-glow) 0%, transparent 72%);
+    filter: blur(36px);
+    opacity: 0.72;
+    pointer-events: none;
+    transition: background 320ms ease;
+  }
+
+  .hardware-unit {
+    position: relative;
+    z-index: 1;
+    width: min(100%, 400px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .bezel-frame {
+    width: 100%;
+    padding: 12px 12px 9px;
+    border-radius: 20px 20px 10px 10px;
+    background: linear-gradient(155deg, #323742 0%, #191c22 38%, #101216 100%);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow:
+      0 22px 46px rgba(0, 0, 0, 0.68),
+      inset 0 1px 0 rgba(255, 255, 255, 0.28),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.7);
+  }
+
+  .glass-cavity {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 640 / 450;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    box-shadow:
+      inset 0 2px 12px rgba(0, 0, 0, 0.85),
+      0 0 24px color-mix(in srgb, var(--liq-accent) 18%, transparent);
+    background: #07080b;
+  }
+
+  .liquid-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: crosshair;
+    touch-action: none;
+  }
+
+  .cavity-gloss {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      118deg,
+      rgba(255, 255, 255, 0.1) 0%,
+      rgba(255, 255, 255, 0.02) 28%,
+      transparent 44%,
+      rgba(255, 255, 255, 0.04) 100%
+    );
+  }
+
+  .band-labels {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    padding: 7px 6.5% 0;
+    font-size: 10px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+    color: rgba(215, 226, 245, 0.62);
+    text-align: center;
+  }
+
+  /* CNC Aluminum Base with EC11 Rotary Knob & USB-C */
+  .hardware-base {
+    width: 92%;
+    height: 54px;
+    margin-top: -2px;
+    padding: 0 18px;
+    border-radius: 6px 6px 14px 14px;
+    background: linear-gradient(180deg, #272b33 0%, #17191f 55%, #111318 100%);
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    border-top-color: rgba(0, 0, 0, 0.65);
+    box-shadow:
+      0 14px 28px rgba(0, 0, 0, 0.62),
+      inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .ec11-knob {
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    padding: 3px;
+    background: conic-gradient(from 40deg, #4b525f, #1e222a, #5c6473, #1a1d24, #4b525f);
+    box-shadow:
+      0 3px 8px rgba(0, 0, 0, 0.72),
+      inset 0 1px 1px rgba(255, 255, 255, 0.34);
+    display: grid;
+    place-items: center;
+    transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    transform: rotate(var(--knob-rot, -28deg));
+  }
+
+  .ec11-knob:hover {
+    filter: brightness(1.12);
+  }
+
+  .knob-cap {
+    width: 100%;
+    height: 100%;
+    border-radius: 999px;
+    background: radial-gradient(circle at 32% 30%, #464d59 0%, #1c2028 72%);
+    position: relative;
+    display: block;
+  }
+
+  .knob-notch {
+    position: absolute;
+    top: 3px;
+    left: 50%;
+    width: 2px;
+    height: 7px;
+    transform: translateX(-50%);
+    border-radius: 999px;
+    background: var(--liq-led);
+    box-shadow: 0 0 6px var(--liq-glow);
+  }
+
+  .base-status {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .hv-badge {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: rgba(226, 236, 250, 0.72);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .usbc-port {
+    width: 22px;
+    height: 8px;
+    border-radius: 999px;
+    background: #07080b;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.9);
+    position: relative;
+  }
+
+  .usbc-port::after {
+    content: '';
+    position: absolute;
+    left: 4px;
+    right: 4px;
+    top: 2.5px;
+    height: 1.5px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.26);
+  }
+
+  .base-underglow {
+    width: 82%;
+    height: 10px;
+    margin-top: -3px;
+    border-radius: 999px;
+    background: var(--liq-accent);
+    filter: blur(12px);
+    opacity: 0.78;
+    transition: background-color 280ms ease;
+  }
+
+  /* Control & Telemetry Panel */
+  .control-column {
+    padding: clamp(18px, 3vw, 28px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 16px;
+    background: var(--card);
+    border-left: 1px solid var(--line);
+    min-width: 0;
+  }
+
+  .block-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .mode-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .mode-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: color-mix(in srgb, var(--page) 75%, var(--card));
+    color: var(--ink);
+    text-align: left;
+    transition:
+      border-color 150ms ease,
+      background-color 150ms ease,
+      transform 120ms ease;
+  }
+
+  .mode-btn:hover {
+    border-color: var(--border);
+  }
+
+  .mode-btn:active {
+    transform: scale(0.99);
+  }
+
+  .mode-btn.is-active {
+    background: var(--ink);
+    color: var(--card);
+    border-color: var(--ink);
+  }
+
+  :global([data-theme='dark']) .mode-btn.is-active {
+    background: #edf4ff;
+    color: #0f192d;
+    border-color: #edf4ff;
+  }
+
+  .mode-name {
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .mode-tag {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    opacity: 0.72;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .telemetry-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .tele-cell {
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: color-mix(in srgb, var(--page) 68%, var(--card));
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+  }
+
+  .tele-k {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .tele-v {
+    font-size: 13px;
+    font-weight: 750;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .spec-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .spec-chip {
+    padding: 4px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    border: 1px solid var(--line);
+    background: color-mix(in srgb, var(--page) 60%, var(--card));
+  }
+
+  .touch-hint {
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  /* 2-Up Concept Gallery */
+  .liquid-gallery {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(14px, 2vw, 20px);
+    min-width: 0;
+  }
+
+  .gallery-card {
+    border-radius: 18px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    overflow: hidden;
+    box-shadow: 0 10px 26px color-mix(in srgb, var(--shadow) 32%, transparent);
+    min-width: 0;
+  }
+
+  :global([data-theme='dark']) .gallery-card {
+    box-shadow: 0 12px 30px rgba(3, 8, 20, 0.45);
+  }
+
+  .gallery-frame {
+    aspect-ratio: 3 / 2;
+    overflow: hidden;
+    background: #0b0d12;
+  }
+
+  .gallery-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .gallery-card:hover .gallery-frame img {
+    transform: scale(1.025);
+  }
+
+  .gallery-card figcaption {
+    padding: 11px 15px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+    border-top: 1px solid var(--line);
+  }
+
+  @media (max-width: 860px) {
+    .liquid-deck {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .control-column {
+      border-left: none;
+      border-top: 1px solid var(--line);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .liquid-gallery {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .liquid-topbar {
+      padding: 11px 12px;
+    }
+
+    .control-column {
+      padding: 16px 14px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ec11-knob,
+    .gallery-frame img,
+    .chassis-ambient,
+    .base-underglow {
+      transition: none !important;
+      transform: none !important;
+    }
+  }
+</style>

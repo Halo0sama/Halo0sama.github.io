@@ -1,0 +1,1333 @@
+---
+import type { Project } from '../../data/projects'
+
+interface Props {
+  p: Project
+}
+
+const { p } = Astro.props
+---
+
+<section
+  class="container bespoke-stage"
+  data-showcase="zoom"
+  aria-label={`${p.title} 双击窗口缩放实时对比模拟`}
+>
+  <div class="zoom-deck">
+    <div class="zoom-toolbar">
+      <div class="zoom-title-group">
+        <span class="zoom-kicker">SkyLight · ~10µs · 180 Hz</span>
+        <div class="zoom-state-pill" data-zoom-engine-state aria-live="polite">
+          <span class="state-dot" aria-hidden="true"></span>
+          <span class="state-text">idle</span>
+        </div>
+      </div>
+
+      <div class="zoom-actions">
+        <div class="strategy-group" role="group" aria-label="覆盖层缩放策略">
+          <button
+            type="button"
+            class="strategy-btn is-active"
+            data-strategy="steady"
+            aria-pressed="true"
+          >
+            内容稳态填底
+          </button>
+          <button type="button" class="strategy-btn" data-strategy="bitmap" aria-pressed="false">
+            位图跟随
+          </button>
+          <button type="button" class="strategy-btn" data-strategy="ca" aria-pressed="false">
+            CA 合成
+          </button>
+        </div>
+
+        <button type="button" class="zoom-trigger" data-zoom-trigger aria-pressed="false">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 16 16"
+            fill="none"
+            aria-hidden="true"
+            class="trigger-icon"
+          >
+            <rect
+              x="2"
+              y="2.5"
+              width="12"
+              height="11"
+              rx="2.5"
+              stroke="currentColor"
+              stroke-width="1.6"
+            ></rect>
+            <path
+              d="M5.5 10.5L10.5 5.5M10.5 5.5H7.2M10.5 5.5V8.8"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            ></path>
+          </svg>
+          <span data-trigger-label>双击标题栏缩放</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="zoom-arena" data-zoom-arena data-mode="steady" data-phase="idle">
+      <!-- Left: Raw Electron Window -->
+      <div class="desktop-pane pane-raw">
+        <div class="pane-head">
+          <span class="pane-name">原版 Electron 窗口</span>
+          <span class="pane-metric metric-raw" data-raw-metric>
+            重排待触发
+          </span>
+        </div>
+
+        <div class="mac-desktop desktop-raw">
+          <div class="mac-menubar" aria-hidden="true">
+            <span class="mb-dot"></span>
+            <span class="mb-bar"></span>
+            <span class="mb-clock">18:42</span>
+          </div>
+
+          <div class="mini-win win-raw" data-win-raw>
+            <button
+              type="button"
+              class="win-titlebar"
+              data-titlebar-trigger
+              aria-label="双击模拟原版窗口缩放"
+            >
+              <span class="traffic-lights" aria-hidden="true">
+                <i class="tl tl-r"></i>
+                <i class="tl tl-y"></i>
+                <i class="tl tl-g"></i>
+              </span>
+              <span class="win-title">Chromium · Inspector</span>
+              <span class="dbl-hint" aria-hidden="true">
+                2×
+              </span>
+            </button>
+
+            <div class="win-body raw-body" aria-hidden="true">
+              <aside class="win-sidebar raw-sidebar">
+                <span class="sb-item is-lit"></span>
+                <span class="sb-item"></span>
+                <span class="sb-item short"></span>
+                <span class="sb-item"></span>
+              </aside>
+              <div class="win-content raw-content">
+                <div class="hero-card raw-card">
+                  <span class="card-badge"></span>
+                  <span class="card-h"></span>
+                </div>
+                <div class="text-lines raw-lines">
+                  <span class="ln l1"></span>
+                  <span class="ln l2"></span>
+                  <span class="ln l3"></span>
+                  <span class="ln l4"></span>
+                  <span class="ln l5"></span>
+                </div>
+                <div class="mini-grid raw-grid">
+                  <span class="mg-cell"></span>
+                  <span class="mg-cell"></span>
+                </div>
+              </div>
+              <div class="reflow-flash" aria-hidden="true"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: SmoothZoom 180 Hz Overlay -->
+      <div class="desktop-pane pane-smooth">
+        <div class="pane-head">
+          <span class="pane-name">SmoothZoom 180 Hz 覆层</span>
+          <span class="pane-metric metric-smooth" data-smooth-metric>
+            180 Hz 就绪
+          </span>
+        </div>
+
+        <div class="mac-desktop desktop-smooth">
+          <div class="mac-menubar" aria-hidden="true">
+            <span class="mb-dot"></span>
+            <span class="mb-bar"></span>
+            <span class="mb-clock">18:42</span>
+          </div>
+
+          <div class="mini-win win-smooth" data-win-smooth>
+            <button
+              type="button"
+              class="win-titlebar"
+              data-titlebar-trigger
+              aria-label="双击模拟 SmoothZoom 覆层缩放"
+            >
+              <span class="traffic-lights" aria-hidden="true">
+                <i class="tl tl-r"></i>
+                <i class="tl tl-y"></i>
+                <i class="tl tl-g"></i>
+              </span>
+              <span class="win-title">SmoothZoom · Overlay</span>
+              <span class="dbl-hint" aria-hidden="true">
+                2×
+              </span>
+            </button>
+
+            <div class="win-body smooth-body" aria-hidden="true">
+              <!-- Real settled layout underneath -->
+              <div class="smooth-native-layer">
+                <aside class="win-sidebar">
+                  <span class="sb-item is-lit"></span>
+                  <span class="sb-item"></span>
+                  <span class="sb-item short"></span>
+                  <span class="sb-item"></span>
+                </aside>
+                <div class="win-content">
+                  <div class="hero-card">
+                    <span class="card-badge"></span>
+                    <span class="card-h"></span>
+                  </div>
+                  <div class="text-lines">
+                    <span class="ln l1"></span>
+                    <span class="ln l2"></span>
+                    <span class="ln l3"></span>
+                    <span class="ln l4"></span>
+                    <span class="ln l5"></span>
+                  </div>
+                  <div class="mini-grid">
+                    <span class="mg-cell"></span>
+                    <span class="mg-cell"></span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- SmoothZoom frosted / snapshot overlay active during transition -->
+              <div class="sz-overlay" data-sz-overlay>
+                <div class="sz-backdrop"></div>
+                <div class="sz-snapshot">
+                  <aside class="win-sidebar">
+                    <span class="sb-item is-lit"></span>
+                    <span class="sb-item"></span>
+                    <span class="sb-item short"></span>
+                    <span class="sb-item"></span>
+                  </aside>
+                  <div class="win-content">
+                    <div class="hero-card">
+                      <span class="card-badge"></span>
+                      <span class="card-h"></span>
+                    </div>
+                    <div class="text-lines">
+                      <span class="ln l1"></span>
+                      <span class="ln l2"></span>
+                      <span class="ln l3"></span>
+                      <span class="ln l4"></span>
+                      <span class="ln l5"></span>
+                    </div>
+                    <div class="mini-grid">
+                      <span class="mg-cell"></span>
+                      <span class="mg-cell"></span>
+                    </div>
+                  </div>
+                </div>
+                <span class="sz-overlay-badge" data-overlay-badge>
+                  稳态填底
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="zoom-footer">
+      <ol class="lifecycle-track" aria-label="SmoothZoom 五态引擎">
+        <li data-step="idle" class="is-on">
+          idle
+        </li>
+        <li data-step="capturing">capturing</li>
+        <li data-step="watching">watching</li>
+        <li data-step="overlaying">overlaying</li>
+        <li data-step="fading">fading</li>
+      </ol>
+      <p class="zoom-micro" data-strategy-caption>
+        稳态填底：锁住原画面零重排，毛玻璃底色填充扩展区，落定柔和淡入
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .bespoke-stage {
+    margin-block: clamp(20px, 3vw, 34px);
+  }
+
+  .zoom-deck {
+    background: var(--card);
+    border: 1.5px solid var(--line);
+    border-radius: 18px;
+    padding: clamp(14px, 2.2vw, 22px);
+    box-shadow: 0 12px 32px -18px var(--shadow);
+    display: grid;
+    gap: 16px;
+    min-width: 0;
+  }
+
+  :global([data-theme='dark']) .zoom-deck {
+    background: color-mix(in srgb, var(--card) 92%, #0c1322);
+    border-color: var(--line);
+  }
+
+  .zoom-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .zoom-title-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .zoom-kicker {
+    font-family: var(--pixel), monospace;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    color: var(--body-accent);
+    background: var(--body-mix);
+    padding: 4px 9px;
+    border-radius: 999px;
+    font-weight: 700;
+  }
+
+  .zoom-state-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-weight: 600;
+    color: var(--muted);
+    background: color-mix(in srgb, var(--line) 36%, transparent);
+    border: 1px solid var(--line);
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+
+  .state-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--muted);
+    transition:
+      background 180ms ease,
+      box-shadow 180ms ease;
+  }
+
+  .zoom-state-pill[data-active='true'] {
+    color: var(--ink);
+    border-color: var(--body-accent);
+  }
+
+  .zoom-state-pill[data-active='true'] .state-dot {
+    background: var(--body-accent);
+    box-shadow: 0 0 0 3px var(--body-mix);
+  }
+
+  .zoom-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .strategy-group {
+    display: inline-flex;
+    flex-wrap: wrap;
+    background: color-mix(in srgb, var(--line) 34%, transparent);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 3px;
+    gap: 3px;
+    max-width: 100%;
+  }
+
+  .strategy-btn {
+    min-height: 32px;
+    padding: 4px 10px;
+    border-radius: 7px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--muted);
+    transition:
+      background 160ms ease,
+      color 160ms ease,
+      box-shadow 160ms ease;
+    white-space: nowrap;
+  }
+
+  .strategy-btn:hover {
+    color: var(--ink);
+  }
+
+  .strategy-btn.is-active {
+    background: var(--card);
+    color: var(--ink);
+    box-shadow: 0 1px 4px color-mix(in srgb, var(--shadow) 70%, transparent);
+  }
+
+  :global([data-theme='dark']) .strategy-btn.is-active {
+    background: color-mix(in srgb, var(--body-accent) 24%, var(--card));
+    color: var(--ink);
+  }
+
+  .zoom-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 38px;
+    padding: 0 15px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #ffffff;
+    background: var(--body-accent);
+    box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--body-accent) 75%, transparent);
+    transition:
+      transform 140ms ease,
+      filter 140ms ease,
+      box-shadow 140ms ease;
+    white-space: nowrap;
+  }
+
+  :global([data-theme='dark']) .zoom-trigger {
+    color: #0b1424;
+  }
+
+  .zoom-trigger:hover {
+    filter: brightness(1.07);
+    transform: translateY(-1px);
+  }
+
+  .zoom-trigger:active {
+    transform: translateY(0) scale(0.98);
+  }
+
+  .zoom-arena {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    min-width: 0;
+  }
+
+  .desktop-pane {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .pane-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .pane-name {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .pane-metric {
+    font-size: 11.5px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+    flex: none;
+    transition:
+      background 180ms ease,
+      color 180ms ease;
+  }
+
+  .metric-raw {
+    color: #8f3b00;
+    background: #fef3c7;
+  }
+
+  :global([data-theme='dark']) .metric-raw {
+    color: #fcd34d;
+    background: rgba(217, 119, 6, 0.22);
+  }
+
+  .metric-raw.is-jank {
+    color: #991b1b;
+    background: #fee2e2;
+  }
+
+  :global([data-theme='dark']) .metric-raw.is-jank {
+    color: #fca5a5;
+    background: rgba(220, 38, 38, 0.28);
+  }
+
+  .metric-smooth {
+    color: #0e5a49;
+    background: #d1fae5;
+  }
+
+  :global([data-theme='dark']) .metric-smooth {
+    color: #6ee7b7;
+    background: rgba(16, 185, 129, 0.22);
+  }
+
+  .mac-desktop {
+    position: relative;
+    height: 256px;
+    border-radius: 14px;
+    border: 1.5px solid var(--line);
+    overflow: hidden;
+    background:
+      radial-gradient(
+        circle at 80% 24%,
+        color-mix(in srgb, var(--tint) 32%, transparent),
+        transparent 58%
+      ),
+      radial-gradient(
+        circle at 18% 85%,
+        color-mix(in srgb, var(--body-accent) 18%, transparent),
+        transparent 52%
+      ),
+      #e8f0fb;
+  }
+
+  :global([data-theme='dark']) .mac-desktop {
+    background:
+      radial-gradient(
+        circle at 80% 24%,
+        color-mix(in srgb, var(--tint) 22%, transparent),
+        transparent 58%
+      ),
+      radial-gradient(
+        circle at 18% 85%,
+        color-mix(in srgb, var(--body-accent) 16%, transparent),
+        transparent 52%
+      ),
+      #0e1729;
+  }
+
+  .mac-menubar {
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 20px;
+    padding: 0 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.62);
+    border-bottom: 1px solid rgba(20, 39, 75, 0.08);
+    backdrop-filter: blur(8px);
+    z-index: 2;
+  }
+
+  :global([data-theme='dark']) .mac-menubar {
+    background: rgba(16, 25, 44, 0.72);
+    border-bottom-color: rgba(237, 244, 255, 0.08);
+  }
+
+  .mb-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--ink);
+    opacity: 0.7;
+  }
+
+  .mb-bar {
+    width: 44px;
+    height: 4px;
+    border-radius: 99px;
+    background: var(--ink);
+    opacity: 0.25;
+  }
+
+  .mb-clock {
+    margin-left: auto;
+    font-size: 9.5px;
+    font-weight: 700;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: var(--ink);
+    opacity: 0.75;
+  }
+
+  /* Mini macOS window geometry */
+  .mini-win {
+    --w-top: 44px;
+    --w-left: 14%;
+    --w-width: 68%;
+    --w-height: 162px;
+    position: absolute;
+    top: var(--w-top);
+    left: var(--w-left);
+    width: var(--w-width);
+    height: var(--w-height);
+    border-radius: 10px;
+    background: #ffffff;
+    border: 1px solid rgba(21, 38, 70, 0.16);
+    box-shadow: 0 14px 30px -14px rgba(15, 31, 61, 0.36);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    z-index: 3;
+  }
+
+  :global([data-theme='dark']) .mini-win {
+    background: #1b273e;
+    border-color: rgba(148, 179, 224, 0.24);
+    box-shadow: 0 16px 34px -14px rgba(2, 6, 18, 0.78);
+  }
+
+  .zoom-arena.is-zoomed .mini-win {
+    --w-top: 28px;
+    --w-left: 4%;
+    --w-width: 92%;
+    --w-height: 214px;
+  }
+
+  /* Left window: choppy stepped resize simulating Electron main-thread reflow stall */
+  .win-raw {
+    transition:
+      top 460ms steps(6, end),
+      left 460ms steps(6, end),
+      width 460ms steps(6, end),
+      height 460ms steps(6, end);
+  }
+
+  /* Right window: silky 180 Hz native macOS zoom curve */
+  .win-smooth {
+    transition:
+      top 430ms cubic-bezier(0.22, 1, 0.36, 1),
+      left 430ms cubic-bezier(0.22, 1, 0.36, 1),
+      width 430ms cubic-bezier(0.22, 1, 0.36, 1),
+      height 430ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .win-titlebar {
+    height: 26px;
+    flex: none;
+    width: 100%;
+    padding: 0 9px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #f2f5fb;
+    border-bottom: 1px solid rgba(21, 38, 70, 0.09);
+    text-align: left;
+  }
+
+  :global([data-theme='dark']) .win-titlebar {
+    background: #23324f;
+    border-bottom-color: rgba(237, 244, 255, 0.08);
+  }
+
+  .traffic-lights {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex: none;
+  }
+
+  .tl {
+    width: 7.5px;
+    height: 7.5px;
+    border-radius: 50%;
+    display: block;
+  }
+
+  .tl-r {
+    background: #ff5f57;
+  }
+  .tl-y {
+    background: #febc2e;
+  }
+  .tl-g {
+    background: #28c840;
+  }
+
+  .win-title {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .dbl-hint {
+    margin-left: auto;
+    font-size: 9.5px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-weight: 700;
+    color: var(--body-accent);
+    background: var(--body-mix);
+    padding: 1px 5px;
+    border-radius: 4px;
+    flex: none;
+  }
+
+  .win-body {
+    position: relative;
+    flex: 1;
+    display: flex;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .smooth-native-layer {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    min-height: 0;
+  }
+
+  .win-sidebar {
+    width: 28%;
+    max-width: 78px;
+    min-width: 44px;
+    padding: 9px 7px;
+    background: #f6f9fe;
+    border-right: 1px solid rgba(21, 38, 70, 0.08);
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    flex: none;
+  }
+
+  :global([data-theme='dark']) .win-sidebar {
+    background: #172236;
+    border-right-color: rgba(237, 244, 255, 0.08);
+  }
+
+  .sb-item {
+    display: block;
+    height: 7px;
+    width: 82%;
+    border-radius: 99px;
+    background: color-mix(in srgb, var(--muted) 28%, transparent);
+  }
+
+  .sb-item.short {
+    width: 58%;
+  }
+
+  .sb-item.is-lit {
+    width: 92%;
+    background: var(--body-accent);
+    opacity: 0.72;
+  }
+
+  .win-content {
+    flex: 1;
+    min-width: 0;
+    padding: 10px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .hero-card {
+    height: 30px;
+    border-radius: 7px;
+    padding: 6px 8px;
+    background: color-mix(in srgb, var(--body-accent) 13%, transparent);
+    border: 1px solid color-mix(in srgb, var(--body-accent) 26%, transparent);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .card-badge {
+    width: 16px;
+    height: 16px;
+    border-radius: 5px;
+    background: var(--body-accent);
+    opacity: 0.85;
+    flex: none;
+  }
+
+  .card-h {
+    height: 7px;
+    width: 56%;
+    border-radius: 99px;
+    background: var(--ink);
+    opacity: 0.28;
+  }
+
+  .text-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .ln {
+    display: block;
+    height: 6px;
+    border-radius: 99px;
+    background: color-mix(in srgb, var(--ink) 18%, transparent);
+  }
+
+  .l1 {
+    width: 94%;
+  }
+  .l2 {
+    width: 78%;
+  }
+  .l3 {
+    width: 88%;
+  }
+  .l4 {
+    width: 64%;
+  }
+  .l5 {
+    width: 72%;
+  }
+
+  .mini-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: auto;
+  }
+
+  .mg-cell {
+    height: 22px;
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--line) 46%, transparent);
+    border: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
+  }
+
+  /* Left window mid-zoom visible reflow jitter & blank-frame flash */
+  .reflow-flash {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: #ffffff;
+    opacity: 0;
+  }
+
+  :global([data-theme='dark']) .reflow-flash {
+    background: #0f172a;
+  }
+
+  .zoom-arena.is-animating .raw-sidebar {
+    animation: raw-sb-jank 460ms steps(4, end);
+  }
+
+  .zoom-arena.is-animating .raw-lines .ln {
+    animation: raw-line-reflow 460ms steps(5, end);
+  }
+
+  .zoom-arena.is-animating .raw-lines .l2,
+  .zoom-arena.is-animating .raw-lines .l4 {
+    animation-name: raw-line-reflow-alt;
+  }
+
+  .zoom-arena.is-animating .raw-grid {
+    animation: raw-grid-jank 460ms steps(4, end);
+  }
+
+  .zoom-arena.is-animating .reflow-flash {
+    animation: raw-repaint-flash 460ms linear;
+  }
+
+  @keyframes raw-sb-jank {
+    0% {
+      transform: translateX(0);
+    }
+    25% {
+      transform: translateX(-8px);
+      opacity: 0.6;
+    }
+    55% {
+      transform: translateX(4px);
+      opacity: 0.85;
+    }
+    80% {
+      transform: translateX(-5px);
+    }
+    100% {
+      transform: translateX(0);
+      opacity: 1;
+    }
+  }
+
+  @keyframes raw-line-reflow {
+    0% {
+      transform: scaleX(1) translateY(0);
+      transform-origin: left center;
+    }
+    22% {
+      transform: scaleX(0.55) translateY(3px);
+    }
+    48% {
+      transform: scaleX(1.08) translateY(-2px);
+    }
+    72% {
+      transform: scaleX(0.68) translateY(4px);
+    }
+    100% {
+      transform: scaleX(1) translateY(0);
+    }
+  }
+
+  @keyframes raw-line-reflow-alt {
+    0% {
+      transform: scaleX(1) translateY(0);
+      transform-origin: left center;
+    }
+    25% {
+      transform: scaleX(1.16) translateY(-3px);
+    }
+    52% {
+      transform: scaleX(0.48) translateY(4px);
+    }
+    78% {
+      transform: scaleX(0.92) translateY(-2px);
+    }
+    100% {
+      transform: scaleX(1) translateY(0);
+    }
+  }
+
+  @keyframes raw-grid-jank {
+    0% {
+      transform: translateY(0);
+    }
+    33% {
+      transform: translateY(8px);
+      opacity: 0.4;
+    }
+    66% {
+      transform: translateY(-4px);
+      opacity: 0.7;
+    }
+    100% {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+
+  @keyframes raw-repaint-flash {
+    0% {
+      opacity: 0;
+    }
+    18% {
+      opacity: 0.52;
+    }
+    28% {
+      opacity: 0;
+    }
+    56% {
+      opacity: 0.44;
+    }
+    66% {
+      opacity: 0;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+
+  /* Right window SmoothZoom Overlay mechanics */
+  .sz-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 210ms ease-out;
+    z-index: 4;
+    overflow: hidden;
+  }
+
+  .zoom-arena[data-phase='capturing'] .sz-overlay,
+  .zoom-arena[data-phase='watching'] .sz-overlay,
+  .zoom-arena[data-phase='overlaying'] .sz-overlay {
+    opacity: 1;
+    transition: opacity 40ms linear;
+  }
+
+  .zoom-arena[data-phase='fading'] .sz-overlay {
+    opacity: 0;
+    transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .sz-backdrop {
+    position: absolute;
+    inset: 0;
+    background: color-mix(in srgb, #ffffff 88%, var(--tint));
+    backdrop-filter: blur(10px);
+  }
+
+  :global([data-theme='dark']) .sz-backdrop {
+    background: color-mix(in srgb, #1b273e 88%, var(--tint));
+  }
+
+  .sz-snapshot {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    transform-origin: top left;
+    transition: transform 430ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Strategy 1: Steady fill — frozen content stays rock-steady at top-left, frosted extension fills outer rim */
+  .zoom-arena[data-mode='steady'][data-dir='expand'][data-phase='overlaying'] .sz-snapshot {
+    width: 72%;
+    height: 74%;
+    border-right: 1px dashed color-mix(in srgb, var(--body-accent) 48%, transparent);
+    border-bottom: 1px dashed color-mix(in srgb, var(--body-accent) 48%, transparent);
+    border-bottom-right-radius: 8px;
+    background: #ffffff;
+  }
+
+  :global([data-theme='dark'])
+    .zoom-arena[data-mode='steady'][data-dir='expand'][data-phase='overlaying']
+    .sz-snapshot {
+    background: #1b273e;
+  }
+
+  .zoom-arena[data-mode='steady'][data-dir='restore'][data-phase='overlaying'] .sz-snapshot {
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--body-accent) 45%, transparent);
+  }
+
+  /* Strategy 2: GPU Lanczos bitmap scale */
+  .zoom-arena[data-mode='bitmap'][data-phase='overlaying'] .sz-snapshot {
+    filter: contrast(1.04);
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--body-accent) 55%, transparent);
+  }
+
+  /* Strategy 3: CA Composite frosted glass sweep */
+  .zoom-arena[data-mode='ca'] .sz-backdrop {
+    background: linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--card) 82%, var(--body-accent) 18%),
+      color-mix(in srgb, var(--card) 92%, transparent)
+    );
+  }
+
+  .zoom-arena[data-mode='ca'][data-phase='overlaying'] .sz-overlay::after {
+    content: '';
+    position: absolute;
+    inset: -20%;
+    background: linear-gradient(
+      115deg,
+      transparent 35%,
+      rgba(255, 255, 255, 0.36) 50%,
+      transparent 65%
+    );
+    animation: ca-sheen 440ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes ca-sheen {
+    from {
+      transform: translateX(-55%);
+    }
+    to {
+      transform: translateX(55%);
+    }
+  }
+
+  .sz-overlay-badge {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    font-size: 10px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-weight: 700;
+    color: #ffffff;
+    background: var(--body-accent);
+    padding: 2px 7px;
+    border-radius: 999px;
+    box-shadow: 0 4px 10px -4px rgba(0, 0, 0, 0.35);
+  }
+
+  :global([data-theme='dark']) .sz-overlay-badge {
+    color: #0b1424;
+  }
+
+  .zoom-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 14px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+    min-width: 0;
+  }
+
+  .lifecycle-track {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .lifecycle-track li {
+    font-size: 11px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-weight: 600;
+    color: var(--muted);
+    padding: 2px 8px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    background: color-mix(in srgb, var(--line) 32%, transparent);
+    transition:
+      background 160ms ease,
+      color 160ms ease,
+      border-color 160ms ease;
+  }
+
+  .lifecycle-track li.is-on {
+    color: var(--body-accent);
+    background: var(--body-mix);
+    border-color: color-mix(in srgb, var(--body-accent) 45%, transparent);
+  }
+
+  .zoom-micro {
+    font-size: 12.5px;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+
+  @media (max-width: 760px) {
+    .zoom-arena {
+      grid-template-columns: 1fr;
+    }
+
+    .mac-desktop {
+      height: 230px;
+    }
+
+    .mini-win {
+      --w-height: 146px;
+    }
+
+    .zoom-arena.is-zoomed .mini-win {
+      --w-height: 192px;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .zoom-deck {
+      padding: 12px;
+    }
+
+    .zoom-actions {
+      width: 100%;
+    }
+
+    .zoom-trigger {
+      width: 100%;
+    }
+
+    .strategy-group {
+      width: 100%;
+      justify-content: space-between;
+    }
+
+    .strategy-btn {
+      flex: 1 1 auto;
+      padding: 4px 6px;
+      font-size: 12px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .win-raw,
+    .win-smooth,
+    .sz-overlay,
+    .sz-snapshot {
+      transition: none !important;
+      animation: none !important;
+    }
+
+    .zoom-arena.is-animating .raw-sidebar,
+    .zoom-arena.is-animating .raw-lines .ln,
+    .zoom-arena.is-animating .raw-grid,
+    .zoom-arena.is-animating .reflow-flash,
+    .zoom-arena[data-mode='ca'][data-phase='overlaying'] .sz-overlay::after {
+      animation: none !important;
+    }
+  }
+</style>
+
+<script>
+  ;(() => {
+    const stages = document.querySelectorAll<HTMLElement>('section[data-showcase="zoom"]')
+    const captions: Record<string, { badge: string; text: string }> = {
+      steady: {
+        badge: '稳态填底 · 180 Hz',
+        text: '稳态填底：锁住原画面零重排，毛玻璃底色填充扩展区，落定柔和淡入',
+      },
+      bitmap: {
+        badge: 'GPU Lanczos 锐化',
+        text: '位图跟随：冻结高清窗口位图经 GPU Lanczos 跟随形变，全程无断行闪烁',
+      },
+      ca: {
+        badge: 'CALayer 合成覆层',
+        text: 'CA 合成：Core Animation 透明覆层贴合系统原曲线，保留毛玻璃边缘与原生手感',
+      },
+    }
+
+    stages.forEach((root) => {
+      const arena = root.querySelector<HTMLElement>('[data-zoom-arena]')
+      const trigger = root.querySelector<HTMLButtonElement>('[data-zoom-trigger]')
+      const triggerLabel = root.querySelector<HTMLElement>('[data-trigger-label]')
+      const titlebarTriggers = root.querySelectorAll<HTMLButtonElement>('[data-titlebar-trigger]')
+      const strategyBtns = root.querySelectorAll<HTMLButtonElement>('[data-strategy]')
+      const statePill = root.querySelector<HTMLElement>('[data-zoom-engine-state]')
+      const stateText = statePill?.querySelector<HTMLElement>('.state-text')
+      const rawMetric = root.querySelector<HTMLElement>('[data-raw-metric]')
+      const smoothMetric = root.querySelector<HTMLElement>('[data-smooth-metric]')
+      const overlayBadge = root.querySelector<HTMLElement>('[data-overlay-badge]')
+      const strategyCaption = root.querySelector<HTMLElement>('[data-strategy-caption]')
+      const stepItems = root.querySelectorAll<HTMLElement>('.lifecycle-track li')
+
+      if (!arena || !trigger) return
+
+      let zoomed = false
+      let mode = 'steady'
+      let timers: number[] = []
+
+      const clearTimers = () => {
+        timers.forEach((id) => window.clearTimeout(id))
+        timers = []
+      }
+
+      const setPhase = (phase: string) => {
+        arena.dataset.phase = phase
+        if (stateText) stateText.textContent = phase
+        if (statePill) statePill.dataset.active = phase !== 'idle' ? 'true' : 'false'
+        stepItems.forEach((el) => {
+          el.classList.toggle('is-on', el.dataset.step === phase)
+        })
+      }
+
+      const updateStrategyUI = (nextMode: string) => {
+        mode = nextMode
+        arena.dataset.mode = nextMode
+        strategyBtns.forEach((btn) => {
+          const active = btn.dataset.strategy === nextMode
+          btn.classList.toggle('is-active', active)
+          btn.setAttribute('aria-pressed', String(active))
+        })
+        const info = captions[nextMode] || captions.steady
+        if (overlayBadge) overlayBadge.textContent = info.badge
+        if (strategyCaption) strategyCaption.textContent = info.text
+      }
+
+      const runZoomToggle = () => {
+        clearTimers()
+        zoomed = !zoomed
+        arena.dataset.dir = zoomed ? 'expand' : 'restore'
+        trigger.setAttribute('aria-pressed', String(zoomed))
+        if (triggerLabel) {
+          triggerLabel.textContent = zoomed ? '双击标题栏还原' : '双击标题栏缩放'
+        }
+
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        if (reduced) {
+          arena.classList.toggle('is-zoomed', zoomed)
+          arena.classList.remove('is-animating')
+          setPhase('idle')
+          if (rawMetric) {
+            rawMetric.textContent = zoomed ? '已放大 · 重排完成' : '已还原'
+            rawMetric.classList.remove('is-jank')
+          }
+          if (smoothMetric) {
+            smoothMetric.textContent = zoomed ? '180 Hz · 稳态完成' : '180 Hz 就绪'
+          }
+          return
+        }
+
+        // Step 1: capturing
+        setPhase('capturing')
+        if (rawMetric) {
+          rawMetric.textContent = '重排卡顿 · ~22 FPS'
+          rawMetric.classList.add('is-jank')
+        }
+        if (smoothMetric) {
+          smoothMetric.textContent = '180 Hz · 覆层锁定'
+        }
+
+        // Step 2: watching -> overlaying & trigger frame resize
+        timers.push(
+          window.setTimeout(() => {
+            setPhase('watching')
+          }, 55),
+        )
+
+        timers.push(
+          window.setTimeout(() => {
+            setPhase('overlaying')
+            arena.classList.remove('is-animating')
+            void arena.offsetWidth
+            arena.classList.add('is-animating')
+            arena.classList.toggle('is-zoomed', zoomed)
+          }, 110),
+        )
+
+        // Step 3: 3 stable frames -> soft fade-out
+        timers.push(
+          window.setTimeout(() => {
+            setPhase('fading')
+            arena.classList.remove('is-animating')
+            if (rawMetric) {
+              rawMetric.textContent = '重排抖动 +4 帧丢帧'
+            }
+            if (smoothMetric) {
+              smoothMetric.textContent = '连续 3 帧稳定 · 淡出'
+            }
+          }, 560),
+        )
+
+        // Step 4: settle back to idle
+        timers.push(
+          window.setTimeout(() => {
+            setPhase('idle')
+            if (rawMetric) {
+              rawMetric.textContent = zoomed ? '已放大（伴随重排）' : '已还原（伴随重排）'
+              rawMetric.classList.remove('is-jank')
+            }
+            if (smoothMetric) {
+              smoothMetric.textContent = '180 Hz · 0 重排'
+            }
+          }, 820),
+        )
+      }
+
+      updateStrategyUI(mode)
+      trigger.addEventListener('click', runZoomToggle)
+      titlebarTriggers.forEach((btn) => btn.addEventListener('click', runZoomToggle))
+      strategyBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (btn.dataset.strategy) updateStrategyUI(btn.dataset.strategy)
+        })
+      })
+    })
+  })()
+</script>

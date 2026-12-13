@@ -1,0 +1,1103 @@
+---
+import type { Project } from '../../data/projects'
+
+interface Props {
+  p: Project
+}
+
+const { p } = Astro.props
+
+const scenarios = [
+  {
+    id: 'ac',
+    label: '普通充电头 (AC)',
+    fsm: 'NONE',
+    sub: '仅供电 · 免疫误报',
+  },
+  {
+    id: 'usb',
+    label: '电脑 USB 调试',
+    fsm: 'WIRED',
+    sub: '低亮 1/255 · 有线常亮',
+  },
+  {
+    id: 'wifi',
+    label: '无线 ADB 入站',
+    fsm: 'WIFI',
+    sub: '不插电 · netstat 入站',
+  },
+  {
+    id: 'oled',
+    label: '黑屏防烧屏模式',
+    fsm: 'OLED',
+    sub: '纯黑护屏 · 隐藏导航栏',
+  },
+] as const
+---
+
+<section
+  class="container bespoke-stage"
+  data-showcase="awake"
+  data-mode="usb"
+  aria-label={`${p.title} 手机调试常亮状态模拟器`}
+>
+  <div class="sim-shell">
+    <header class="sim-bar">
+      <div class="sim-id">
+        <span class="sim-dot" aria-hidden="true"></span>
+        <span class="sim-title">DEV-AWAKE SIMULATOR</span>
+        <span class="sim-chip">HyperOS · Foreground Service</span>
+      </div>
+      <div class="fsm-track" aria-label="状态机当前节点">
+        <span class="fsm-node" data-fsm="ac">
+          NONE
+        </span>
+        <span class="fsm-sep" aria-hidden="true">
+          ·
+        </span>
+        <span class="fsm-node is-on" data-fsm="usb">
+          WIRED
+        </span>
+        <span class="fsm-sep" aria-hidden="true">
+          ·
+        </span>
+        <span class="fsm-node" data-fsm="wifi">
+          WIFI
+        </span>
+        <span class="fsm-sep" aria-hidden="true">
+          ·
+        </span>
+        <span class="fsm-node" data-fsm="oled">
+          OLED
+        </span>
+      </div>
+    </header>
+
+    <div class="sim-grid">
+      <div class="phone-stage">
+        <div class="phone-device" data-phone>
+          <span class="side-btn vol" aria-hidden="true"></span>
+          <span class="side-btn pwr" aria-hidden="true"></span>
+
+          <div class="phone-screen" data-screen>
+            <div class="phone-status" data-status-bar>
+              <span class="st-time">14:28</span>
+              <span class="punch-hole" aria-hidden="true"></span>
+              <span class="st-icons">
+                <span class="st-wifi" data-st-wifi>
+                  Wi-Fi
+                </span>
+                <span class="st-bat">86%</span>
+              </span>
+            </div>
+
+            <div class="screen-dim-veil" aria-hidden="true"></div>
+
+            <!-- Normal AC lock screen -->
+            <div class="screen-view view-ac" data-view="ac">
+              <div class="lock-icon" aria-hidden="true">
+                <svg viewBox="0 0 18 18" width="16" height="16">
+                  <rect
+                    x="3.5"
+                    y="8"
+                    width="11"
+                    height="7.5"
+                    rx="2"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                  ></rect>
+                  <path
+                    d="M6 8V5.8a3 3 0 0 1 6 0V8"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                  ></path>
+                </svg>
+              </div>
+              <div class="lock-clock">14:28</div>
+              <div class="lock-charge">⚡ 正在充电 · AC 适配器</div>
+              <div class="lock-pill">30s 后自动息屏</div>
+              <div class="luma-meter">
+                <span>亮度 184/255 · AUTO</span>
+                <div class="luma-bar">
+                  <span style="width: 72%"></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- USB Wired Debug Dim Screen -->
+            <div class="screen-view view-usb" data-view="usb">
+              <div class="stay-badge">
+                <span class="stay-pulse" aria-hidden="true"></span>
+                <span>STAY_ON · WIRED</span>
+              </div>
+              <div class="dim-pill">亮度钳制 1/255 (防写0熄屏)</div>
+              <div class="mini-term" aria-hidden="true">
+                <div>$ adb install -r app.apk</div>
+                <div class="t-ok">Success · stay_on=7</div>
+                <div>I/DevAwake: USB host OK</div>
+              </div>
+              <div class="luma-meter is-dim">
+                <span>亮度 1/255 · MANUAL</span>
+                <div class="luma-bar">
+                  <span style="width: 4%"></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Wireless ADB Inbound Screen -->
+            <div class="screen-view view-wifi" data-view="wifi">
+              <div class="stay-badge is-wifi">
+                <span class="stay-pulse" aria-hidden="true"></span>
+                <span>STAY_ON · WIFI ADB</span>
+              </div>
+              <div class="dim-pill">不插电 · 超时 30m · 1/255</div>
+              <div class="mini-term" aria-hidden="true">
+                <div>LISTEN :41389 (0.0.0.0)</div>
+                <div class="t-ok">ESTAB 192.168.1.42</div>
+                <div>debounce: 2/2 入站确认</div>
+              </div>
+              <div class="luma-meter is-dim">
+                <span>亮度 1/255 · 无有线供电</span>
+                <div class="luma-bar">
+                  <span style="width: 4%"></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Pure Black OLED Burn-in Protection -->
+            <div class="screen-view view-oled" data-view="oled">
+              <div class="oled-float">
+                <span class="oled-dot" aria-hidden="true"></span>
+                <span class="oled-title">OLED 纯黑护屏中</span>
+                <span class="oled-sub">0 nit 像素关闭 · 调试保持亮屏</span>
+                <span class="oled-sub">系统栏与侧边把手已隐藏</span>
+              </div>
+            </div>
+
+            <div class="nav-pill-wrap" data-nav-bar aria-hidden="true">
+              <span class="nav-pill"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="cable-dock" data-cable-dock aria-hidden="true">
+          <span class="cable-plug"></span>
+          <span class="cable-cord"></span>
+          <span class="cable-tag" data-cable-tag>
+            USB DATA
+          </span>
+        </div>
+      </div>
+
+      <div class="control-panel">
+        <div class="panel-label">切换调试场景</div>
+        <div class="scenario-grid" role="group" aria-label="调试场景切换">
+          {scenarios.map((s) => (
+            <button
+              type="button"
+              class:list={['scene-pill', { 'is-active': s.id === 'usb' }]}
+              data-scene={s.id}
+              aria-pressed={s.id === 'usb' ? 'true' : 'false'}
+            >
+              <span class="scene-top">
+                <span class="scene-name">{s.label}</span>
+                <span class="scene-fsm">{s.fsm}</span>
+              </span>
+              <span class="scene-sub">{s.sub}</span>
+            </button>
+          ))}
+        </div>
+
+        <div class="telemetry-grid" aria-live="polite">
+          <div class="tele-card">
+            <div class="tele-k">USB_STATE</div>
+            <div class="tele-v" data-tele-usb>
+              CONFIGURED · 主机枚举 ✓
+            </div>
+            <div class="tele-s" data-tele-usb-sub>
+              排除普通 AC 误报
+            </div>
+          </div>
+
+          <div class="tele-card">
+            <div class="tele-k">netstat 入站</div>
+            <div class="tele-v" data-tele-net>
+              有线优先 · 无线旁路
+            </div>
+            <div class="tele-s" data-tele-net-sub>
+              拔线后无缝交接 WIFI
+            </div>
+          </div>
+
+          <div class="tele-card tele-wide">
+            <div class="tele-head">
+              <span class="tele-k">亮度快照恢复</span>
+              <span class="writer-chip" data-writer-chip>
+                ContentResolver + Shizuku
+              </span>
+            </div>
+            <div class="snap-flow">
+              <div class="snap-box">
+                <span class="snap-tag">连接前快照</span>
+                <strong data-snap-orig>亮度 184 · 自动开 · 30s</strong>
+              </div>
+              <span class="snap-arrow" aria-hidden="true">
+                →
+              </span>
+              <div class="snap-box is-now" data-snap-now-box>
+                <span class="snap-tag" data-snap-now-tag>
+                  当前写入
+                </span>
+                <strong data-snap-now>亮度 1/255 · 手动 · stay_on=7</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  type AwakeMode = 'ac' | 'usb' | 'wifi' | 'oled'
+
+  interface AwakeSpec {
+    usb: string
+    usbSub: string
+    net: string
+    netSub: string
+    writer: string
+    nowTag: string
+    nowVal: string
+    cableTag: string
+  }
+
+  const SPECS: Record<AwakeMode, AwakeSpec> = {
+    ac: {
+      usb: 'AC_ONLY · 无主机枚举',
+      usbSub: '忽略普通充电头 / 充电宝',
+      net: '无非回环入站会话',
+      netSub: 'LISTEN 端口空闲',
+      writer: '快照已精确回写 ✓',
+      nowTag: '还原状态',
+      nowVal: '亮度 184 · 自动开 · 30s ✓',
+      cableTag: 'AC 5V POWER',
+    },
+    usb: {
+      usb: 'CONFIGURED · 主机枚举 ✓',
+      usbSub: '供电 + USB_STATE 双重确认',
+      net: '有线优先 · 无线旁路',
+      netSub: '拔线后若无线在线自动接管',
+      writer: 'Settings.Global + System 直写',
+      nowTag: '当前写入',
+      nowVal: '亮度 1/255 · 手动 · stay_on=7',
+      cableTag: 'USB DATA + ADB',
+    },
+    wifi: {
+      usb: 'DISCONNECTED · 未插线',
+      usbSub: '电池供电自动切换无线策略',
+      net: 'ESTABLISHED :41389 (2/2)',
+      netSub: '非回环入站 · 排除出站误报',
+      writer: 'Shizuku AIDL Shell 兜底',
+      nowTag: '当前写入',
+      nowVal: '亮度 1/255 · 超时 30m · 常亮',
+      cableTag: 'WIRELESS ADB',
+    },
+    oled: {
+      usb: 'ACTIVE · 调试会话保持',
+      usbSub: '断开调试自动退出黑屏',
+      net: '持续保活 · 通知栏触发',
+      netSub: '全黑防误触 · 隐藏侧边把手',
+      writer: '纯黑窗口 + 防烧屏护眼',
+      nowTag: '护屏状态',
+      nowVal: '像素全黑 · 亮屏唤醒保持',
+      cableTag: 'DEBUG ACTIVE',
+    },
+  }
+
+  function initAwakeSim(root: HTMLElement) {
+    if (root.dataset.ready === '1') return
+    root.dataset.ready = '1'
+
+    const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-scene]'))
+    const fsmNodes = Array.from(root.querySelectorAll<HTMLElement>('[data-fsm]'))
+    const teleUsb = root.querySelector<HTMLElement>('[data-tele-usb]')
+    const teleUsbSub = root.querySelector<HTMLElement>('[data-tele-usb-sub]')
+    const teleNet = root.querySelector<HTMLElement>('[data-tele-net]')
+    const teleNetSub = root.querySelector<HTMLElement>('[data-tele-net-sub]')
+    const writerChip = root.querySelector<HTMLElement>('[data-writer-chip]')
+    const snapNowTag = root.querySelector<HTMLElement>('[data-snap-now-tag]')
+    const snapNow = root.querySelector<HTMLElement>('[data-snap-now]')
+    const snapNowBox = root.querySelector<HTMLElement>('[data-snap-now-box]')
+    const cableTag = root.querySelector<HTMLElement>('[data-cable-tag]')
+
+    let hadDevSession = true
+
+    function applyMode(mode: AwakeMode) {
+      const spec = SPECS[mode]
+      root.dataset.mode = mode
+      if (mode !== 'ac') hadDevSession = true
+
+      for (const btn of buttons) {
+        const active = btn.dataset.scene === mode
+        btn.classList.toggle('is-active', active)
+        btn.setAttribute('aria-pressed', String(active))
+      }
+
+      for (const node of fsmNodes) {
+        node.classList.toggle('is-on', node.dataset.fsm === mode)
+      }
+
+      if (teleUsb) teleUsb.textContent = spec.usb
+      if (teleUsbSub) teleUsbSub.textContent = spec.usbSub
+      if (teleNet) teleNet.textContent = spec.net
+      if (teleNetSub) teleNetSub.textContent = spec.netSub
+      if (writerChip) writerChip.textContent = spec.writer
+      if (snapNowTag)
+        snapNowTag.textContent = mode === 'ac' && hadDevSession ? '已回写快照' : spec.nowTag
+      if (snapNow) snapNow.textContent = spec.nowVal
+      if (snapNowBox) snapNowBox.classList.toggle('is-restored', mode === 'ac')
+      if (cableTag) cableTag.textContent = spec.cableTag
+    }
+
+    for (const btn of buttons) {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.scene as AwakeMode
+        if (mode) applyMode(mode)
+      })
+    }
+
+    applyMode('usb')
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-showcase="awake"]').forEach(initAwakeSim)
+</script>
+
+<style>
+  [data-showcase='awake'] {
+    margin-block: clamp(20px, 3vw, 34px);
+    --sim-accent: var(--body-accent);
+    --sim-surface: color-mix(in srgb, var(--card) 95%, var(--page));
+    --sim-slot: color-mix(in srgb, var(--page) 74%, var(--card));
+    --sim-ok: #15803d;
+  }
+
+  :global([data-theme='dark']) [data-showcase='awake'] {
+    --sim-surface: color-mix(in srgb, var(--card) 92%, #0c1425);
+    --sim-slot: color-mix(in srgb, var(--page) 68%, var(--card));
+    --sim-ok: #4ade80;
+  }
+
+  .sim-shell {
+    background: var(--sim-surface);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    box-shadow: 0 6px 0 var(--shadow);
+    overflow: hidden;
+  }
+
+  .sim-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 14px;
+    padding: 12px 16px;
+    border-bottom: 1.5px solid var(--line);
+    background: color-mix(in srgb, var(--body-mix) 65%, var(--card));
+  }
+
+  .sim-id {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .sim-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 999px;
+    background: var(--sim-accent);
+    box-shadow: 0 0 0 3px var(--body-mix);
+    flex: none;
+  }
+
+  .sim-title {
+    font-family: var(--pixel);
+    font-size: 0.85rem;
+    letter-spacing: 0.05em;
+    color: var(--ink);
+  }
+
+  .sim-chip {
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--muted);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 2px 9px;
+  }
+
+  .fsm-track {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.72rem;
+    font-weight: 700;
+  }
+
+  .fsm-node {
+    color: var(--muted);
+    padding: 1px 6px;
+    border-radius: 5px;
+    transition:
+      background-color 0.18s ease,
+      color 0.18s ease;
+  }
+
+  .fsm-node.is-on {
+    background: var(--sim-accent);
+    color: #ffffff;
+  }
+
+  :global([data-theme='dark']) .fsm-node.is-on {
+    color: #0b1324;
+  }
+
+  .fsm-sep {
+    color: var(--line);
+  }
+
+  .sim-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
+    gap: clamp(18px, 3vw, 30px);
+    align-items: center;
+    padding: clamp(18px, 3vw, 28px) clamp(14px, 2.5vw, 24px);
+  }
+
+  /* Phone Mockup */
+  .phone-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 0;
+  }
+
+  .phone-device {
+    position: relative;
+    width: min(228px, 100%);
+    aspect-ratio: 9 / 17.6;
+    padding: 8px;
+    border-radius: 30px;
+    background: linear-gradient(155deg, #2b354a, #111827);
+    border: 2px solid color-mix(in srgb, var(--border) 85%, #0f172a);
+    box-shadow: 0 12px 26px color-mix(in srgb, var(--shadow) 80%, transparent);
+  }
+
+  .side-btn {
+    position: absolute;
+    right: -4px;
+    width: 3px;
+    border-radius: 0 2px 2px 0;
+    background: #475569;
+  }
+
+  .side-btn.vol {
+    top: 66px;
+    height: 36px;
+  }
+
+  .side-btn.pwr {
+    top: 114px;
+    height: 22px;
+  }
+
+  .phone-screen {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 22px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: linear-gradient(160deg, #1d4ed8 0%, #2563eb 48%, #0f172a 100%);
+    color: #f8fafc;
+    transition: background 0.35s ease;
+  }
+
+  [data-showcase='awake'][data-mode='usb'] .phone-screen {
+    background: linear-gradient(165deg, #1b2234 0%, #111827 100%);
+  }
+
+  [data-showcase='awake'][data-mode='wifi'] .phone-screen {
+    background: linear-gradient(165deg, #13253a 0%, #0d1726 100%);
+  }
+
+  [data-showcase='awake'][data-mode='oled'] .phone-screen {
+    background: #000000;
+  }
+
+  .screen-dim-veil {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0);
+    pointer-events: none;
+    z-index: 2;
+    transition: background 0.3s ease;
+  }
+
+  [data-showcase='awake'][data-mode='usb'] .screen-dim-veil,
+  [data-showcase='awake'][data-mode='wifi'] .screen-dim-veil {
+    background: rgba(2, 6, 18, 0.32);
+  }
+
+  .phone-status {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 12px 4px;
+    font-size: 0.65rem;
+    font-weight: 700;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: rgba(248, 250, 252, 0.92);
+    transition:
+      opacity 0.25s ease,
+      transform 0.25s ease;
+  }
+
+  .punch-hole {
+    width: 9px;
+    height: 9px;
+    border-radius: 999px;
+    background: #020617;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12);
+  }
+
+  .st-icons {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .st-wifi {
+    opacity: 0.72;
+  }
+
+  [data-showcase='awake'][data-mode='wifi'] .st-wifi {
+    color: #7dd3fc;
+    opacity: 1;
+  }
+
+  [data-showcase='awake'][data-mode='oled'] .phone-status {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+
+  .screen-view {
+    position: relative;
+    z-index: 3;
+    flex: 1;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 12px 12px;
+    text-align: center;
+  }
+
+  [data-showcase='awake'][data-mode='ac'] .view-ac,
+  [data-showcase='awake'][data-mode='usb'] .view-usb,
+  [data-showcase='awake'][data-mode='wifi'] .view-wifi,
+  [data-showcase='awake'][data-mode='oled'] .view-oled {
+    display: flex;
+  }
+
+  .lock-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.16);
+    display: grid;
+    place-items: center;
+  }
+
+  .lock-clock {
+    font-size: 2.35rem;
+    line-height: 1;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .lock-charge {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #dbeafe;
+  }
+
+  .lock-pill {
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #f1f5f9;
+  }
+
+  .stay-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(245, 158, 11, 0.18);
+    border: 1px solid rgba(251, 191, 36, 0.55);
+    color: #fde68a;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.68rem;
+    font-weight: 800;
+  }
+
+  .stay-badge.is-wifi {
+    background: rgba(56, 189, 248, 0.18);
+    border-color: rgba(125, 211, 252, 0.55);
+    color: #bae6fd;
+  }
+
+  .stay-pulse {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: currentColor;
+    animation: awake-pulse 1.4s ease-in-out infinite;
+  }
+
+  .dim-pill {
+    font-size: 0.66rem;
+    color: #cbd5e1;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 7px;
+    padding: 3px 8px;
+  }
+
+  .mini-term {
+    width: 100%;
+    padding: 8px 9px;
+    border-radius: 9px;
+    background: rgba(2, 6, 23, 0.62);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    text-align: left;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.62rem;
+    line-height: 1.5;
+    color: #cbd5e1;
+  }
+
+  .mini-term .t-ok {
+    color: #4ade80;
+  }
+
+  .luma-meter {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-top: auto;
+    font-size: 0.63rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: #e2e8f0;
+  }
+
+  .luma-meter.is-dim {
+    color: #94a3b8;
+  }
+
+  .luma-bar {
+    width: 100%;
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.18);
+    overflow: hidden;
+  }
+
+  .luma-bar span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: #fbbf24;
+  }
+
+  .luma-meter.is-dim .luma-bar span {
+    background: #38bdf8;
+  }
+
+  .oled-float {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    padding: 12px 10px;
+    border-radius: 12px;
+    border: 1px dashed rgba(148, 163, 184, 0.34);
+    animation: oled-drift 8s ease-in-out infinite alternate;
+  }
+
+  .oled-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: #4ade80;
+    opacity: 0.7;
+  }
+
+  .oled-title {
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: #94a3b8;
+  }
+
+  .oled-sub {
+    font-size: 0.62rem;
+    color: #64748b;
+  }
+
+  .nav-pill-wrap {
+    position: relative;
+    z-index: 3;
+    display: grid;
+    place-items: center;
+    padding: 6px 0 8px;
+    transition:
+      opacity 0.25s ease,
+      transform 0.25s ease;
+  }
+
+  .nav-pill {
+    width: 68px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.65);
+  }
+
+  [data-showcase='awake'][data-mode='oled'] .nav-pill-wrap {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  .cable-dock {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: -2px;
+    transition:
+      opacity 0.25s ease,
+      transform 0.25s ease;
+  }
+
+  .cable-plug {
+    width: 24px;
+    height: 13px;
+    border-radius: 0 0 5px 5px;
+    background: #334155;
+    border: 1.5px solid var(--border);
+    border-top: none;
+  }
+
+  .cable-cord {
+    width: 4px;
+    height: 14px;
+    background: var(--border);
+    opacity: 0.75;
+  }
+
+  .cable-tag {
+    margin-top: 3px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.66rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--muted);
+  }
+
+  [data-showcase='awake'][data-mode='wifi'] .cable-plug,
+  [data-showcase='awake'][data-mode='wifi'] .cable-cord {
+    opacity: 0.2;
+    transform: translateY(6px);
+  }
+
+  /* Controls & Telemetry */
+  .control-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  .panel-label {
+    font-family: var(--pixel);
+    font-size: 0.8rem;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+  }
+
+  .scenario-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .scene-pill {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 11px 12px;
+    border-radius: 10px;
+    border: 1.5px solid var(--line);
+    background: var(--card);
+    text-align: left;
+    min-width: 0;
+    transition:
+      border-color 0.16s ease,
+      background-color 0.16s ease,
+      box-shadow 0.16s ease,
+      transform 0.14s ease;
+  }
+
+  .scene-pill:hover {
+    border-color: var(--border);
+    transform: translateY(-1px);
+  }
+
+  .scene-pill.is-active {
+    border-color: var(--sim-accent);
+    background: var(--body-mix);
+    box-shadow: 0 3px 0 color-mix(in srgb, var(--sim-accent) 26%, transparent);
+  }
+
+  .scene-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .scene-name {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+
+  .scene-fsm {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.68rem;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 5px;
+    background: var(--sim-slot);
+    border: 1px solid var(--line);
+    color: var(--muted);
+    flex: none;
+  }
+
+  .scene-pill.is-active .scene-fsm {
+    background: var(--sim-accent);
+    border-color: var(--sim-accent);
+    color: #ffffff;
+  }
+
+  :global([data-theme='dark']) .scene-pill.is-active .scene-fsm {
+    color: #0b1324;
+  }
+
+  .scene-sub {
+    font-size: 0.74rem;
+    color: var(--muted);
+  }
+
+  .telemetry-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .tele-card {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 11px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--sim-slot);
+    min-width: 0;
+  }
+
+  .tele-wide {
+    grid-column: 1 / -1;
+  }
+
+  .tele-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 4px;
+  }
+
+  .tele-k {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--sim-accent);
+  }
+
+  .tele-v {
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+
+  .tele-s {
+    font-size: 0.73rem;
+    color: var(--muted);
+  }
+
+  .writer-chip {
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    color: var(--ink);
+  }
+
+  .snap-flow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+  }
+
+  .snap-box {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    min-width: 0;
+  }
+
+  .snap-box.is-now {
+    border-color: var(--sim-accent);
+    background: color-mix(in srgb, var(--sim-accent) 9%, var(--card));
+  }
+
+  .snap-box.is-restored {
+    border-color: var(--sim-ok);
+    background: color-mix(in srgb, var(--sim-ok) 10%, var(--card));
+  }
+
+  .snap-tag {
+    font-size: 0.68rem;
+    color: var(--muted);
+  }
+
+  .snap-box strong {
+    font-size: 0.78rem;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+
+  .snap-arrow {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-weight: 800;
+    color: var(--sim-accent);
+  }
+
+  @keyframes awake-pulse {
+    0%,
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.35;
+      transform: scale(0.75);
+    }
+  }
+
+  @keyframes oled-drift {
+    from {
+      transform: translateY(-10px);
+    }
+    to {
+      transform: translateY(10px);
+    }
+  }
+
+  @media (max-width: 820px) {
+    .sim-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .phone-device {
+      width: min(214px, 78vw);
+    }
+  }
+
+  @media (max-width: 520px) {
+    .scenario-grid,
+    .telemetry-grid,
+    .snap-flow {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .snap-arrow {
+      justify-self: center;
+      transform: rotate(90deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .stay-pulse,
+    .oled-float {
+      animation: none;
+    }
+
+    .phone-screen,
+    .screen-dim-veil,
+    .phone-status,
+    .nav-pill-wrap,
+    .scene-pill,
+    .fsm-node {
+      transition: none;
+    }
+  }
+</style>

@@ -1,0 +1,1033 @@
+---
+import type { Project } from '../../data/projects'
+
+interface Props {
+  p: Project
+}
+
+const { p } = Astro.props
+
+interface RadarNode {
+  id: string
+  label: string
+  x: number
+  y: number
+  faction: 'cyan' | 'orange' | 'purple' | 'green'
+  kind: 'hq' | 'hub' | 'std'
+}
+
+const NODES: RadarNode[] = [
+  // Center
+  { id: 'C', label: '中央中枢', x: 260, y: 260, faction: 'green', kind: 'hub' },
+  // NW - Cyan
+  { id: 'B1', label: '西北总部', x: 68, y: 68, faction: 'cyan', kind: 'hq' },
+  { id: 'F1', label: '西北车场', x: 114, y: 122, faction: 'cyan', kind: 'std' },
+  { id: 'D1', label: '西北兵站', x: 168, y: 136, faction: 'cyan', kind: 'std' },
+  { id: 'S1', label: '西北转运', x: 106, y: 204, faction: 'cyan', kind: 'std' },
+  { id: 'R1', label: '北外廊', x: 260, y: 66, faction: 'cyan', kind: 'std' },
+  { id: 'G1', label: '西北关口', x: 206, y: 176, faction: 'cyan', kind: 'std' },
+  // NE - Orange
+  { id: 'B2', label: '东北总部', x: 452, y: 68, faction: 'orange', kind: 'hq' },
+  { id: 'F2', label: '东北车场', x: 398, y: 114, faction: 'orange', kind: 'std' },
+  { id: 'D2', label: '东北兵站', x: 384, y: 168, faction: 'orange', kind: 'std' },
+  { id: 'S2', label: '东北转运', x: 316, y: 106, faction: 'orange', kind: 'std' },
+  { id: 'R2', label: '东外廊', x: 454, y: 260, faction: 'orange', kind: 'std' },
+  // SE - Green
+  { id: 'B3', label: '东南总部', x: 452, y: 452, faction: 'green', kind: 'hq' },
+  { id: 'F3', label: '东南车场', x: 406, y: 398, faction: 'green', kind: 'std' },
+  { id: 'D3', label: '东南兵站', x: 352, y: 384, faction: 'green', kind: 'std' },
+  { id: 'S3', label: '东南转运', x: 414, y: 316, faction: 'green', kind: 'std' },
+  { id: 'R3', label: '南外廊', x: 260, y: 454, faction: 'green', kind: 'std' },
+  { id: 'G2', label: '东北关口', x: 344, y: 206, faction: 'green', kind: 'std' },
+  { id: 'G3', label: '东南关口', x: 314, y: 344, faction: 'green', kind: 'std' },
+  // SW - Purple
+  { id: 'B4', label: '西南总部', x: 68, y: 452, faction: 'purple', kind: 'hq' },
+  { id: 'F4', label: '西南车场', x: 122, y: 406, faction: 'purple', kind: 'std' },
+  { id: 'D4', label: '西南兵站', x: 136, y: 352, faction: 'purple', kind: 'std' },
+  { id: 'S4', label: '西南转运', x: 204, y: 414, faction: 'purple', kind: 'std' },
+  { id: 'R4', label: '西外廊', x: 66, y: 260, faction: 'purple', kind: 'std' },
+  { id: 'G4', label: '西南关口', x: 176, y: 314, faction: 'purple', kind: 'std' },
+]
+
+const nodeById = Object.fromEntries(NODES.map((n) => [n.id, n])) as Record<string, RadarNode>
+
+interface SupplyEdge {
+  from: string
+  to: string
+  faction: 'cyan' | 'orange' | 'purple' | 'green' | 'neutral'
+}
+
+const EDGES: SupplyEdge[] = [
+  // Cyan supply chain
+  { from: 'B1', to: 'F1', faction: 'cyan' },
+  { from: 'B1', to: 'S1', faction: 'cyan' },
+  { from: 'F1', to: 'D1', faction: 'cyan' },
+  { from: 'F1', to: 'S1', faction: 'cyan' },
+  { from: 'D1', to: 'R1', faction: 'cyan' },
+  { from: 'D1', to: 'G1', faction: 'cyan' },
+  { from: 'R1', to: 'G1', faction: 'cyan' },
+  // Orange supply chain
+  { from: 'B2', to: 'F2', faction: 'orange' },
+  { from: 'B2', to: 'S2', faction: 'orange' },
+  { from: 'F2', to: 'D2', faction: 'orange' },
+  { from: 'F2', to: 'S2', faction: 'orange' },
+  { from: 'D2', to: 'R2', faction: 'orange' },
+  // Green supply chain
+  { from: 'B3', to: 'F3', faction: 'green' },
+  { from: 'B3', to: 'S3', faction: 'green' },
+  { from: 'F3', to: 'D3', faction: 'green' },
+  { from: 'F3', to: 'S3', faction: 'green' },
+  { from: 'D3', to: 'R3', faction: 'green' },
+  { from: 'D3', to: 'G3', faction: 'green' },
+  { from: 'S3', to: 'G2', faction: 'green' },
+  { from: 'G2', to: 'C', faction: 'green' },
+  { from: 'G3', to: 'C', faction: 'green' },
+  // Purple supply chain
+  { from: 'B4', to: 'F4', faction: 'purple' },
+  { from: 'B4', to: 'S4', faction: 'purple' },
+  { from: 'F4', to: 'D4', faction: 'purple' },
+  { from: 'F4', to: 'S4', faction: 'purple' },
+  { from: 'D4', to: 'R4', faction: 'purple' },
+  { from: 'D4', to: 'G4', faction: 'purple' },
+  { from: 'S4', to: 'G4', faction: 'purple' },
+  // Contested frontline links
+  { from: 'R1', to: 'S2', faction: 'neutral' },
+  { from: 'G1', to: 'C', faction: 'neutral' },
+  { from: 'G4', to: 'C', faction: 'neutral' },
+  { from: 'D2', to: 'G2', faction: 'neutral' },
+  { from: 'R2', to: 'S3', faction: 'neutral' },
+  { from: 'S4', to: 'R3', faction: 'neutral' },
+  { from: 'S1', to: 'R4', faction: 'neutral' },
+]
+
+const FACTION_COLOR: Record<string, string> = {
+  cyan: '#38e8ff',
+  orange: '#fb923c',
+  purple: '#c084fc',
+  green: '#6ee755',
+  neutral: '#47646b',
+}
+---
+
+<section
+  class="container bespoke-stage"
+  data-showcase="tankv3"
+  aria-label={`${p.title} 25 据点交互战术雷达与四阵营实机战场画廊`}
+>
+  <div class="stage-shell">
+    <header class="stage-head">
+      <div class="stage-title-group">
+        <span class="stage-kicker">25-NODE TACTICAL RADAR</span>
+        <h2 class="stage-title">四阵营对称要塞 · 补给网络与双层 AI 指挥</h2>
+      </div>
+      <div class="stage-badges">
+        <span class="spec-pill">24 Hz 本地执行</span>
+        <span class="spec-pill">12 厂商指挥</span>
+      </div>
+    </header>
+
+    <!-- Row 1: Interactive 25-Node SVG Radar + Live Program-General Console -->
+    <div class="radar-row">
+      <div class="radar-board">
+        <div class="radar-topbar">
+          <span class="radar-tag">十字要塞 · 2,016×2,016</span>
+          <span class="radar-hint">点击阵营或任意据点聚焦补给线</span>
+        </div>
+
+        <svg
+          class="fortress-svg"
+          viewBox="0 0 520 520"
+          role="img"
+          aria-label="25 据点对称要塞战术雷达图，包含青队、橙队、紫队、绿队总部与补给连线"
+        >
+          <defs>
+            <pattern id="tankv3-grid" width="52" height="52" patternUnits="userSpaceOnUse">
+              <path d="M 52 0 L 0 0 0 52" fill="none" stroke="#1c353a" stroke-width="1" />
+            </pattern>
+            <filter id="tankv3-glow" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="3.2" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+
+          <!-- Background Tactical Grid -->
+          <rect width="520" height="520" fill="#0b1719" />
+          <rect width="520" height="520" fill="url(#tankv3-grid)" />
+
+          <!-- Quadrant Axis Dividers & Sector Labels -->
+          <line
+            x1="260"
+            y1="16"
+            x2="260"
+            y2="504"
+            stroke="#23454c"
+            stroke-width="1"
+            stroke-dasharray="4 6"
+          />
+          <line
+            x1="16"
+            y1="260"
+            x2="504"
+            y2="260"
+            stroke="#23454c"
+            stroke-width="1"
+            stroke-dasharray="4 6"
+          />
+          <text x="20" y="28" fill="#5e878e" font-size="10" font-family="monospace">
+            NW · A1
+          </text>
+          <text x="456" y="28" fill="#5e878e" font-size="10" font-family="monospace">
+            NE · D1
+          </text>
+          <text x="20" y="502" fill="#5e878e" font-size="10" font-family="monospace">
+            SW · A4
+          </text>
+          <text x="456" y="502" fill="#5e878e" font-size="10" font-family="monospace">
+            SE · D4
+          </text>
+
+          <!-- Symmetric Tactical Cover Walls -->
+          <g fill="#2b4244" stroke="#5c7d78" stroke-width="1" opacity="0.85">
+            <rect x="148" y="84" width="44" height="6" rx="2" />
+            <rect x="430" y="148" width="6" height="44" rx="2" />
+            <rect x="328" y="430" width="44" height="6" rx="2" />
+            <rect x="84" y="328" width="6" height="44" rx="2" />
+            <rect x="234" y="216" width="32" height="5" rx="2" />
+            <rect x="299" y="234" width="5" height="32" rx="2" />
+            <rect x="254" y="299" width="32" height="5" rx="2" />
+            <rect x="216" y="254" width="5" height="32" rx="2" />
+          </g>
+
+          <!-- Supply Lines -->
+          <g class="supply-edges">
+            {EDGES.map((edge) => {
+              const a = nodeById[edge.from]
+              const b = nodeById[edge.to]
+              const col = FACTION_COLOR[edge.faction]
+              const isNeutral = edge.faction === 'neutral'
+              return (
+                <g class="edge-group" data-edge-faction={edge.faction}>
+                  <line
+                    x1={a.x}
+                    y1={a.y}
+                    x2={b.x}
+                    y2={b.y}
+                    stroke={col}
+                    stroke-width={isNeutral ? '1.3' : '3.2'}
+                    stroke-opacity={isNeutral ? '0.42' : '0.32'}
+                    stroke-dasharray={isNeutral ? '3 5' : undefined}
+                  />
+                  {!isNeutral && (
+                    <line
+                      class="supply-flow"
+                      x1={a.x}
+                      y1={a.y}
+                      x2={b.x}
+                      y2={b.y}
+                      stroke={col}
+                      stroke-width="2"
+                      stroke-dasharray="7 9"
+                      filter="url(#tankv3-glow)"
+                    />
+                  )}
+                </g>
+              )
+            })}
+          </g>
+
+          <!-- 25 Symmetric Fortress Nodes -->
+          <g class="fortress-nodes">
+            {NODES.map((node) => {
+              const col = FACTION_COLOR[node.faction]
+              const r = node.kind === 'hq' ? 19 : node.kind === 'hub' ? 21 : 13
+              return (
+                <g
+                  class="node-group"
+                  data-node-faction={node.faction}
+                  data-node-id={node.id}
+                  role="button"
+                  tabindex="0"
+                  aria-label={`${node.id} ${node.label}`}
+                >
+                  <circle
+                    cx={node.x}
+                    cy={node.y}
+                    r={r + 5}
+                    fill={col}
+                    fill-opacity="0.12"
+                    class="node-halo"
+                  />
+                  <circle
+                    cx={node.x}
+                    cy={node.y}
+                    r={r}
+                    fill="#0e1f22"
+                    stroke={col}
+                    stroke-width={node.kind === 'std' ? '2' : '2.6'}
+                  />
+                  <text
+                    x={node.x}
+                    y={node.y + 4}
+                    text-anchor="middle"
+                    fill="#f1f9fa"
+                    font-size={node.kind === 'std' ? '10.5' : '11.5'}
+                    font-weight="700"
+                    font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
+                  >
+                    {node.id}
+                  </text>
+                </g>
+              )
+            })}
+          </g>
+        </svg>
+      </div>
+
+      <!-- Faction Controls & Program-General Orders Console -->
+      <div class="cmd-pane">
+        <div class="faction-bar" role="tablist" aria-label="选择阵营查看补给与指令">
+          <button
+            type="button"
+            class="faction-btn is-active"
+            role="tab"
+            aria-selected="true"
+            data-faction="all"
+          >
+            <span class="f-dot dot-all" aria-hidden="true"></span>
+            全图 4 阵营
+          </button>
+          <button
+            type="button"
+            class="faction-btn"
+            role="tab"
+            aria-selected="false"
+            data-faction="cyan"
+          >
+            <span class="f-dot dot-cyan" aria-hidden="true"></span>
+            青队
+          </button>
+          <button
+            type="button"
+            class="faction-btn"
+            role="tab"
+            aria-selected="false"
+            data-faction="orange"
+          >
+            <span class="f-dot dot-orange" aria-hidden="true"></span>
+            橙队
+          </button>
+          <button
+            type="button"
+            class="faction-btn"
+            role="tab"
+            aria-selected="false"
+            data-faction="purple"
+          >
+            <span class="f-dot dot-purple" aria-hidden="true"></span>
+            紫队
+          </button>
+          <button
+            type="button"
+            class="faction-btn"
+            role="tab"
+            aria-selected="false"
+            data-faction="green"
+          >
+            <span class="f-dot dot-green" aria-hidden="true"></span>
+            绿队
+          </button>
+        </div>
+
+        <div class="order-card" aria-live="polite">
+          <div class="order-head">
+            <span class="order-faction" data-order-faction>
+              全图战区总览 · 25 据点
+            </span>
+            <span class="order-supply" data-order-supply>
+              4 条主补给链在线
+            </span>
+          </div>
+
+          <div class="order-kpis">
+            <div class="kpi-box">
+              <span class="kpi-label">战区指挥官</span>
+              <strong class="kpi-val" data-kpi-llm>
+                12 厂商异步混战
+              </strong>
+            </div>
+            <div class="kpi-box">
+              <span class="kpi-label">控制据点</span>
+              <strong class="kpi-val" data-kpi-nodes>
+                25 / 25 互联
+              </strong>
+            </div>
+            <div class="kpi-box">
+              <span class="kpi-label">程序将军</span>
+              <strong class="kpi-val" data-kpi-exec>
+                24 Hz · 0 Token
+              </strong>
+            </div>
+          </div>
+
+          <div class="order-rules">
+            <div class="rule-item">
+              <span class="rule-k">WHEN</span>
+              <code class="rule-v" data-rule-when-1>
+                总部至前线据点连通补给线
+              </code>
+              <span class="rule-arrow" aria-hidden="true">
+                →
+              </span>
+              <span class="rule-act" data-rule-act-1>
+                车场持续扩编至 20 车
+              </span>
+            </div>
+            <div class="rule-item">
+              <span class="rule-k">WHEN</span>
+              <code class="rule-v" data-rule-when-2>
+                来弹威胁落入 2.15s 预演窗
+              </code>
+              <span class="rule-arrow" aria-hidden="true">
+                →
+              </span>
+              <span class="rule-act" data-rule-act-2>
+                本地将军即刻侧移避弹
+              </span>
+            </div>
+          </div>
+
+          <div class="phase-ribbon" aria-label="战局节奏阶段">
+            <span class="phase-pill">04:00 接敌夺点</span>
+            <span class="phase-pill">08:00 全面战争</span>
+            <span class="phase-pill accent">12:00 ×1.45 超速决战</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Row 2: 2-Up Real Battlefield Visual Gallery -->
+    <div class="gallery-duo">
+      <figure class="shot-card">
+        <div class="shot-wrap">
+          <span class="shot-badge">LIVE 4 阵营战场</span>
+          <img
+            src="/previews/gallery/tankv3-live.webp"
+            alt="坦克擂台战 V3 实时 4 阵营 25 据点战场与发光补给网络"
+            width="1200"
+            height="1200"
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+        <figcaption class="shot-cap">
+          <strong>25 据点实时交火</strong> · 总部经车场/兵站贯通发光补给线，断供即停产
+        </figcaption>
+      </figure>
+
+      <figure class="shot-card">
+        <div class="shot-wrap">
+          <span class="shot-badge">Voronoi 势力分区</span>
+          <img
+            src="/previews/gallery/tankv3-influence.webp"
+            alt="坦克擂台战 V3 实时 Voronoi 势力分区控制图，供多模态大模型俯视看图决策"
+            width="1200"
+            height="1200"
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+        <figcaption class="shot-cap">
+          <strong>Voronoi 势力控制图</strong> · 无头渲染实时俯视战区，直供多模态指挥官看图
+        </figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<script>
+  type FactionKey = 'all' | 'cyan' | 'orange' | 'purple' | 'green'
+
+  interface FactionMeta {
+    title: string
+    supply: string
+    llm: string
+    nodes: string
+    exec: string
+    when1: string
+    act1: string
+    when2: string
+    act2: string
+  }
+
+  const FACTION_DATA: Record<FactionKey, FactionMeta> = {
+    all: {
+      title: '全图战区总览 · 25 据点',
+      supply: '4 条主补给链在线',
+      llm: '12 厂商异步混战',
+      nodes: '25 / 25 互联',
+      exec: '24 Hz · 0 Token',
+      when1: '总部至前线据点连通补给线',
+      act1: '车场持续扩编至 20 车',
+      when2: '来弹威胁落入 2.15s 预演窗',
+      act2: '本地将军即刻侧移避弹',
+    },
+    cyan: {
+      title: '青队 · 西北要塞（B1 总部）',
+      supply: 'B1 → F1 → D1 → G1/R1 满供',
+      llm: 'DeepSeek 战区指挥官',
+      nodes: '6 / 25 据点连通',
+      exec: '24 Hz 绕行包抄',
+      when1: 'G1 关口遭遇 ≥ 2 车压境',
+      act1: 'D1 机动组沿 R1 侧翼夹击',
+      when2: '中央中枢 C 守军消退',
+      act2: 'G1 突击编队切入抢点',
+    },
+    orange: {
+      title: '橙队 · 东北要塞（B2 总部）',
+      supply: 'B2 → F2 → D2 → R2 稳供',
+      llm: 'Claude / GPT 指挥官',
+      nodes: '5 / 25 据点连通',
+      exec: '24 Hz 破袭断供',
+      when1: 'G2 东北关口落入绿队',
+      act1: 'D2 破袭组切断 S3 补给线',
+      when2: 'F2 新车编队扩编完成',
+      act2: '双路护送推进争夺 G2',
+    },
+    purple: {
+      title: '紫队 · 西南要塞（B4 总部）',
+      supply: 'B4 → F4 → D4/S4 → G4 满供',
+      llm: 'Gemini 多模态指挥官',
+      nodes: '6 / 25 据点连通',
+      exec: '24 Hz 俯视看图',
+      when1: 'G4 西南关口防线稳固',
+      act1: 'S4 纵队直插中央中枢 C',
+      when2: 'R4 西外廊出现敌方渗透',
+      act2: 'D4 预备队即刻拦截回防',
+    },
+    green: {
+      title: '绿队 · 东南要塞（B3 总部 · 占领中枢）',
+      supply: 'B3 → F3 → D3/S3 → G2/G3 → C',
+      llm: 'Qwen / 本地程序指挥',
+      nodes: '8 / 25 领跑中枢',
+      exec: '24 Hz 交叉封锁',
+      when1: '中央中枢 C 稳固连通总部',
+      act1: 'G2/G3 关口构筑双线火力网',
+      when2: '12:00 触发 ×1.45 超速决战',
+      act2: '满编 20 车全线压迫敌方外廊',
+    },
+  }
+
+  function initTankV3(root: HTMLElement) {
+    const btns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-faction]'))
+    const edges = Array.from(root.querySelectorAll<SVGGElement>('[data-edge-faction]'))
+    const nodes = Array.from(root.querySelectorAll<SVGGElement>('[data-node-faction]'))
+
+    const elTitle = root.querySelector('[data-order-faction]')
+    const elSupply = root.querySelector('[data-order-supply]')
+    const elLlm = root.querySelector('[data-kpi-llm]')
+    const elNodes = root.querySelector('[data-kpi-nodes]')
+    const elExec = root.querySelector('[data-kpi-exec]')
+    const elWhen1 = root.querySelector('[data-rule-when-1]')
+    const elAct1 = root.querySelector('[data-rule-act-1]')
+    const elWhen2 = root.querySelector('[data-rule-when-2]')
+    const elAct2 = root.querySelector('[data-rule-act-2]')
+
+    function applyFaction(key: FactionKey) {
+      root.dataset.activeFaction = key
+
+      btns.forEach((b) => {
+        const active = b.dataset.faction === key
+        b.classList.toggle('is-active', active)
+        b.setAttribute('aria-selected', String(active))
+      })
+
+      edges.forEach((edge) => {
+        const ef = edge.dataset.edgeFaction
+        const dimmed = key !== 'all' && ef !== key
+        edge.classList.toggle('is-dimmed', dimmed)
+        edge.classList.toggle('is-focus', key !== 'all' && ef === key)
+      })
+
+      nodes.forEach((node) => {
+        const nf = node.dataset.nodeFaction
+        const dimmed = key !== 'all' && nf !== key
+        node.classList.toggle('is-dimmed', dimmed)
+        node.classList.toggle('is-focus', key !== 'all' && nf === key)
+      })
+
+      const meta = FACTION_DATA[key]
+      if (elTitle) elTitle.textContent = meta.title
+      if (elSupply) elSupply.textContent = meta.supply
+      if (elLlm) elLlm.textContent = meta.llm
+      if (elNodes) elNodes.textContent = meta.nodes
+      if (elExec) elExec.textContent = meta.exec
+      if (elWhen1) elWhen1.textContent = meta.when1
+      if (elAct1) elAct1.textContent = meta.act1
+      if (elWhen2) elWhen2.textContent = meta.when2
+      if (elAct2) elAct2.textContent = meta.act2
+    }
+
+    btns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = (btn.dataset.faction ?? 'all') as FactionKey
+        applyFaction(key)
+      })
+    })
+
+    nodes.forEach((node) => {
+      const activate = () => {
+        const nf = node.dataset.nodeFaction as FactionKey | undefined
+        if (!nf) return
+        applyFaction(root.dataset.activeFaction === nf ? 'all' : nf)
+      }
+      node.addEventListener('click', activate)
+      node.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault()
+          activate()
+        }
+      })
+    })
+
+    applyFaction('all')
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-showcase="tankv3"]').forEach((el) => initTankV3(el))
+</script>
+
+<style>
+  .bespoke-stage {
+    margin-block: 28px 10px;
+  }
+
+  .stage-shell {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: clamp(16px, 2.4vw, 24px);
+    box-shadow: 0 12px 30px color-mix(in srgb, var(--shadow) 34%, transparent);
+    display: grid;
+    gap: 18px;
+    max-width: 100%;
+    overflow: hidden;
+  }
+
+  .stage-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+  }
+
+  .stage-title-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 12px;
+    min-width: 0;
+  }
+
+  .stage-kicker {
+    font-family: var(--pixel);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    padding: 3px 8px;
+    border-radius: 4px;
+    color: #0e7490;
+    background: #cffafe;
+    border: 1px solid #67e8f9;
+  }
+
+  :global([data-theme='dark']) .stage-kicker {
+    color: #a5f3fc;
+    background: rgba(8, 145, 178, 0.25);
+    border-color: rgba(56, 232, 255, 0.45);
+  }
+
+  .stage-title {
+    font-size: clamp(17px, 2vw, 20px);
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.3;
+  }
+
+  .stage-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .spec-pill {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink);
+    background: color-mix(in srgb, var(--line) 42%, var(--card));
+    border: 1px solid var(--line);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+
+  /* Row 1: Radar + Command Console */
+  .radar-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 18px;
+    align-items: stretch;
+  }
+
+  .radar-board {
+    min-width: 0;
+    background: #0b1719;
+    border: 1px solid #224148;
+    border-radius: 12px;
+    overflow: hidden;
+    display: grid;
+    grid-template-rows: auto 1fr;
+  }
+
+  .radar-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 12px;
+    padding: 8px 12px;
+    background: #0f2023;
+    border-bottom: 1px solid #1e3b41;
+    font-size: 12px;
+  }
+
+  .radar-tag {
+    font-weight: 700;
+    color: #cffafe;
+  }
+
+  .radar-hint {
+    color: #9cc2c8;
+  }
+
+  .fortress-svg {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    max-height: 460px;
+    margin-inline: auto;
+    display: block;
+  }
+
+  .supply-flow {
+    animation: supplyFlow 1.6s linear infinite;
+  }
+
+  @keyframes supplyFlow {
+    from {
+      stroke-dashoffset: 32;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  .edge-group,
+  .node-group {
+    transition: opacity 180ms ease;
+  }
+
+  .node-group {
+    cursor: pointer;
+  }
+
+  .node-group:focus-visible circle {
+    stroke-width: 3.4;
+  }
+
+  .edge-group.is-dimmed {
+    opacity: 0.14;
+  }
+
+  .node-group.is-dimmed {
+    opacity: 0.28;
+  }
+
+  .edge-group.is-focus line {
+    stroke-opacity: 0.95;
+  }
+
+  .node-group.is-focus .node-halo {
+    fill-opacity: 0.34;
+  }
+
+  /* Command Console Pane */
+  .cmd-pane {
+    min-width: 0;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    gap: 12px;
+  }
+
+  .faction-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .faction-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink);
+    background: color-mix(in srgb, var(--page) 68%, var(--card));
+    border: 1px solid var(--line);
+    transition:
+      border-color 140ms ease,
+      background-color 140ms ease,
+      color 140ms ease;
+  }
+
+  .faction-btn:hover {
+    border-color: var(--focus);
+  }
+
+  .faction-btn.is-active {
+    background: #102429;
+    border-color: #38e8ff;
+    color: #f0fdff;
+  }
+
+  .f-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 999px;
+    flex: none;
+  }
+
+  .dot-all {
+    background: conic-gradient(#38e8ff 0 25%, #fb923c 25% 50%, #6ee755 50% 75%, #c084fc 75% 100%);
+  }
+  .dot-cyan {
+    background: #22d3ee;
+  }
+  .dot-orange {
+    background: #fb923c;
+  }
+  .dot-purple {
+    background: #c084fc;
+  }
+  .dot-green {
+    background: #4ade80;
+  }
+
+  .order-card {
+    background: #0d1a1d;
+    border: 1px solid #224148;
+    border-radius: 12px;
+    padding: 14px 16px;
+    color: #e6f4f6;
+    display: grid;
+    align-content: space-between;
+    gap: 14px;
+  }
+
+  .order-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #1e3a40;
+  }
+
+  .order-faction {
+    font-size: 14.5px;
+    font-weight: 750;
+    color: #f8fafc;
+  }
+
+  .order-supply {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11.5px;
+    color: #67e8f9;
+  }
+
+  .order-kpis {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .kpi-box {
+    background: #122428;
+    border: 1px solid #23434a;
+    border-radius: 9px;
+    padding: 9px 10px;
+    display: grid;
+    gap: 3px;
+  }
+
+  .kpi-label {
+    font-size: 11px;
+    color: #9bc3c9;
+    font-weight: 600;
+  }
+
+  .kpi-val {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #f1f9fa;
+    line-height: 1.35;
+  }
+
+  .order-rules {
+    display: grid;
+    gap: 8px;
+  }
+
+  .rule-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+    padding: 9px 11px;
+    border-radius: 9px;
+    background: #102024;
+    border: 1px solid #213e45;
+    font-size: 12.5px;
+  }
+
+  .rule-k {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10.5px;
+    font-weight: 800;
+    color: #0b1719;
+    background: #67e8f9;
+    padding: 2px 6px;
+    border-radius: 4px;
+    flex: none;
+  }
+
+  .rule-v {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    color: #fde68a;
+  }
+
+  .rule-arrow {
+    color: #67e8f9;
+    font-weight: 700;
+  }
+
+  .rule-act {
+    color: #e2f6f8;
+    font-weight: 600;
+  }
+
+  .phase-ribbon {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    padding-top: 8px;
+    border-top: 1px solid #1e3a40;
+  }
+
+  .phase-pill {
+    font-size: 11.5px;
+    font-weight: 650;
+    color: #bfe0e5;
+    background: #13272c;
+    border: 1px solid #264951;
+    padding: 4px 9px;
+    border-radius: 999px;
+  }
+
+  .phase-pill.accent {
+    color: #fef08a;
+    border-color: rgba(250, 204, 21, 0.45);
+    background: rgba(202, 138, 4, 0.18);
+  }
+
+  /* Row 2: 2-Up Real Battlefield Gallery */
+  .gallery-duo {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .shot-card {
+    min-width: 0;
+    display: grid;
+    gap: 9px;
+  }
+
+  .shot-wrap {
+    position: relative;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #0c1719;
+    border: 1px solid var(--line);
+  }
+
+  .shot-wrap img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .shot-badge {
+    position: absolute;
+    left: 10px;
+    top: 10px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #f8fafc;
+    background: rgba(10, 21, 24, 0.86);
+    border: 1px solid rgba(103, 232, 249, 0.35);
+    padding: 4px 9px;
+    border-radius: 999px;
+    backdrop-filter: blur(6px);
+  }
+
+  .shot-cap {
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  .shot-cap strong {
+    color: var(--ink);
+  }
+
+  @media (max-width: 900px) {
+    .radar-row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 680px) {
+    .gallery-duo {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .order-kpis {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .supply-flow {
+      animation: none;
+    }
+    .edge-group,
+    .node-group,
+    .faction-btn {
+      transition: none;
+    }
+  }
+</style>

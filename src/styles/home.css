@@ -1,0 +1,1177 @@
+/* Homepage Hero Enhancements */
+.hero-search {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 49px;
+  padding: 0 16px;
+  border-radius: 6px;
+  border: 2px solid #ffffff52;
+  background: #0a2a6b7a;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    transform 120ms ease;
+}
+.hero-search:hover {
+  background: #0a2a6bb8;
+  border-color: #ffffff99;
+  transform: translateY(-2px);
+}
+.hero-search kbd {
+  font:
+    700 11px/1 ui-monospace,
+    'SFMono-Regular',
+    monospace;
+  padding: 3px 6px;
+  border-radius: 4px;
+  background: #ffffff26;
+  border: 1px solid #ffffff40;
+  color: #fff;
+}
+.hero-meta {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-top: clamp(18px, 1.8vw, 26px);
+  padding: 8px 15px;
+  border-radius: 999px;
+  background: #07225870;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid #ffffff2b;
+  font-size: 13px;
+  font-weight: 560;
+  color: #eef5ff;
+  text-shadow: 0 1px 2px #05184488;
+}
+.hero-meta .sep {
+  opacity: 0.45;
+}
+.hero-meta strong {
+  color: var(--yellow);
+  font-weight: 750;
+}
+
+/* Shared Section Rhythm & Reveal */
+.band {
+  padding-top: 64px;
+}
+.band-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px 24px;
+  flex-wrap: wrap;
+  margin-bottom: 26px;
+}
+.band-head-left {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.band-kicker {
+  font:
+    700 11.5px/1 ui-monospace,
+    'SFMono-Regular',
+    monospace;
+  letter-spacing: 0.12em;
+  color: var(--blue);
+  text-transform: uppercase;
+}
+.band-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font: 400 clamp(26px, 2.6vw, 34px)/1.2 var(--pixel);
+  -webkit-text-stroke: 0.6px;
+}
+.band-head p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.7;
+  max-width: 54ch;
+}
+.band-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+  font-weight: 650;
+  color: var(--blue);
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--blue) 10%, var(--card));
+  border: 1.5px solid color-mix(in srgb, var(--blue) 28%, transparent);
+  transition:
+    transform 140ms ease,
+    border-color 140ms ease;
+}
+.band-link:hover {
+  transform: translateY(-2px);
+  border-color: var(--blue);
+}
+[data-reveal] {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 460ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 460ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.js-reveal [data-reveal]:not(.in-view) {
+  opacity: 0;
+  transform: translateY(18px);
+}
+
+/* ==========================================================================
+   BAND 1: 精选代表作 (Top Committed Flagships — Clean Editorial Spotlight)
+   ========================================================================== */
+.commit-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 20px;
+}
+.commit-card {
+  grid-column: span 2;
+  position: relative;
+  overflow: hidden;
+  border-radius: 15px;
+  background: var(--card);
+  border: 2px solid var(--border);
+  box-shadow: 0 5px 0 var(--shadow);
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 180ms ease,
+    border-color 180ms ease;
+}
+.commit-card.is-lead {
+  grid-column: span 3;
+  padding: 26px;
+}
+.commit-card:before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--c-accent), transparent 82%);
+}
+.commit-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 9px 0 var(--shadow);
+  border-color: var(--c-accent);
+}
+.commit-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.commit-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font:
+    700 12px/1 ui-monospace,
+    'SFMono-Regular',
+    monospace;
+  color: var(--blue);
+  background: color-mix(in srgb, var(--blue) 11%, var(--page));
+  border: 1px solid color-mix(in srgb, var(--blue) 26%, transparent);
+  padding: 5px 10px;
+  border-radius: 999px;
+}
+.commit-pill i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--c-accent);
+  display: inline-block;
+}
+.commit-plat {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.commit-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.commit-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 23%;
+  flex: none;
+  filter: drop-shadow(0 6px 12px #0f1d3d26);
+  transition: transform 220ms ease;
+}
+.commit-card:hover .commit-icon {
+  transform: scale(1.06);
+}
+.commit-head h3 {
+  font-size: 22px;
+  line-height: 1.25;
+}
+.commit-alias {
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 600;
+  margin-top: 2px;
+}
+.commit-card p {
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--muted);
+}
+.commit-lead-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 18px;
+  align-items: center;
+}
+.commit-shot {
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--page);
+  aspect-ratio: 16 / 10;
+}
+.commit-shot.is-phone {
+  aspect-ratio: 10 / 11;
+  max-height: 190px;
+  justify-self: end;
+  border-radius: 14px;
+  border: 3px solid #1e293b;
+}
+.commit-shot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.commit-card:hover .commit-shot img {
+  transform: scale(1.04);
+}
+.commit-foot {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 4px;
+}
+.commit-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--blue);
+  white-space: nowrap;
+}
+.commit-cta svg {
+  transition: transform 150ms ease;
+}
+.commit-card:hover .commit-cta svg {
+  transform: translate(2px, -2px);
+}
+
+/* ==========================================================================
+   BAND 2: 云雀专栏 · 以「云雀」为中心的艺术化星环生态 (Hub & Spoke Orbit)
+   ========================================================================== */
+.orbit-frame {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 22px;
+  border: 2px solid color-mix(in srgb, #2d8a74 34%, var(--border));
+  background:
+    radial-gradient(
+      circle at 50% 50%,
+      color-mix(in srgb, #72b99d 20%, transparent),
+      transparent 56%
+    ),
+    linear-gradient(
+      155deg,
+      color-mix(in srgb, #81cdb9 10%, var(--card)),
+      var(--card) 58%,
+      color-mix(in srgb, #a9abff 9%, var(--card))
+    );
+  box-shadow: 0 6px 0 var(--shadow);
+  padding: 28px;
+}
+[data-theme='dark'] .orbit-frame {
+  border-color: color-mix(in srgb, #72b99d 42%, var(--border));
+  background:
+    radial-gradient(circle at 50% 50%, #1c4c4855, transparent 58%),
+    linear-gradient(155deg, #112229, #152136 60%, #1a1f38);
+}
+.orbit-stage {
+  position: relative;
+  height: 610px;
+  width: 100%;
+}
+.orbit-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.orbit-ring {
+  fill: none;
+  stroke: color-mix(in srgb, #2e9b89 24%, var(--line));
+  stroke-width: 1.3;
+  stroke-dasharray: 5 7;
+}
+.orbit-ring.inner {
+  stroke-dasharray: none;
+  stroke: color-mix(in srgb, #2e9b89 32%, transparent);
+}
+.orbit-spoke {
+  stroke: color-mix(in srgb, #2e9b89 40%, var(--line));
+  stroke-width: 1.5;
+  stroke-dasharray: 4 6;
+}
+.orbit-pulse {
+  fill: none;
+  stroke: #3aa88f;
+  stroke-width: 1.5;
+  opacity: 0.35;
+  transform-origin: 500px 305px;
+  animation: hub-breathe 4.4s ease-in-out infinite;
+}
+@keyframes hub-breathe {
+  0%,
+  100% {
+    transform: scale(0.96);
+    opacity: 0.42;
+  }
+  50% {
+    transform: scale(1.09);
+    opacity: 0.14;
+  }
+}
+
+/* Central Skylark Hub Medallion */
+.orbit-hub {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 238px;
+  padding: 22px 20px;
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--card) 94%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 2px solid #2b8875;
+  box-shadow:
+    0 0 0 8px color-mix(in srgb, #72b99d 14%, transparent),
+    0 16px 36px #0f3a3626;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  z-index: 3;
+  transition:
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 200ms ease;
+}
+.orbit-hub:hover {
+  transform: translate(-50%, -52%);
+  box-shadow:
+    0 0 0 12px color-mix(in srgb, #72b99d 22%, transparent),
+    0 20px 44px #0f3a3638;
+}
+.orbit-hub img {
+  width: 64px;
+  height: 64px;
+  border-radius: 23%;
+  filter: drop-shadow(0 8px 16px #103a3430);
+}
+.hub-badge {
+  font:
+    700 11px/1 ui-monospace,
+    'SFMono-Regular',
+    var(--font);
+  letter-spacing: 0.06em;
+  color: #166859;
+  background: color-mix(in srgb, #72b99d 20%, transparent);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+[data-theme='dark'] .hub-badge {
+  color: #8be0c8;
+}
+.orbit-hub h3 {
+  font:
+    600 22px/1.2 'Noto Serif SC',
+    'Source Han Serif SC',
+    'Songti SC',
+    Georgia,
+    serif;
+}
+.orbit-hub p {
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+/* Satellite App Cards orbiting the center */
+.orbit-node {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  transform: translate(-50%, -50%);
+  width: clamp(232px, 24vw, 272px);
+  padding: 15px 17px;
+  border-radius: 15px;
+  background: color-mix(in srgb, var(--card) 94%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 2px solid var(--line);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--shadow) 55%, transparent);
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  z-index: 2;
+  transition:
+    transform 190ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+.orbit-node:hover {
+  transform: translate(-50%, -56%);
+  border-color: var(--sat-accent, #2b8875);
+  box-shadow: 0 12px 26px color-mix(in srgb, var(--sat-accent, #2b8875) 22%, transparent);
+  z-index: 4;
+}
+.orbit-node img {
+  width: 48px;
+  height: 48px;
+  border-radius: 23%;
+  flex: none;
+  filter: drop-shadow(0 5px 10px #0f1d3d22);
+}
+.orbit-node-body {
+  min-width: 0;
+  flex: 1;
+}
+.orbit-node-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.orbit-node h4 {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.orbit-node p {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--muted);
+  margin-top: 3px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.orbit-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--sat-accent);
+  flex: none;
+}
+
+/* ==========================================================================
+   BAND 3: 游戏专栏 · 街机与方块游乐厅 (Dedicated Dark Arcade Hall)
+   ========================================================================== */
+.games-hall {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 20px;
+  padding: 32px;
+  background: #0a1620;
+  color: #f0f9ff;
+  border: 2px solid #204656;
+  box-shadow: 0 6px 0 color-mix(in srgb, #060e16 70%, var(--shadow));
+}
+.games-hall:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(#79f2d01a 1px, transparent 1.5px) 0 0/14px 14px,
+    radial-gradient(ellipse at 18% 0%, #55d9ee26, transparent 52%),
+    radial-gradient(ellipse at 85% 95%, #89ffb61e, transparent 52%);
+}
+.games-hall .band-head {
+  margin-bottom: 24px;
+}
+.games-hall .band-kicker {
+  color: #7ee8d4;
+}
+.games-hall .band-head h2 {
+  color: #ffffff;
+}
+.games-hall .band-head p {
+  color: #a6c0d4;
+}
+.games-hall .band-link {
+  color: #89ffb6;
+  background: #122c36;
+  border-color: #2f6c78;
+}
+.games-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 18px;
+}
+.game-card {
+  grid-column: span 2;
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #112230;
+  border: 1.5px solid #26485b;
+  display: flex;
+  flex-direction: column;
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+.game-card.is-wide {
+  grid-column: span 3;
+}
+.game-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--g-accent);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--g-accent) 22%, #00000080);
+}
+.game-media {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #071018;
+  border-bottom: 1px solid #203d4e;
+}
+.game-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.game-card:hover .game-media img {
+  transform: scale(1.045);
+}
+.game-tag-corner {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  font:
+    700 11px/1 ui-monospace,
+    'SFMono-Regular',
+    var(--font);
+  padding: 5px 9px;
+  border-radius: 4px;
+  color: #f4fbff;
+  background: #07131ed9;
+  border: 1px solid #ffffff26;
+}
+.game-body {
+  padding: 18px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+.game-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.game-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  flex: none;
+  filter: drop-shadow(0 4px 10px #00000060);
+}
+.game-glyph {
+  width: 42px;
+  height: 42px;
+  border-radius: 8px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: var(--g-accent);
+  background: color-mix(in srgb, var(--g-accent) 14%, #091520);
+  border: 1px solid color-mix(in srgb, var(--g-accent) 36%, transparent);
+}
+.game-body h3 {
+  font: 400 21px/1.25 var(--pixel);
+  color: #ffffff;
+}
+.game-plat {
+  font:
+    600 11.5px/1.3 ui-monospace,
+    'SFMono-Regular',
+    var(--font);
+  color: var(--g-accent);
+  margin-top: 2px;
+}
+.game-body p {
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: #b4cadb;
+}
+.game-foot {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 4px;
+}
+.game-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.game-chips span {
+  font-size: 11px;
+  font-weight: 600;
+  color: #d4e8f7;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: #ffffff12;
+  border: 1px solid #ffffff16;
+}
+.game-go {
+  color: var(--g-accent);
+  flex: none;
+  transition: transform 150ms ease;
+}
+.game-card:hover .game-go {
+  transform: translate(2px, -2px);
+}
+
+/* ==========================================================================
+   BAND 4: 实用工具 · 精密应用工作台 (Swiss App Directory Dock)
+   ========================================================================== */
+.bench-bar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.bench-bar button {
+  padding: 6px 13px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  transition:
+    color 140ms ease,
+    border-color 140ms ease,
+    background-color 140ms ease;
+}
+.bench-bar button:hover {
+  color: var(--ink);
+  border-color: var(--border);
+}
+.bench-bar button[aria-pressed='true'] {
+  color: var(--navy);
+  background: var(--yellow);
+  border-color: var(--navy);
+}
+.tools-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
+}
+.tool-tile {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 18px;
+  border-radius: 13px;
+  background: var(--card);
+  border: 2px solid var(--line);
+  box-shadow: 0 3px 0 var(--shadow);
+  transition:
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+.tool-tile:hover {
+  transform: translateY(-3px);
+  border-color: var(--t-accent, var(--blue));
+  box-shadow: 0 6px 0 var(--shadow);
+}
+.tool-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 23%;
+  flex: none;
+  filter: drop-shadow(0 4px 9px #0f1d3d20);
+  transition: transform 200ms ease;
+}
+.tool-tile:hover .tool-icon {
+  transform: scale(1.06);
+}
+.tool-glyph {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: var(--t-accent, var(--blue));
+  background: color-mix(in srgb, var(--t-accent, var(--blue)) 13%, var(--page));
+  border: 1.5px solid color-mix(in srgb, var(--t-accent, var(--blue)) 28%, transparent);
+}
+.tool-info {
+  min-width: 0;
+  flex: 1;
+}
+.tool-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.tool-tile h3 {
+  font-size: 16.5px;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color 140ms ease;
+}
+.tool-tile:hover h3 {
+  color: var(--blue);
+}
+.tool-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.tool-tile p {
+  font-size: 13px;
+  line-height: 1.62;
+  color: var(--muted);
+  margin-top: 6px;
+}
+
+/* ==========================================================================
+   BAND 5: 创意实验 · 实验室陈列柜 (Editorial Lab Gallery)
+   ========================================================================== */
+.lab-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.lab-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  overflow: hidden;
+  border-radius: 15px;
+  background: var(--card);
+  border: 2px solid var(--border);
+  box-shadow: 0 5px 0 var(--shadow);
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+.lab-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--l-accent, var(--blue));
+  box-shadow: 0 9px 0 var(--shadow);
+}
+.lab-visual {
+  position: relative;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--l-accent, var(--blue)) 8%, var(--page));
+  border-right: 2px solid var(--line);
+  min-height: 220px;
+}
+.lab-visual img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.lab-visual.is-cad img {
+  object-fit: contain;
+  background: #f2f5f9;
+  padding: 12px;
+}
+[data-theme='dark'] .lab-visual.is-cad img {
+  filter: brightness(0.92);
+}
+.lab-card:hover .lab-visual img {
+  transform: scale(1.04);
+}
+.lab-copy {
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.lab-head {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.lab-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  flex: none;
+  filter: drop-shadow(0 4px 8px #0f1d3d20);
+}
+.lab-copy h3 {
+  font-size: 20px;
+  line-height: 1.25;
+}
+.lab-plat {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.lab-live {
+  font-size: 11px;
+  font-weight: 700;
+  color: #166859;
+  background: color-mix(in srgb, #72b99d 22%, transparent);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+[data-theme='dark'] .lab-live {
+  color: #8be0c8;
+}
+.lab-copy p {
+  font-size: 13.5px;
+  line-height: 1.72;
+  color: var(--muted);
+}
+.lab-foot {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 4px;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--blue);
+}
+
+/* Catalog secondary filter pills & tags */
+.subfilters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: -10px 0 22px;
+}
+.subfilters button {
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  transition:
+    color 130ms ease,
+    border-color 130ms ease,
+    background-color 130ms ease;
+}
+.subfilters button:hover {
+  color: var(--ink);
+  border-color: var(--border);
+}
+.subfilters button[aria-pressed='true'] {
+  color: var(--blue);
+  border-color: var(--blue);
+  background: color-mix(in srgb, var(--blue) 11%, var(--card));
+}
+.card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: auto;
+}
+.card-tags span {
+  font-size: 11.5px;
+  font-weight: 560;
+  color: var(--muted);
+  padding: 3px 8px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--line) 55%, transparent);
+}
+.empty-catalog {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 40px 20px;
+  border-radius: 12px;
+  border: 2px dashed var(--line);
+  background: var(--card);
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* Homepage Creator Outro Band */
+.outro {
+  padding: 12px 0 72px;
+}
+.outro-card {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 24px 32px;
+  padding: 28px 32px;
+  border-radius: 14px;
+  background: var(--card);
+  border: 2px solid var(--border);
+  box-shadow: 0 5px 0 var(--shadow);
+}
+.outro-card img {
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  border: 3px solid var(--border);
+  box-shadow: 0 3px 0 var(--shadow);
+}
+.outro-copy h2 {
+  font: 400 24px/1.25 var(--pixel);
+  margin-bottom: 6px;
+}
+.outro-copy p {
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--muted);
+  max-width: 58ch;
+}
+.outro-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 1080px) {
+  .commit-card,
+  .commit-card.is-lead {
+    grid-column: span 3;
+  }
+  .commit-card:last-child {
+    grid-column: span 6;
+  }
+  .commit-lead-body {
+    grid-template-columns: 1fr;
+  }
+  .commit-shot.is-phone {
+    justify-self: start;
+    aspect-ratio: 16 / 9;
+    max-height: 160px;
+  }
+  .tools-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lab-grid {
+    grid-template-columns: 1fr;
+  }
+  .outro-card {
+    grid-template-columns: auto 1fr;
+  }
+  .outro-actions {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Orbital Skylark gracefully switches to Hub + Spine + Grid below 960px */
+@media (max-width: 960px) {
+  .orbit-frame {
+    padding: 22px;
+  }
+  .orbit-stage {
+    height: auto;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .orbit-svg {
+    display: none;
+  }
+  .orbit-hub {
+    position: relative;
+    left: auto;
+    top: auto;
+    transform: none;
+    grid-column: 1 / -1;
+    width: 100%;
+    flex-direction: row;
+    text-align: left;
+    padding: 18px 20px;
+    gap: 16px;
+    box-shadow: 0 4px 0 var(--shadow);
+  }
+  .orbit-hub:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 0 var(--shadow);
+  }
+  .orbit-node {
+    position: relative;
+    left: auto;
+    top: auto;
+    transform: none;
+    width: auto;
+  }
+  .orbit-node:hover {
+    transform: translateY(-2px);
+  }
+  .games-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .game-card,
+  .game-card.is-wide {
+    grid-column: span 1;
+  }
+}
+
+@media (max-width: 720px) {
+  .hero-search {
+    display: none;
+  }
+  .commit-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .commit-card,
+  .commit-card.is-lead,
+  .commit-card:last-child {
+    grid-column: span 1;
+  }
+  .games-hall {
+    padding: 22px 18px;
+  }
+  .games-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tools-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lab-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lab-visual {
+    border-right: 0;
+    border-bottom: 2px solid var(--line);
+    aspect-ratio: 16 / 10;
+    min-height: 0;
+  }
+}
+
+@media (max-width: 570px) {
+  .band {
+    padding-top: 42px;
+  }
+  .orbit-stage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .orbit-hub {
+    flex-direction: column;
+    text-align: center;
+  }
+  .hero-meta {
+    font-size: 12px;
+    padding: 6px 12px;
+    gap: 6px 8px;
+    margin-top: 14px;
+  }
+  .hero-meta-extra {
+    display: none;
+  }
+  .as-list .card-tags {
+    display: none;
+  }
+  .outro {
+    padding-bottom: 52px;
+  }
+  .outro-card {
+    grid-template-columns: 1fr;
+    text-align: center;
+    justify-items: center;
+    padding: 22px 20px;
+    gap: 16px;
+  }
+  .outro-actions {
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .orbit-pulse {
+    animation: none;
+  }
+  .commit-card:hover,
+  .commit-card:hover .commit-icon,
+  .commit-card:hover .commit-shot img,
+  .commit-card:hover .commit-cta svg,
+  .orbit-hub:hover,
+  .orbit-node:hover,
+  .game-card:hover,
+  .game-card:hover .game-media img,
+  .game-card:hover .game-go,
+  .tool-tile:hover,
+  .tool-tile:hover .tool-icon,
+  .lab-card:hover,
+  .lab-card:hover .lab-visual img,
+  .hero-search:hover,
+  .band-link:hover {
+    transform: none;
+  }
+}

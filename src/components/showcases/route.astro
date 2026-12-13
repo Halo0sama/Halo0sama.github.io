@@ -1,0 +1,1081 @@
+---
+import type { Project } from '../../data/projects'
+
+interface Props {
+  p: Project
+}
+
+const { p } = Astro.props
+
+const inputs = [
+  { id: 'mic', label: '机身麦克风', code: 'BUILTIN_MIC', meta: '48kHz · 阵列主麦' },
+  { id: 'bt-mic', label: '蓝牙耳机麦', code: 'BT_SCO_MIC', meta: '16kHz · HFP 通道' },
+  { id: 'usb', label: 'USB 声卡', code: 'USB_AUDIO_IN', meta: '96kHz · UAC2 直通' },
+] as const
+
+const outputs = [
+  { id: 'a2dp', label: '蓝牙 A2DP', code: 'BT_A2DP', meta: '全局媒体策略' },
+  { id: 'spk', label: '手机扬声器', code: 'BUILTIN_SPK', meta: '全局媒体策略' },
+  { id: 'ear', label: '顶部听筒', code: 'EARPIECE', meta: '局部试音端点' },
+] as const
+---
+
+<section
+  class="container bespoke-stage"
+  data-showcase="route"
+  aria-label={`${p.title} 交互式音频路由矩阵`}
+>
+  <div class="rack-chassis">
+    <header class="rack-bar">
+      <div class="rack-id">
+        <span class="led-dot" aria-hidden="true"></span>
+        <span class="rack-title">AUDIO PATCHBAY</span>
+        <span class="rack-chip">Shizuku · AIDL UserService</span>
+      </div>
+      <div class="rack-actions">
+        <span class="lease-pill" data-lease-pill>
+          MediaRouteLease · 跟随系统
+        </span>
+        <button type="button" class="rack-btn ghost" data-action="ping">
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+            <path
+              d="M2.5 8h2l1.5-4.5L8 12.5 10 5.5 11.5 8h2"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            ></path>
+          </svg>
+          <span>1s 试音</span>
+        </button>
+        <button type="button" class="rack-btn primary" data-action="release" disabled>
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+            <path
+              d="M4.5 6.5H2.5v-4M2.8 6.2A5.5 5.5 0 1 1 3 10.5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            ></path>
+          </svg>
+          <span>释放租约并还原</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="patchbay-stage" data-stage>
+      <svg class="cable-layer" data-cables aria-hidden="true">
+        <defs>
+          <filter id="route-cable-glow" x="-25%" y="-25%" width="150%" height="150%">
+            <feGaussianBlur stdDeviation="3.5" result="blur"></feGaussianBlur>
+            <feMerge>
+              <feMergeNode in="blur"></feMergeNode>
+              <feMergeNode in="SourceGraphic"></feMergeNode>
+            </feMerge>
+          </filter>
+        </defs>
+        <g data-guides></g>
+        <g data-active-wires></g>
+      </svg>
+
+      <div class="bay-col bay-inputs" role="group" aria-label="音频输入端点">
+        <div class="col-head">
+          <span class="col-tag">IN · 收音端</span>
+          <span class="col-sub">AudioRecord</span>
+        </div>
+        <div class="jack-list">
+          {inputs.map((item, idx) => (
+            <button
+              type="button"
+              class:list={['jack-btn', 'is-input', { 'is-active': idx === 0 }]}
+              data-role="input"
+              data-id={item.id}
+              data-label={item.label}
+              data-code={item.code}
+              aria-pressed={idx === 0 ? 'true' : 'false'}
+            >
+              <span class="jack-copy">
+                <span class="jack-name">{item.label}</span>
+                <span class="jack-meta">{item.meta}</span>
+              </span>
+              <span class="socket" data-socket={`in-${item.id}`} aria-hidden="true">
+                <span class="socket-hole" />
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div class="bay-core" data-core>
+        <span class="core-socket left" data-socket="core-in" aria-hidden="true">
+          <span class="socket-hole"></span>
+        </span>
+        <span class="core-socket right" data-socket="core-out" aria-hidden="true">
+          <span class="socket-hole"></span>
+        </span>
+
+        <div class="core-badge">SHIZUKU SHELL</div>
+        <div class="core-title">IAudioService</div>
+        <div class="core-sub">USAGE_MEDIA · Strategy</div>
+
+        <div class="core-route-readout" data-route-readout>
+          <span data-in-code>BUILTIN_MIC</span>
+          <span class="arrow" aria-hidden="true">
+            →
+          </span>
+          <span data-out-code>BT_A2DP</span>
+        </div>
+
+        <div class="vu-meter" data-vu aria-hidden="true">
+          <span style="--h: 42%; --d: 0ms"></span>
+          <span style="--h: 78%; --d: 90ms"></span>
+          <span style="--h: 92%; --d: 170ms"></span>
+          <span style="--h: 64%; --d: 120ms"></span>
+          <span style="--h: 50%; --d: 60ms"></span>
+        </div>
+
+        <div class="core-guards">
+          <span class="guard-chip">
+            <span class="mini-dot"></span>
+            DeathRecipient
+          </span>
+          <span class="guard-chip" data-owned-chip>
+            owned: 0
+          </span>
+        </div>
+      </div>
+
+      <div class="bay-col bay-outputs" role="group" aria-label="音频输出端点">
+        <div class="col-head">
+          <span class="col-tag">OUT · 放音端</span>
+          <span class="col-sub">PreferredDevice</span>
+        </div>
+        <div class="jack-list">
+          {outputs.map((item, idx) => (
+            <button
+              type="button"
+              class:list={['jack-btn', 'is-output', { 'is-active': idx === 0 }]}
+              data-role="output"
+              data-id={item.id}
+              data-label={item.label}
+              data-code={item.code}
+              aria-pressed={idx === 0 ? 'true' : 'false'}
+            >
+              <span class="socket" data-socket={`out-${item.id}`} aria-hidden="true">
+                <span class="socket-hole" />
+              </span>
+              <span class="jack-copy">
+                <span class="jack-name">{item.label}</span>
+                <span class="jack-meta">{item.meta}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <footer class="rack-foot" aria-live="polite">
+      <span class="foot-item">
+        <span class="foot-k">策略读回</span>
+        <strong class="foot-v" data-readback>
+          蓝牙 A2DP (系统基线)
+        </strong>
+      </span>
+      <span class="foot-item">
+        <span class="foot-k">租约动作</span>
+        <strong class="foot-v" data-audit>
+          基线快照就绪 · 未改写系统策略
+        </strong>
+      </span>
+      <span class="foot-item foot-mono">
+        <span class="foot-k">回环 API</span>
+        <strong class="foot-v">127.0.0.1:8767</strong>
+      </span>
+    </footer>
+  </div>
+</section>
+
+<script>
+  const SVG_NS = 'http://www.w3.org/2000/svg'
+
+  function initRoutePatchbay(root: HTMLElement) {
+    if (root.dataset.ready === '1') return
+    root.dataset.ready = '1'
+
+    const stage = root.querySelector<HTMLElement>('[data-stage]')
+    const svg = root.querySelector<SVGSVGElement>('[data-cables]')
+    const guidesGroup = root.querySelector<SVGGElement>('[data-guides]')
+    const activeGroup = root.querySelector<SVGGElement>('[data-active-wires]')
+    const leasePill = root.querySelector<HTMLElement>('[data-lease-pill]')
+    const releaseBtn = root.querySelector<HTMLButtonElement>('[data-action="release"]')
+    const pingBtn = root.querySelector<HTMLButtonElement>('[data-action="ping"]')
+    const inCodeEl = root.querySelector<HTMLElement>('[data-in-code]')
+    const outCodeEl = root.querySelector<HTMLElement>('[data-out-code]')
+    const ownedChip = root.querySelector<HTMLElement>('[data-owned-chip]')
+    const readbackEl = root.querySelector<HTMLElement>('[data-readback]')
+    const auditEl = root.querySelector<HTMLElement>('[data-audit]')
+    const vuEl = root.querySelector<HTMLElement>('[data-vu]')
+
+    if (!stage || !svg || !guidesGroup || !activeGroup) return
+
+    const inputBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-role="input"]'))
+    const outputBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-role="output"]'))
+
+    const BASELINE_IN = 'mic'
+    const BASELINE_OUT = 'a2dp'
+
+    let selectedIn = BASELINE_IN
+    let selectedOut = BASELINE_OUT
+    let leaseActive = false
+    const ownedRoutes = new Set<string>()
+    let pingTimer: number | undefined
+
+    function getPoint(socketKey: string) {
+      const stageRect = stage!.getBoundingClientRect()
+      const el = stage!.querySelector<HTMLElement>(`[data-socket="${socketKey}"]`)
+      if (!el) return { x: 0, y: 0 }
+      const r = el.getBoundingClientRect()
+      return {
+        x: r.left - stageRect.left + r.width / 2,
+        y: r.top - stageRect.top + r.height / 2,
+      }
+    }
+
+    function makeCurve(
+      p1: { x: number; y: number },
+      p2: { x: number; y: number },
+      vertical: boolean,
+    ) {
+      if (vertical) {
+        const dy = Math.max(24, Math.abs(p2.y - p1.y) * 0.56)
+        const dir = p2.y >= p1.y ? 1 : -1
+        return `M ${p1.x.toFixed(1)} ${p1.y.toFixed(1)} C ${p1.x.toFixed(1)} ${(p1.y + dir * dy).toFixed(1)}, ${p2.x.toFixed(1)} ${(p2.y - dir * dy).toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`
+      }
+      const dx = Math.max(32, Math.abs(p2.x - p1.x) * 0.52)
+      const dir = p2.x >= p1.x ? 1 : -1
+      return `M ${p1.x.toFixed(1)} ${p1.y.toFixed(1)} C ${(p1.x + dir * dx).toFixed(1)} ${p1.y.toFixed(1)}, ${(p2.x - dir * dx).toFixed(1)} ${p2.y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`
+    }
+
+    function svgEl<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, string>) {
+      const el = document.createElementNS(SVG_NS, tag)
+      for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v)
+      return el
+    }
+
+    function drawCables() {
+      const rect = stage!.getBoundingClientRect()
+      if (rect.width < 10 || rect.height < 10) return
+
+      svg!.setAttribute('viewBox', `0 0 ${rect.width.toFixed(1)} ${rect.height.toFixed(1)}`)
+      svg!.setAttribute('width', rect.width.toFixed(1))
+      svg!.setAttribute('height', rect.height.toFixed(1))
+
+      const vertical = window.matchMedia('(max-width: 759px)').matches
+      const coreIn = getPoint('core-in')
+      const coreOut = getPoint('core-out')
+
+      guidesGroup!.replaceChildren()
+      activeGroup!.replaceChildren()
+
+      for (const btn of inputBtns) {
+        const id = btn.dataset.id!
+        const p = getPoint(`in-${id}`)
+        const d = makeCurve(p, coreIn, vertical)
+        guidesGroup!.appendChild(
+          svgEl('path', {
+            d,
+            class: 'guide-wire',
+          }),
+        )
+      }
+
+      for (const btn of outputBtns) {
+        const id = btn.dataset.id!
+        const p = getPoint(`out-${id}`)
+        const d = makeCurve(coreOut, p, vertical)
+        guidesGroup!.appendChild(
+          svgEl('path', {
+            d,
+            class: 'guide-wire',
+          }),
+        )
+      }
+
+      const activeInPt = getPoint(`in-${selectedIn}`)
+      const activeOutPt = getPoint(`out-${selectedOut}`)
+      const inPath = makeCurve(activeInPt, coreIn, vertical)
+      const outPath = makeCurve(coreOut, activeOutPt, vertical)
+
+      const appendActiveWire = (
+        d: string,
+        kind: 'in' | 'out',
+        start: { x: number; y: number },
+        end: { x: number; y: number },
+      ) => {
+        activeGroup!.appendChild(
+          svgEl('path', {
+            d,
+            class: `wire-glow is-${kind}`,
+            filter: 'url(#route-cable-glow)',
+          }),
+        )
+        activeGroup!.appendChild(
+          svgEl('path', {
+            d,
+            class: `wire-core is-${kind}`,
+          }),
+        )
+        activeGroup!.appendChild(
+          svgEl('path', {
+            d,
+            class: `wire-pulse is-${kind}`,
+          }),
+        )
+        activeGroup!.appendChild(
+          svgEl('circle', {
+            cx: start.x.toFixed(1),
+            cy: start.y.toFixed(1),
+            r: '4.5',
+            class: `wire-plug is-${kind}`,
+          }),
+        )
+        activeGroup!.appendChild(
+          svgEl('circle', {
+            cx: end.x.toFixed(1),
+            cy: end.y.toFixed(1),
+            r: '4.5',
+            class: `wire-plug is-${kind}`,
+          }),
+        )
+      }
+
+      appendActiveWire(inPath, 'in', activeInPt, coreIn)
+      appendActiveWire(outPath, 'out', coreOut, activeOutPt)
+    }
+
+    function syncUI(auditMsg?: string) {
+      const activeInBtn = inputBtns.find((b) => b.dataset.id === selectedIn)
+      const activeOutBtn = outputBtns.find((b) => b.dataset.id === selectedOut)
+
+      for (const btn of inputBtns) {
+        const on = btn.dataset.id === selectedIn
+        btn.classList.toggle('is-active', on)
+        btn.setAttribute('aria-pressed', String(on))
+      }
+      for (const btn of outputBtns) {
+        const on = btn.dataset.id === selectedOut
+        btn.classList.toggle('is-active', on)
+        btn.setAttribute('aria-pressed', String(on))
+      }
+
+      if (inCodeEl && activeInBtn) inCodeEl.textContent = activeInBtn.dataset.code || ''
+      if (outCodeEl && activeOutBtn) outCodeEl.textContent = activeOutBtn.dataset.code || ''
+
+      if (ownedChip) ownedChip.textContent = `owned: ${ownedRoutes.size}`
+
+      if (leasePill) {
+        leasePill.textContent = leaseActive
+          ? 'MediaRouteLease · 已接管'
+          : 'MediaRouteLease · 跟随系统'
+        leasePill.classList.toggle('is-leased', leaseActive)
+      }
+
+      if (releaseBtn) {
+        releaseBtn.disabled = !leaseActive
+      }
+
+      if (readbackEl && activeOutBtn) {
+        const scope =
+          selectedOut === 'ear'
+            ? '本 App 局部试音'
+            : leaseActive
+              ? 'USAGE_MEDIA 首选 ✓'
+              : '系统基线'
+        readbackEl.textContent = `${activeOutBtn.dataset.label} (${scope})`
+      }
+
+      if (auditEl && auditMsg) {
+        auditEl.textContent = auditMsg
+      }
+
+      drawCables()
+    }
+
+    function triggerSignalBurst() {
+      root.classList.remove('is-pinging')
+      void root.offsetWidth
+      root.classList.add('is-pinging')
+      if (vuEl) vuEl.classList.add('is-hot')
+      window.clearTimeout(pingTimer)
+      pingTimer = window.setTimeout(() => {
+        root.classList.remove('is-pinging')
+        if (vuEl) vuEl.classList.remove('is-hot')
+      }, 1050)
+    }
+
+    for (const btn of inputBtns) {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.id!
+        if (id === selectedIn) return
+        selectedIn = id
+        leaseActive = selectedIn !== BASELINE_IN || selectedOut !== BASELINE_OUT
+        if (leaseActive) ownedRoutes.add(`${selectedIn}->${selectedOut}`)
+        syncUI(`已重路由输入至 ${btn.dataset.label} · 租约已记录`)
+        triggerSignalBurst()
+      })
+    }
+
+    for (const btn of outputBtns) {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.id!
+        if (id === selectedOut) return
+        selectedOut = id
+        leaseActive = selectedIn !== BASELINE_IN || selectedOut !== BASELINE_OUT
+        if (leaseActive) ownedRoutes.add(`${selectedIn}->${selectedOut}`)
+        const modeText =
+          id === 'ear' ? '切换局部听筒试音' : `写入 IAudioService 首选输出: ${btn.dataset.label}`
+        syncUI(modeText)
+        triggerSignalBurst()
+      })
+    }
+
+    pingBtn?.addEventListener('click', () => {
+      const inLabel = inputBtns.find((b) => b.dataset.id === selectedIn)?.dataset.label ?? ''
+      const outLabel = outputBtns.find((b) => b.dataset.id === selectedOut)?.dataset.label ?? ''
+      if (auditEl) auditEl.textContent = `1s 环回测试音已发声: ${inLabel} → ${outLabel} ✓`
+      triggerSignalBurst()
+    })
+
+    releaseBtn?.addEventListener('click', () => {
+      selectedIn = BASELINE_IN
+      selectedOut = BASELINE_OUT
+      const prevCount = ownedRoutes.size
+      ownedRoutes.clear()
+      leaseActive = false
+      syncUI(`校验 current ∈ owned(${prevCount}) 通过 · 已无损还原系统基线 ✓`)
+      triggerSignalBurst()
+    })
+
+    const ro = new ResizeObserver(() => {
+      requestAnimationFrame(drawCables)
+    })
+    ro.observe(stage)
+    requestAnimationFrame(() => syncUI())
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-showcase="route"]').forEach(initRoutePatchbay)
+</script>
+
+<style>
+  [data-showcase='route'] {
+    margin-block: clamp(20px, 3vw, 34px);
+    --route-in: var(--tint);
+    --route-in-strong: color-mix(in srgb, var(--tint) 76%, var(--ink));
+    --route-out: var(--body-accent);
+    --panel-bg: color-mix(in srgb, var(--card) 94%, var(--page));
+    --slot-bg: color-mix(in srgb, var(--page) 75%, var(--card));
+  }
+
+  :global([data-theme='dark']) [data-showcase='route'] {
+    --route-in: color-mix(in srgb, var(--tint) 72%, white);
+    --route-in-strong: color-mix(in srgb, var(--tint) 82%, white);
+    --route-out: var(--body-accent);
+    --panel-bg: color-mix(in srgb, var(--card) 92%, #0d1526);
+    --slot-bg: color-mix(in srgb, var(--page) 68%, var(--card));
+  }
+
+  .rack-chassis {
+    background: var(--panel-bg);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    box-shadow: 0 6px 0 var(--shadow);
+    overflow: hidden;
+  }
+
+  .rack-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 14px;
+    padding: 12px 16px;
+    border-bottom: 1.5px solid var(--line);
+    background: color-mix(in srgb, var(--body-mix) 65%, var(--card));
+  }
+
+  .rack-id {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .led-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 999px;
+    background: #16a34a;
+    box-shadow: 0 0 0 3px color-mix(in srgb, #16a34a 22%, transparent);
+    flex: none;
+  }
+
+  .rack-title {
+    font-family: var(--pixel);
+    font-size: 0.85rem;
+    letter-spacing: 0.06em;
+    color: var(--ink);
+  }
+
+  .rack-chip {
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--muted);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 2px 9px;
+  }
+
+  .rack-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .lease-pill {
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--muted);
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease,
+      color 0.2s ease;
+  }
+
+  .lease-pill.is-leased {
+    border-color: var(--route-out);
+    background: var(--body-mix);
+    color: var(--route-out);
+  }
+
+  .rack-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    border: 1.5px solid var(--border);
+    transition:
+      transform 0.14s ease,
+      background-color 0.16s ease,
+      opacity 0.16s ease;
+  }
+
+  .rack-btn.ghost {
+    background: var(--card);
+    color: var(--ink);
+  }
+
+  .rack-btn.ghost:hover {
+    background: var(--body-mix);
+  }
+
+  .rack-btn.primary {
+    background: var(--route-out);
+    border-color: var(--route-out);
+    color: #ffffff;
+  }
+
+  :global([data-theme='dark']) .rack-btn.primary {
+    color: #0b1324;
+  }
+
+  .rack-btn:not(:disabled):active {
+    transform: translateY(1px);
+  }
+
+  .rack-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .patchbay-stage {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(180px, 224px) minmax(0, 1fr);
+    align-items: center;
+    gap: 22px clamp(28px, 6vw, 76px);
+    padding: clamp(18px, 3vw, 28px) clamp(14px, 2.5vw, 24px);
+    background:
+      radial-gradient(color-mix(in srgb, var(--line) 80%, transparent) 1px, transparent 1.2px) 0 0 /
+        16px 16px,
+      var(--panel-bg);
+  }
+
+  .cable-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 2;
+    overflow: visible;
+  }
+
+  .cable-layer :global(.guide-wire) {
+    fill: none;
+    stroke: var(--line);
+    stroke-width: 1.5;
+    stroke-dasharray: 4 5;
+    opacity: 0.85;
+  }
+
+  .cable-layer :global(.wire-glow) {
+    fill: none;
+    stroke-width: 7;
+    stroke-linecap: round;
+    opacity: 0.34;
+  }
+
+  .cable-layer :global(.wire-glow.is-in) {
+    stroke: var(--route-in);
+  }
+
+  .cable-layer :global(.wire-glow.is-out) {
+    stroke: var(--route-out);
+  }
+
+  .cable-layer :global(.wire-core) {
+    fill: none;
+    stroke-width: 3.2;
+    stroke-linecap: round;
+  }
+
+  .cable-layer :global(.wire-core.is-in) {
+    stroke: var(--route-in-strong);
+  }
+
+  .cable-layer :global(.wire-core.is-out) {
+    stroke: var(--route-out);
+  }
+
+  .cable-layer :global(.wire-pulse) {
+    fill: none;
+    stroke: #ffffff;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-dasharray: 10 26;
+    opacity: 0.9;
+    animation: route-flow 1.3s linear infinite;
+  }
+
+  [data-showcase='route'].is-pinging .cable-layer :global(.wire-pulse) {
+    stroke-width: 3;
+    stroke-dasharray: 16 14;
+    animation-duration: 0.45s;
+  }
+
+  .cable-layer :global(.wire-plug.is-in) {
+    fill: var(--route-in-strong);
+    stroke: var(--card);
+    stroke-width: 2;
+  }
+
+  .cable-layer :global(.wire-plug.is-out) {
+    fill: var(--route-out);
+    stroke: var(--card);
+    stroke-width: 2;
+  }
+
+  .bay-col {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .col-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding-inline: 2px;
+  }
+
+  .col-tag {
+    font-family: var(--pixel);
+    font-size: 0.78rem;
+    color: var(--ink);
+  }
+
+  .col-sub {
+    font-size: 0.72rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: var(--muted);
+  }
+
+  .jack-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .jack-btn {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    min-width: 0;
+    padding: 11px 12px;
+    border-radius: 10px;
+    border: 1.5px solid var(--line);
+    background: var(--card);
+    text-align: left;
+    transition:
+      border-color 0.18s ease,
+      background-color 0.18s ease,
+      box-shadow 0.18s ease,
+      transform 0.14s ease;
+  }
+
+  .jack-btn:hover {
+    border-color: var(--border);
+    transform: translateY(-1px);
+  }
+
+  .jack-btn.is-input.is-active {
+    border-color: var(--route-in-strong);
+    background: color-mix(in srgb, var(--route-in) 13%, var(--card));
+    box-shadow: 0 3px 0 color-mix(in srgb, var(--route-in) 28%, transparent);
+  }
+
+  .jack-btn.is-output.is-active {
+    border-color: var(--route-out);
+    background: color-mix(in srgb, var(--route-out) 12%, var(--card));
+    box-shadow: 0 3px 0 color-mix(in srgb, var(--route-out) 26%, transparent);
+  }
+
+  .jack-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .jack-name {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .jack-meta {
+    font-size: 0.72rem;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .socket,
+  .core-socket {
+    width: 22px;
+    height: 22px;
+    border-radius: 999px;
+    border: 2px solid var(--border);
+    background: var(--slot-bg);
+    display: grid;
+    place-items: center;
+    flex: none;
+    transition:
+      border-color 0.18s ease,
+      box-shadow 0.18s ease;
+  }
+
+  .socket-hole {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--border);
+    opacity: 0.55;
+  }
+
+  .jack-btn.is-input.is-active .socket {
+    border-color: var(--route-in-strong);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--route-in) 26%, transparent);
+  }
+
+  .jack-btn.is-output.is-active .socket {
+    border-color: var(--route-out);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--route-out) 24%, transparent);
+  }
+
+  .bay-core {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 7px;
+    padding: 16px 14px;
+    border-radius: 14px;
+    border: 2px solid var(--border);
+    background: var(--card);
+    box-shadow: 0 4px 0 var(--shadow);
+    min-width: 0;
+  }
+
+  .core-socket {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 4;
+  }
+
+  .core-socket.left {
+    left: -12px;
+    border-color: var(--route-in-strong);
+  }
+
+  .core-socket.right {
+    right: -12px;
+    border-color: var(--route-out);
+  }
+
+  .core-badge {
+    font-family: var(--pixel);
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    color: var(--route-out);
+    background: var(--body-mix);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  .core-title {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.96rem;
+    font-weight: 800;
+    color: var(--ink);
+  }
+
+  .core-sub {
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+
+  .core-route-readout {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 4px;
+    max-width: 100%;
+    padding: 5px 8px;
+    border-radius: 7px;
+    background: var(--slot-bg);
+    border: 1px solid var(--line);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .core-route-readout .arrow {
+    color: var(--route-out);
+  }
+
+  .vu-meter {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 4px;
+    height: 24px;
+    margin-block: 2px;
+  }
+
+  .vu-meter span {
+    width: 5px;
+    height: var(--h);
+    border-radius: 3px;
+    background: linear-gradient(to top, var(--route-in-strong), var(--route-out));
+    transform-origin: bottom;
+    animation: route-vu 1.1s ease-in-out infinite alternate;
+    animation-delay: var(--d);
+  }
+
+  .vu-meter.is-hot span {
+    animation-duration: 0.28s;
+  }
+
+  .core-guards {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 2px;
+  }
+
+  .guard-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.68rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: var(--muted);
+    background: var(--slot-bg);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 2px 7px;
+  }
+
+  .mini-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: #16a34a;
+  }
+
+  .rack-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 18px;
+    padding: 10px 16px;
+    border-top: 1.5px solid var(--line);
+    background: var(--slot-bg);
+    font-size: 0.78rem;
+  }
+
+  .foot-item {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .foot-k {
+    color: var(--muted);
+    flex: none;
+  }
+
+  .foot-v {
+    color: var(--ink);
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+
+  .foot-mono .foot-v {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: var(--route-out);
+  }
+
+  @keyframes route-flow {
+    from {
+      stroke-dashoffset: 36;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes route-vu {
+    0% {
+      transform: scaleY(0.32);
+    }
+    100% {
+      transform: scaleY(1);
+    }
+  }
+
+  @media (max-width: 759px) {
+    .patchbay-stage {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 34px;
+      padding: 16px 12px;
+    }
+
+    .jack-list {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .jack-btn {
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 10px 6px;
+      gap: 8px;
+    }
+
+    .jack-btn.is-output {
+      flex-direction: column;
+    }
+
+    .jack-copy {
+      align-items: center;
+      width: 100%;
+    }
+
+    .jack-name {
+      font-size: 0.8rem;
+    }
+
+    .jack-meta {
+      display: none;
+    }
+
+    .bay-core {
+      width: 100%;
+      max-width: 320px;
+      margin-inline: auto;
+      padding-block: 18px;
+    }
+
+    .core-socket.left {
+      left: 50%;
+      top: -12px;
+      transform: translateX(-50%);
+    }
+
+    .core-socket.right {
+      right: auto;
+      left: 50%;
+      top: auto;
+      bottom: -12px;
+      transform: translateX(-50%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cable-layer :global(.wire-pulse),
+    .vu-meter span {
+      animation: none;
+    }
+
+    .jack-btn,
+    .rack-btn,
+    .lease-pill {
+      transition: none;
+    }
+  }
+</style>

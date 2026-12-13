@@ -1,0 +1,398 @@
+---
+import '@fontsource/jersey-10/latin.css'
+import '@fontsource/fusion-pixel-12px-proportional-sc'
+import '../styles/site.css'
+import Icon from '../components/Icon.astro'
+
+import { projects, github, collections } from '../data/projects'
+interface Props {
+  title?: string
+  description?: string
+  active?: 'home' | 'projects' | 'about' | 'none'
+  image?: string
+  imageAlt?: string
+}
+const {
+  title,
+  description = 'Halo0sama 的个人网站。探索云雀系列、Android 和 macOS 实用工具，还有音乐、游戏与硬件实验。',
+  active = 'home',
+  image = '/art/sunrise.webp',
+  imageAlt = 'Halo0sama 个人作品集像素风日出云海封面',
+} = Astro.props
+const pageTitle = title ? `${title} · Halo0sama` : 'Halo0sama · 个人作品集'
+const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).toString() : undefined
+const ogImage = Astro.site ? new URL(image, Astro.site).toString() : image
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content={active === 'home' ? '#055de1' : '#ffffff'} />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta property="og:site_name" content="Halo0sama" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:type" content="website" />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:alt" content={imageAlt} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/avatar.jpg" />
+    <slot name="head" />
+    <script is:inline>
+      try {
+        const saved = localStorage.getItem('halo:theme')
+        const dark =
+          saved === 'dark' || (!saved && matchMedia('(prefers-color-scheme: dark)').matches)
+        if (dark) {
+          document.documentElement.dataset.theme = 'dark'
+          document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#10192c')
+        }
+      } catch {}
+    </script>
+  </head>
+  <body class:list={[active !== 'none' ? active : '']}>
+    <a href="#main" class="skip">
+      跳转到正文
+    </a>
+    <header class="site-header">
+      <div class="container bar">
+        <a class="brand" href="/" aria-label="Halo0sama 首页">
+          <Icon name="cat" size={40} />
+          Halo0sama
+        </a>
+        <nav aria-label="主导航">
+          <a href="/" data-nav="home" aria-current={active === 'home' ? 'page' : undefined}>
+            首页
+          </a>
+          <a
+            href="/#projects"
+            data-nav="projects"
+            aria-current={active === 'projects' ? 'page' : undefined}
+          >
+            作品集
+          </a>
+          <a href="/about/" aria-current={active === 'about' ? 'page' : undefined}>
+            关于我
+          </a>
+        </nav>
+        <div class="bar-tools">
+          <button
+            type="button"
+            class="btn-icon"
+            data-search
+            aria-label="搜索作品"
+            title="搜索作品 ( / 或 ⌘K )"
+          >
+            <Icon name="search" size={22} />
+          </button>
+          <button type="button" class="btn-icon" id="theme" aria-label="切换夜间模式">
+            <Icon name="moon" size={22} class="night-icon" />
+            <Icon name="sun" size={24} class="day-icon" />
+          </button>
+        </div>
+      </div>
+    </header>
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <footer>
+      <div class="container footer-in">
+        <a href="/" class="brand">
+          <Icon name="cat" size={30} />
+          Halo0sama
+        </a>
+        <small>© {new Date().getFullYear()} Halo0sama · Engineering never lies.</small>
+        <a href={github} target="_blank" rel="noopener noreferrer">
+          <Icon name="github" /> GitHub <Icon name="diagonal" size={14} />
+        </a>
+      </div>
+    </footer>
+    <dialog id="search" aria-label="搜索作品">
+      <form method="dialog">
+        <Icon name="search" size={22} />
+        <input
+          aria-label="输入项目名称、平台或关键词"
+          type="search"
+          placeholder="搜索项目、平台、标签或关键词…"
+          autocomplete="off"
+          role="combobox"
+          aria-expanded="true"
+          aria-controls="search-results"
+          aria-autocomplete="list"
+          autofocus
+        />
+        <button type="button" class="clear-search" id="clear-search" aria-label="清空搜索" hidden>
+          清空
+        </button>
+        <button aria-label="关闭搜索" type="submit" class="btn-icon">
+          <Icon name="close" />
+        </button>
+      </form>
+      <div class="results" id="search-results" role="listbox" aria-label="搜索结果列表">
+        <div aria-live="polite" id="result-count">
+          全部作品 · {projects.length}
+        </div>
+        {projects.map((p) => {
+          const showAlias = p.alias.toLowerCase() !== p.title.toLowerCase()
+          return (
+            <a
+              id={'search-item-' + p.id}
+              role="option"
+              aria-selected="false"
+              href={'/projects/' + p.id + '/'}
+              data-terms={[
+                p.title,
+                p.alias,
+                collections[p.collection],
+                p.repo,
+                p.intro,
+                p.platform,
+                ...p.tags,
+                p.repo ? '已公开' : '未发布',
+                p.fork ? '社区分支' : '',
+                p.localEdition ? p.localEdition + '版未发布' : '',
+              ]
+                .filter(Boolean)
+                .join(' ')}
+            >
+              <Icon name={p.collection} size={20} />
+              <span class="result-main">
+                <strong>{p.title}</strong>
+                {showAlias && <small>{p.alias}</small>}
+              </span>
+              {!p.repo && <span class="result-badge draft">未发布</span>}
+              {p.localEdition && <span class="result-badge draft">{p.localEdition} 版未发布</span>}
+              {p.fork && <span class="result-badge fork">社区分支</span>}
+              <span class="result-platform">{p.platform}</span>
+              <Icon name="right" size={16} class="result-arrow" />
+            </a>
+          )
+        })}
+        <p class="none" hidden>
+          没有匹配的作品，试试「音乐」、「云雀」或「Android」。
+        </p>
+      </div>
+      <div class="search-hints" aria-hidden="true">
+        <span>
+          <kbd>↑</kbd>
+          <kbd>↓</kbd> 选择
+        </span>
+        <span>
+          <kbd>↵</kbd> 打开
+        </span>
+        <span>
+          <kbd>Esc</kbd> 关闭
+        </span>
+      </div>
+    </dialog>
+    <script>
+      const root = document.documentElement
+      const theme = document.querySelector<HTMLButtonElement>('#theme')!
+      const themeColorMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
+      const mediaDark = window.matchMedia('(prefers-color-scheme: dark)')
+
+      function syncThemeMeta() {
+        if (!themeColorMeta) return
+        const isDark = root.dataset.theme === 'dark'
+        const isHome = document.body.classList.contains('home')
+        const isScrolled = document.querySelector('.site-header')?.classList.contains('scrolled')
+        themeColorMeta.content = isDark ? '#10192c' : isHome && !isScrolled ? '#055de1' : '#ffffff'
+      }
+
+      function nameTheme() {
+        theme.title = root.dataset.theme === 'dark' ? '切换日间模式' : '切换夜间模式'
+        theme.setAttribute('aria-label', theme.title)
+        syncThemeMeta()
+      }
+
+      function applySystemOrSavedTheme() {
+        try {
+          const saved = localStorage.getItem('halo:theme')
+          const dark = saved === 'dark' || (!saved && mediaDark.matches)
+          if (dark) root.dataset.theme = 'dark'
+          else delete root.dataset.theme
+        } catch {}
+        nameTheme()
+      }
+
+      nameTheme()
+
+      theme.addEventListener('click', () => {
+        const next = root.dataset.theme === 'dark' ? 'light' : 'dark'
+        if (next === 'dark') root.dataset.theme = 'dark'
+        else delete root.dataset.theme
+        try {
+          localStorage.setItem('halo:theme', next)
+        } catch {}
+        nameTheme()
+      })
+
+      mediaDark.addEventListener('change', () => {
+        try {
+          if (!localStorage.getItem('halo:theme')) applySystemOrSavedTheme()
+        } catch {}
+      })
+
+      window.addEventListener('pageshow', applySystemOrSavedTheme)
+      window.addEventListener('halo:header-scroll', syncThemeMeta)
+
+      // Search dialog
+      const dialog = document.querySelector<HTMLDialogElement>('#search')!
+      const input = dialog.querySelector<HTMLInputElement>('input')!
+      const clearBtn = dialog.querySelector<HTMLButtonElement>('#clear-search')!
+      const count = dialog.querySelector<HTMLElement>('#result-count')!
+      const noneMsg = dialog.querySelector<HTMLElement>('.none')!
+      const resultsBox = dialog.querySelector<HTMLElement>('#search-results')!
+      const normalize = (s: string) => s.toLowerCase().replace(/[\s·-]/g, '')
+      const items = [...dialog.querySelectorAll<HTMLAnchorElement>('a[data-terms]')].map((el) => ({
+        el,
+        terms: normalize(el.dataset.terms || ''),
+      }))
+
+      let visible: HTMLAnchorElement[] = []
+      let activeIndex = -1
+      let lastTrigger: HTMLElement | null = null
+      let navigating = false
+
+      function setActive(index: number, scroll = true) {
+        if (visible.length === 0) {
+          activeIndex = -1
+          input.removeAttribute('aria-activedescendant')
+          return
+        }
+        const bounded = ((index % visible.length) + visible.length) % visible.length
+        visible.forEach((a, i) => {
+          const isCurrent = i === bounded
+          a.classList.toggle('active', isCurrent)
+          a.setAttribute('aria-selected', String(isCurrent))
+        })
+        activeIndex = bounded
+        const current = visible[bounded]
+        input.setAttribute('aria-activedescendant', current.id)
+        if (scroll) current.scrollIntoView({ block: 'nearest' })
+      }
+
+      function search() {
+        const term = normalize(input.value)
+        clearBtn.hidden = input.value.length === 0
+        visible = []
+        for (const item of items) {
+          const match = item.terms.includes(term)
+          item.el.hidden = !match
+          item.el.classList.remove('active')
+          item.el.setAttribute('aria-selected', 'false')
+          if (match) visible.push(item.el)
+        }
+        count.textContent = (term ? '搜索结果' : '全部作品') + ' · ' + visible.length
+        noneMsg.hidden = visible.length !== 0
+        resultsBox.scrollTop = 0
+        setActive(visible.length > 0 ? 0 : -1, false)
+      }
+
+      function openSearch(preset?: string, trigger?: HTMLElement | null) {
+        lastTrigger =
+          trigger ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null)
+        navigating = false
+        if (typeof preset === 'string') {
+          input.value = preset
+        }
+        search()
+        if (!dialog.open) dialog.showModal()
+        input.focus()
+        if (typeof preset !== 'string') input.select()
+        else input.setSelectionRange(input.value.length, input.value.length)
+      }
+
+      document
+        .querySelectorAll<HTMLElement>('[data-search]')
+        .forEach((btn) => btn.addEventListener('click', () => openSearch(undefined, btn)))
+
+      window.addEventListener('halo:search', (e) => {
+        const detail = (e as CustomEvent<{ query?: string; trigger?: HTMLElement }>).detail
+        openSearch(detail?.query ?? '', detail?.trigger ?? null)
+      })
+
+      input.addEventListener('input', search)
+
+      clearBtn.addEventListener('click', () => {
+        input.value = ''
+        search()
+        input.focus()
+      })
+
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          e.preventDefault()
+          dialog.close()
+        } else if (e.key === 'ArrowDown') {
+          e.preventDefault()
+          setActive(activeIndex + 1)
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault()
+          setActive(activeIndex - 1)
+        } else if (e.key === 'Home' && visible.length) {
+          e.preventDefault()
+          setActive(0)
+        } else if (e.key === 'End' && visible.length) {
+          e.preventDefault()
+          setActive(visible.length - 1)
+        } else if (e.key === 'Enter') {
+          e.preventDefault()
+          const target = visible[activeIndex] || visible[0]
+          if (target) {
+            navigating = true
+            target.click()
+          }
+        }
+      })
+
+      resultsBox.addEventListener('pointermove', (e) => {
+        const link = (e.target as Element).closest<HTMLAnchorElement>('a[data-terms]')
+        if (!link || link.hidden) return
+        const idx = visible.indexOf(link)
+        if (idx !== -1 && idx !== activeIndex) setActive(idx, false)
+      })
+
+      dialog.addEventListener('click', (e) => {
+        const link = (e.target as Element).closest('a[data-terms]')
+        if (link) {
+          navigating = true
+          dialog.close()
+        } else if (e.target === dialog) {
+          dialog.close()
+        }
+      })
+
+      dialog.addEventListener('close', () => {
+        if (!navigating && lastTrigger && document.contains(lastTrigger)) {
+          lastTrigger.focus({ preventScroll: true })
+        }
+        lastTrigger = null
+      })
+
+      document.addEventListener('keydown', (e) => {
+        if (e.isComposing || document.querySelector('dialog[open]')) return
+        const target = e.target
+        const isEditable =
+          target instanceof HTMLElement &&
+          Boolean(target.closest('input, textarea, select, [contenteditable="true"]'))
+        const isSlash = e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !isEditable
+        const isCmdK = e.key.toLowerCase() === 'k' && (e.ctrlKey || e.metaKey) && !e.altKey
+        if (isSlash || isCmdK) {
+          e.preventDefault()
+          openSearch()
+        }
+      })
+    </script>
+  </body>
+</html>

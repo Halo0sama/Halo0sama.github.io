@@ -1,0 +1,1287 @@
+---
+import type { Project } from '../../data/projects'
+
+interface Props {
+  p: Project
+}
+
+const { p } = Astro.props
+
+interface ParcelItem {
+  id: string
+  platform: 'jd' | 'tb' | 'pdd' | 'mi'
+  platformLabel: string
+  item: string
+  carrier: string
+  code: string
+  stage: 1 | 2 | 3 | 4
+  progress: number
+  statusLabel: string
+  etaTitle: string
+  etaRange: string
+  etaMeta: string
+  confidence: number
+  pickupCode?: string
+  priority?: boolean
+}
+
+const parcels: ParcelItem[] = [
+  {
+    id: 'p-keycap',
+    platform: 'jd',
+    platformLabel: '京东',
+    item: 'PBT 机械键盘键帽',
+    carrier: '京东物流',
+    code: 'JD-8842',
+    stage: 4,
+    progress: 100,
+    statusLabel: '待取件',
+    etaTitle: '已入驿站',
+    etaRange: '08:42 入柜',
+    etaMeta: '驿站 B 区 · 可立即取件',
+    confidence: 99,
+    pickupCode: '3-2-1048',
+    priority: true,
+  },
+  {
+    id: 'p-cable',
+    platform: 'tb',
+    platformLabel: '淘宝',
+    item: 'USB-C 无氧铜音频线',
+    carrier: '顺丰速运',
+    code: 'SF-3917',
+    stage: 3,
+    progress: 84,
+    statusLabel: '派送中',
+    etaTitle: '预计今日',
+    etaRange: '15:00–16:00',
+    etaMeta: '距终点 1.8 km · 同城派送',
+    confidence: 94,
+    priority: true,
+  },
+  {
+    id: 'p-petg',
+    platform: 'pdd',
+    platformLabel: '拼多多',
+    item: '3D 打印 PETG 耗材',
+    carrier: '中通快递',
+    code: 'ZT-5204',
+    stage: 2,
+    progress: 56,
+    statusLabel: '干线中',
+    etaTitle: '预计明日',
+    etaRange: '11:00–13:00',
+    etaMeta: '华东转运中心已发车',
+    confidence: 88,
+  },
+  {
+    id: 'p-charger',
+    platform: 'mi',
+    platformLabel: '小米',
+    item: '磁吸无线充电支架',
+    carrier: '圆通速递',
+    code: 'YT-6190',
+    stage: 1,
+    progress: 24,
+    statusLabel: '已揽收',
+    etaTitle: '预计后日',
+    etaRange: '14:00–17:00',
+    etaMeta: '仓库已打包待发干线',
+    confidence: 81,
+  },
+]
+
+const stages = ['揽收', '干线', '派送', '待取件'] as const
+const tabs = [
+  { id: 'all', label: '全部', count: 4 },
+  { id: 'jd', label: '京东', count: 1 },
+  { id: 'tb', label: '淘宝', count: 1 },
+  { id: 'pdd', label: '拼多多', count: 1 },
+  { id: 'mi', label: '小米', count: 1 },
+] as const
+
+const defaultSelected = parcels[1]
+const gaugeRadius = 56
+const gaugeArc = Math.PI * gaugeRadius
+---
+
+<section
+  class="container bespoke-stage"
+  data-showcase="express"
+  aria-label={`${p.title} 多源包裹雷达与小时级预测交互台`}
+>
+  <div class="exp-shell">
+    <header class="exp-head">
+      <div class="exp-title-group">
+        <span class="exp-kicker">MULTI-SOURCE PARCEL RADAR · {p.alias.toUpperCase()}</span>
+        <h2>多源包裹雷达 · 小时级 AI 送达推算</h2>
+      </div>
+      <div class="exp-telemetry" aria-label="本地特性指标">
+        <span class="exp-pill">
+          <span class="exp-dot" aria-hidden="true"></span>
+          纯本地持久 · 零后端
+        </span>
+        <span class="exp-pill exp-pill-mono">KV 缓存命中</span>
+      </div>
+    </header>
+
+    <div class="exp-toolbar">
+      <div class="exp-tabs" role="tablist" aria-label="电商平台筛选">
+        {tabs.map((tab, i) => (
+          <button
+            type="button"
+            role="tab"
+            class:list={['exp-tab', { 'is-active': i === 0 }]}
+            aria-selected={i === 0 ? 'true' : 'false'}
+            data-exp-filter={tab.id}
+          >
+            <span>{tab.label}</span>
+            <span class="exp-tab-count">{tab.count}</span>
+          </button>
+        ))}
+      </div>
+
+      <div class="exp-view-switch" role="group" aria-label="右侧副屏模式">
+        <button
+          type="button"
+          class="exp-mode-btn is-active"
+          aria-pressed="true"
+          data-exp-mode="widget"
+        >
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <rect
+              x="1.5"
+              y="2"
+              width="13"
+              height="12"
+              rx="2.5"
+              stroke="currentColor"
+              stroke-width="1.5"
+            ></rect>
+            <path
+              d="M5 6h6M5 9.5h4"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            ></path>
+          </svg>
+          桌面小组件
+        </button>
+        <button type="button" class="exp-mode-btn" aria-pressed="false" data-exp-mode="brief">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path
+              d="M3 3.5h10v9H3zM5.5 6.5h5M5.5 9.5h3.5"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            ></path>
+          </svg>
+          AI 每日日报
+        </button>
+      </div>
+    </div>
+
+    <div class="exp-grid">
+      <div class="exp-list" role="list" aria-label="在途与待取包裹列表">
+        {parcels.map((item) => {
+          const isSelected = item.id === defaultSelected.id
+          const fillPct = ((item.stage - 1) / 3) * 100
+          return (
+            <button
+              type="button"
+              class:list={[
+                'exp-card',
+                `plat-${item.platform}`,
+                { 'is-selected': isSelected, 'is-ready': item.stage === 4 },
+              ]}
+              data-exp-card={item.id}
+              data-platform={item.platform}
+              data-item={item.item}
+              data-carrier={item.carrier}
+              data-code={item.code}
+              data-stage={item.stage}
+              data-progress={item.progress}
+              data-status={item.statusLabel}
+              data-eta-title={item.etaTitle}
+              data-eta-range={item.etaRange}
+              data-eta-meta={item.etaMeta}
+              data-confidence={item.confidence}
+              data-pickup={item.pickupCode || ''}
+              aria-pressed={isSelected ? 'true' : 'false'}
+            >
+              <div class="exp-card-top">
+                <div class="exp-card-id">
+                  <span class="exp-plat-badge">{item.platformLabel}</span>
+                  <strong class="exp-item-name">{item.item}</strong>
+                </div>
+                <div class="exp-card-right">
+                  {item.pickupCode ? (
+                    <span class="exp-pickup-badge">取件码 {item.pickupCode}</span>
+                  ) : (
+                    <span class="exp-status-pill">{item.statusLabel}</span>
+                  )}
+                </div>
+              </div>
+
+              <div class="exp-rail" aria-label={`物流进度：${stages[item.stage - 1]}`}>
+                <div class="exp-rail-track">
+                  <span class="exp-rail-fill" style={`--rail-w:${fillPct}%`}></span>
+                </div>
+                <ol class="exp-rail-nodes">
+                  {stages.map((label, idx) => {
+                    const stepNum = idx + 1
+                    const done = stepNum <= item.stage
+                    const current = stepNum === item.stage
+                    return (
+                      <li class:list={['exp-node', { 'is-done': done, 'is-current': current }]}>
+                        <span class="exp-node-dot" aria-hidden="true"></span>
+                        <span class="exp-node-label">{label}</span>
+                      </li>
+                    )
+                  })}
+                </ol>
+              </div>
+
+              <div class="exp-card-foot">
+                <span class="exp-eta-chip">
+                  <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <circle
+                      cx="8"
+                      cy="8"
+                      r="6.25"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                    ></circle>
+                    <path
+                      d="M8 4.6v3.6l2.4 1.4"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    ></path>
+                  </svg>
+                  {item.etaTitle} {item.etaRange}
+                </span>
+                <span class="exp-carrier-meta">
+                  {item.carrier} · {item.code}
+                </span>
+              </div>
+            </button>
+          )
+        })}
+      </div>
+
+      <aside class="exp-side" aria-label="小时级送达预测与副屏预览">
+        <div class="exp-gauge-card">
+          <div class="exp-gauge-head">
+            <span class="exp-mini-kicker">LIVE AI HOURLY ETA</span>
+            <span class="exp-conf-badge" data-exp-conf>
+              置信度 {defaultSelected.confidence}%
+            </span>
+          </div>
+
+          <div class="exp-gauge-visual">
+            <svg
+              class="exp-gauge-svg"
+              viewBox="0 0 156 96"
+              width="156"
+              height="96"
+              role="img"
+              aria-label="AI 小时级运输进度仪表"
+            >
+              <path
+                class="exp-arc-bg"
+                d="M 22 82 A 56 56 0 0 1 134 82"
+                fill="none"
+                stroke-width="10"
+                stroke-linecap="round"
+              ></path>
+              <path
+                class="exp-arc-fill"
+                data-exp-arc
+                d="M 22 82 A 56 56 0 0 1 134 82"
+                fill="none"
+                stroke-width="10"
+                stroke-linecap="round"
+                stroke-dasharray={gaugeArc.toFixed(2)}
+                stroke-dashoffset={(gaugeArc * (1 - defaultSelected.progress / 100)).toFixed(2)}
+              ></path>
+            </svg>
+            <div class="exp-gauge-readout">
+              <span class="exp-gauge-title" data-exp-eta-title>
+                {defaultSelected.etaTitle}
+              </span>
+              <strong class="exp-gauge-time" data-exp-eta-range>
+                {defaultSelected.etaRange}
+              </strong>
+              <span class="exp-gauge-pct" data-exp-pct>
+                进度 {defaultSelected.progress}%
+              </span>
+            </div>
+          </div>
+
+          <div class="exp-selected-strip">
+            <strong class="exp-selected-name" data-exp-selected-name>
+              {defaultSelected.item}
+            </strong>
+            <span class="exp-selected-meta" data-exp-selected-meta>
+              {defaultSelected.etaMeta}
+            </span>
+          </div>
+
+          <div class="exp-metrics-row">
+            <div class="exp-metric">
+              <span class="exp-metric-k">实际承运</span>
+              <strong class="exp-metric-v" data-exp-carrier>
+                {defaultSelected.carrier}
+              </strong>
+            </div>
+            <div class="exp-metric">
+              <span class="exp-metric-k">当前节点</span>
+              <strong class="exp-metric-v" data-exp-status>
+                {defaultSelected.statusLabel}
+              </strong>
+            </div>
+            <div class="exp-metric">
+              <span class="exp-metric-k">巡检频率</span>
+              <strong class="exp-metric-v">30 min</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="exp-preview-card" data-exp-panel="widget">
+          <div class="exp-preview-head">
+            <span class="exp-mini-kicker">APPWIDGET 4×2 · 本地渲染</span>
+            <button type="button" class="exp-sync-btn" data-exp-sync>
+              <svg
+                class="exp-sync-icon"
+                width="13"
+                height="13"
+                viewBox="0 0 16 16"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M13.5 8a5.5 5.5 0 1 1-1.4-3.7M13.5 2.5v2.7h-2.7"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                ></path>
+              </svg>
+              <span data-exp-sync-label>同步 4 源</span>
+            </button>
+          </div>
+
+          <div class="exp-widget-frame">
+            <div class="exp-widget-summary">
+              <div class="exp-w-stat">
+                <strong>1</strong>
+                <span>待取件</span>
+              </div>
+              <div class="exp-w-stat">
+                <strong>1</strong>
+                <span>今日送达</span>
+              </div>
+              <div class="exp-w-stat">
+                <strong>2</strong>
+                <span>干线在途</span>
+              </div>
+            </div>
+            <div class="exp-widget-rows">
+              <div class="exp-w-row">
+                <span class="exp-w-dot is-ready" aria-hidden="true"></span>
+                <span class="exp-w-name">PBT 机械键盘键帽</span>
+                <span class="exp-w-tag">3-2-1048</span>
+              </div>
+              <div class="exp-w-row">
+                <span class="exp-w-dot is-live" aria-hidden="true"></span>
+                <span class="exp-w-name">USB-C 无氧铜音频线</span>
+                <span class="exp-w-tag">15:00–16:00</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="exp-preview-card" data-exp-panel="brief" hidden>
+          <div class="exp-preview-head">
+            <span class="exp-mini-kicker">云雀 · 08:30 定时快递日报</span>
+            <span class="exp-brief-badge">脱敏快照</span>
+          </div>
+
+          <div class="exp-brief-body">
+            <div class="exp-brief-lead">
+              今日 <strong>1 件待取</strong>，<strong>1 件下午送达</strong>，其余 2 件干线正常。
+            </div>
+            <ul class="exp-brief-list">
+              <li>
+                <span class="exp-brief-dot is-ready" aria-hidden="true"></span>
+                <span>
+                  键帽已入 B 区驿站 · 取件码 <code>3-2-1048</code>
+                </span>
+              </li>
+              <li>
+                <span class="exp-brief-dot is-live" aria-hidden="true"></span>
+                <span>
+                  音频线派送中 · 预计 <code>15:00–16:00</code>
+                </span>
+              </li>
+              <li>
+                <span class="exp-brief-dot" aria-hidden="true"></span>
+                <span>PETG 耗材华东已发车 · 明日午间到达</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<script>
+  const stages = document.querySelectorAll<HTMLElement>('[data-showcase="express"]')
+  const ARC_LEN = Math.PI * 56
+
+  stages.forEach((root) => {
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-exp-filter]'))
+    const cards = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-exp-card]'))
+    const modeBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-exp-mode]'))
+    const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-exp-panel]'))
+
+    const arcEl = root.querySelector<SVGPathElement>('[data-exp-arc]')
+    const confEl = root.querySelector<HTMLElement>('[data-exp-conf]')
+    const titleEl = root.querySelector<HTMLElement>('[data-exp-eta-title]')
+    const rangeEl = root.querySelector<HTMLElement>('[data-exp-eta-range]')
+    const pctEl = root.querySelector<HTMLElement>('[data-exp-pct]')
+    const nameEl = root.querySelector<HTMLElement>('[data-exp-selected-name]')
+    const metaEl = root.querySelector<HTMLElement>('[data-exp-selected-meta]')
+    const carrierEl = root.querySelector<HTMLElement>('[data-exp-carrier]')
+    const statusEl = root.querySelector<HTMLElement>('[data-exp-status]')
+
+    const syncBtn = root.querySelector<HTMLButtonElement>('[data-exp-sync]')
+    const syncLabel = root.querySelector<HTMLElement>('[data-exp-sync-label]')
+
+    const selectCard = (card: HTMLButtonElement) => {
+      cards.forEach((c) => {
+        const active = c === card
+        c.classList.toggle('is-selected', active)
+        c.setAttribute('aria-pressed', active ? 'true' : 'false')
+      })
+
+      const progress = Number(card.dataset.progress || '0')
+      const confidence = card.dataset.confidence || '90'
+      if (arcEl) {
+        arcEl.style.strokeDashoffset = (ARC_LEN * (1 - progress / 100)).toFixed(2)
+      }
+      if (confEl) confEl.textContent = `置信度 ${confidence}%`
+      if (titleEl) titleEl.textContent = card.dataset.etaTitle || ''
+      if (rangeEl) rangeEl.textContent = card.dataset.etaRange || ''
+      if (pctEl) pctEl.textContent = `进度 ${progress}%`
+      if (nameEl) nameEl.textContent = card.dataset.item || ''
+      if (metaEl) metaEl.textContent = card.dataset.etaMeta || ''
+      if (carrierEl) carrierEl.textContent = card.dataset.carrier || ''
+      if (statusEl) statusEl.textContent = card.dataset.status || ''
+    }
+
+    cards.forEach((card) => {
+      card.addEventListener('click', () => selectCard(card))
+    })
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const filter = tab.dataset.expFilter || 'all'
+        tabs.forEach((t) => {
+          const active = t === tab
+          t.classList.toggle('is-active', active)
+          t.setAttribute('aria-selected', active ? 'true' : 'false')
+        })
+
+        let firstVisible: HTMLButtonElement | null = null
+        let selectedVisible = false
+        cards.forEach((card) => {
+          const visible = filter === 'all' || card.dataset.platform === filter
+          card.hidden = !visible
+          if (visible) {
+            if (!firstVisible) firstVisible = card
+            if (card.classList.contains('is-selected')) selectedVisible = true
+          }
+        })
+
+        if (!selectedVisible && firstVisible) {
+          selectCard(firstVisible)
+        }
+      })
+    })
+
+    modeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.expMode || 'widget'
+        modeBtns.forEach((b) => {
+          const active = b === btn
+          b.classList.toggle('is-active', active)
+          b.setAttribute('aria-pressed', active ? 'true' : 'false')
+        })
+        panels.forEach((panel) => {
+          panel.hidden = panel.dataset.expPanel !== mode
+        })
+      })
+    })
+
+    let syncTimer: number | undefined
+    syncBtn?.addEventListener('click', () => {
+      syncBtn.classList.add('is-syncing')
+      if (syncLabel) syncLabel.textContent = '并行拉取中...'
+      window.clearTimeout(syncTimer)
+      syncTimer = window.setTimeout(() => {
+        syncBtn.classList.remove('is-syncing')
+        if (syncLabel) syncLabel.textContent = '4 源已核对'
+        syncTimer = window.setTimeout(() => {
+          if (syncLabel) syncLabel.textContent = '同步 4 源'
+        }, 1600)
+      }, 520)
+    })
+  })
+</script>
+
+<style>
+  .bespoke-stage {
+    padding-block: 36px 12px;
+  }
+
+  .exp-shell {
+    background: var(--card);
+    border: 2px solid var(--line);
+    border-radius: 18px;
+    box-shadow: 0 5px 0 var(--shadow);
+    padding: clamp(16px, 2.6vw, 28px);
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    max-width: 100%;
+    overflow: hidden;
+  }
+
+  .exp-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px 18px;
+    flex-wrap: wrap;
+  }
+
+  .exp-title-group {
+    min-width: 0;
+  }
+
+  .exp-kicker {
+    display: block;
+    font:
+      700 11px/1.2 ui-monospace,
+      'SFMono-Regular',
+      monospace;
+    letter-spacing: 0.11em;
+    color: var(--body-accent);
+    margin-bottom: 6px;
+  }
+
+  .exp-head h2 {
+    font-size: clamp(20px, 2.1vw, 26px);
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  .exp-telemetry {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .exp-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--body-mix);
+    border: 1px solid color-mix(in srgb, var(--body-accent) 28%, transparent);
+  }
+
+  .exp-pill-mono {
+    font-family: ui-monospace, 'SFMono-Regular', monospace;
+    color: var(--body-accent);
+  }
+
+  .exp-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--body-accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--body-accent) 22%, transparent);
+  }
+
+  .exp-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-bottom: 14px;
+    border-bottom: 1px dashed var(--line);
+  }
+
+  .exp-tabs {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+
+  .exp-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1.5px solid var(--line);
+    background: var(--page);
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+    transition:
+      background 160ms ease,
+      color 160ms ease,
+      border-color 160ms ease,
+      transform 140ms ease;
+  }
+
+  .exp-tab:hover {
+    border-color: var(--body-accent);
+    color: var(--ink);
+  }
+
+  .exp-tab.is-active {
+    background: var(--body-accent);
+    border-color: var(--body-accent);
+    color: #ffffff;
+  }
+
+  :global([data-theme='dark']) .exp-tab.is-active {
+    color: #0e1726;
+  }
+
+  .exp-tab-count {
+    font-family: ui-monospace, 'SFMono-Regular', monospace;
+    font-size: 11px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: color-mix(in srgb, currentColor 14%, transparent);
+  }
+
+  .exp-view-switch {
+    display: inline-flex;
+    padding: 3px;
+    border-radius: 11px;
+    background: var(--page);
+    border: 1.5px solid var(--line);
+    gap: 4px;
+    max-width: 100%;
+  }
+
+  .exp-mode-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 11px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--muted);
+    transition:
+      background 160ms ease,
+      color 160ms ease;
+  }
+
+  .exp-mode-btn.is-active {
+    background: var(--card);
+    color: var(--body-accent);
+    box-shadow: 0 1px 0 var(--line);
+  }
+
+  .exp-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+  }
+
+  .exp-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .exp-card {
+    width: 100%;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: 14px;
+    border: 2px solid var(--line);
+    background: var(--page);
+    transition:
+      border-color 170ms ease,
+      transform 170ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 170ms ease,
+      background 170ms ease;
+  }
+
+  .exp-card:hover {
+    border-color: color-mix(in srgb, var(--body-accent) 60%, var(--line));
+    transform: translateY(-2px);
+  }
+
+  .exp-card.is-selected {
+    background: color-mix(in srgb, var(--body-accent) 6%, var(--card));
+    border-color: var(--body-accent);
+    box-shadow: 0 3px 0 var(--shadow);
+  }
+
+  .exp-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .exp-card-id {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .exp-plat-badge {
+    flex: none;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: var(--body-mix);
+    color: var(--body-accent);
+    border: 1px solid color-mix(in srgb, var(--body-accent) 26%, transparent);
+  }
+
+  .exp-item-name {
+    font-size: 15px;
+    color: var(--ink);
+    line-height: 1.3;
+    word-break: break-word;
+  }
+
+  .exp-pickup-badge {
+    display: inline-flex;
+    align-items: center;
+    font:
+      700 12px/1 ui-monospace,
+      'SFMono-Regular',
+      monospace;
+    padding: 5px 9px;
+    border-radius: 8px;
+    background: var(--body-accent);
+    color: #ffffff;
+    letter-spacing: 0.03em;
+  }
+
+  :global([data-theme='dark']) .exp-pickup-badge {
+    color: #0e1726;
+  }
+
+  .exp-status-pill {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 9px;
+    border-radius: 999px;
+    color: var(--body-accent);
+    background: var(--body-mix);
+  }
+
+  /* Physical Transit Progress Rail */
+  .exp-rail {
+    position: relative;
+    padding-top: 2px;
+  }
+
+  .exp-rail-track {
+    position: absolute;
+    left: 12%;
+    right: 12%;
+    top: 8px;
+    height: 3px;
+    border-radius: 999px;
+    background: var(--line);
+    overflow: hidden;
+  }
+
+  .exp-rail-fill {
+    display: block;
+    height: 100%;
+    width: var(--rail-w, 0%);
+    background: var(--body-accent);
+    border-radius: 999px;
+    transition: width 360ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .exp-rail-nodes {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    position: relative;
+    z-index: 1;
+  }
+
+  .exp-node {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .exp-node-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 999px;
+    border: 2px solid var(--line);
+    background: var(--card);
+    transition:
+      background 180ms ease,
+      border-color 180ms ease,
+      transform 180ms ease;
+  }
+
+  .exp-node.is-done .exp-node-dot {
+    background: var(--body-accent);
+    border-color: var(--body-accent);
+  }
+
+  .exp-node.is-current .exp-node-dot {
+    transform: scale(1.18);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--body-accent) 26%, transparent);
+    animation: exp-pulse 2.2s ease-in-out infinite;
+  }
+
+  .exp-node-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .exp-node.is-done .exp-node-label {
+    color: var(--ink);
+  }
+
+  .exp-card-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 12px;
+  }
+
+  .exp-eta-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: 700;
+    color: var(--body-accent);
+  }
+
+  .exp-carrier-meta {
+    font-family: ui-monospace, 'SFMono-Regular', monospace;
+    color: var(--muted);
+    font-size: 11.5px;
+  }
+
+  /* Right Side: Gauge + Preview */
+  .exp-side {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  .exp-gauge-card,
+  .exp-preview-card {
+    border-radius: 14px;
+    border: 2px solid var(--line);
+    background: var(--page);
+    padding: 15px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .exp-gauge-head,
+  .exp-preview-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .exp-mini-kicker {
+    font:
+      700 11px/1.2 ui-monospace,
+      'SFMono-Regular',
+      monospace;
+    letter-spacing: 0.09em;
+    color: var(--muted);
+  }
+
+  .exp-conf-badge,
+  .exp-brief-badge {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--body-mix);
+    color: var(--body-accent);
+  }
+
+  .exp-gauge-visual {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 2px;
+  }
+
+  .exp-gauge-svg {
+    width: min(192px, 100%);
+    height: auto;
+  }
+
+  .exp-arc-bg {
+    stroke: var(--line);
+  }
+
+  .exp-arc-fill {
+    stroke: var(--body-accent);
+    transition: stroke-dashoffset 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .exp-gauge-readout {
+    margin-top: -36px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 2px;
+  }
+
+  .exp-gauge-title {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .exp-gauge-time {
+    font-family: ui-monospace, 'SFMono-Regular', monospace;
+    font-size: clamp(18px, 2vw, 22px);
+    color: var(--ink);
+    letter-spacing: -0.02em;
+  }
+
+  .exp-gauge-pct {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--body-accent);
+  }
+
+  .exp-selected-strip {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--card);
+    border: 1px solid var(--line);
+  }
+
+  .exp-selected-name {
+    font-size: 13.5px;
+    color: var(--ink);
+  }
+
+  .exp-selected-meta {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .exp-metrics-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .exp-metric {
+    padding: 8px 9px;
+    border-radius: 10px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+  }
+
+  .exp-metric-k {
+    font-size: 10.5px;
+    color: var(--muted);
+  }
+
+  .exp-metric-v {
+    font-size: 12.5px;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Widget & Brief Preview */
+  .exp-sync-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--body-accent);
+    background: var(--body-mix);
+    border: 1px solid color-mix(in srgb, var(--body-accent) 26%, transparent);
+    transition: transform 140ms ease;
+  }
+
+  .exp-sync-btn:hover {
+    transform: translateY(-1px);
+  }
+
+  .exp-sync-btn.is-syncing .exp-sync-icon {
+    animation: exp-spin 0.6s linear infinite;
+  }
+
+  .exp-widget-frame {
+    border-radius: 12px;
+    padding: 12px;
+    background: var(--card);
+    border: 1.5px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .exp-widget-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .exp-w-stat {
+    padding: 8px 6px;
+    border-radius: 9px;
+    background: var(--body-mix);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .exp-w-stat strong {
+    font-family: ui-monospace, 'SFMono-Regular', monospace;
+    font-size: 18px;
+    line-height: 1.1;
+    color: var(--body-accent);
+  }
+
+  .exp-w-stat span {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .exp-widget-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .exp-w-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    min-width: 0;
+  }
+
+  .exp-w-dot,
+  .exp-brief-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    flex: none;
+    background: var(--muted);
+  }
+
+  .exp-w-dot.is-ready,
+  .exp-brief-dot.is-ready {
+    background: #15803d;
+  }
+
+  :global([data-theme='dark']) .exp-w-dot.is-ready,
+  :global([data-theme='dark']) .exp-brief-dot.is-ready {
+    background: #4ade80;
+  }
+
+  .exp-w-dot.is-live,
+  .exp-brief-dot.is-live {
+    background: var(--body-accent);
+  }
+
+  .exp-w-name {
+    flex: 1;
+    min-width: 0;
+    color: var(--ink);
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .exp-w-tag {
+    flex: none;
+    font-family: ui-monospace, 'SFMono-Regular', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: var(--page);
+    border: 1px solid var(--line);
+    color: var(--ink);
+  }
+
+  .exp-brief-body {
+    border-radius: 12px;
+    padding: 12px 13px;
+    background: var(--card);
+    border: 1.5px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .exp-brief-lead {
+    font-size: 13px;
+    color: var(--ink);
+    line-height: 1.45;
+  }
+
+  .exp-brief-lead strong {
+    color: var(--body-accent);
+  }
+
+  .exp-brief-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .exp-brief-list li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+
+  .exp-brief-list code {
+    font-family: ui-monospace, 'SFMono-Regular', monospace;
+    font-size: 11.5px;
+    color: var(--ink);
+    background: var(--body-mix);
+    padding: 1px 5px;
+    border-radius: 5px;
+  }
+
+  @keyframes exp-pulse {
+    0%,
+    100% {
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--body-accent) 26%, transparent);
+    }
+    50% {
+      box-shadow: 0 0 0 6px color-mix(in srgb, var(--body-accent) 10%, transparent);
+    }
+  }
+
+  @keyframes exp-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @media (max-width: 900px) {
+    .exp-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 480px) {
+    .exp-shell {
+      padding: 14px;
+    }
+    .exp-metrics-row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .exp-view-switch {
+      width: 100%;
+    }
+    .exp-mode-btn {
+      flex: 1;
+      justify-content: center;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .exp-card,
+    .exp-rail-fill,
+    .exp-arc-fill,
+    .exp-tab,
+    .exp-mode-btn,
+    .exp-sync-btn {
+      transition: none;
+    }
+    .exp-node.is-current .exp-node-dot,
+    .exp-sync-btn.is-syncing .exp-sync-icon {
+      animation: none;
+    }
+  }
+</style>

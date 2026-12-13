@@ -1,0 +1,367 @@
+---
+import Site from '../../layouts/Site.astro'
+import { projects, collections, github } from '../../data/projects'
+import type { Project } from '../../data/projects'
+import { iconFor, colors } from '../../data/identity'
+import { previewSizeFor } from '../../data/dimensions'
+import { detailFor } from '../../data/details'
+import Icon from '../../components/Icon.astro'
+import Cover from '../../components/Cover.astro'
+import ProjectMotif from '../../components/ProjectMotif.astro'
+import ShowcaseHost from '../../components/showcases/ShowcaseHost.astro'
+import '../../styles/project.css'
+
+export function getStaticPaths() {
+  return projects.map((p) => ({ params: { id: p.id }, props: { p } }))
+}
+interface Props {
+  p: Project
+}
+const { p } = Astro.props
+const detail = detailFor(p.id)
+const siblings = projects.filter((item) => item.collection === p.collection)
+const index = siblings.indexOf(p)
+const next = siblings[(index + 1) % siblings.length]
+const prev = siblings[(index - 1 + siblings.length) % siblings.length]
+const relatedProjects = detail.related
+  .map((rid) => projects.find((item) => item.id === rid))
+  .filter((item): item is Project => Boolean(item))
+const category = '/?category=' + p.collection + '#projects'
+const icon = iconFor(p.id)
+const shotSize = p.shot ? previewSizeFor(p.id) : undefined
+const dark = ['night', 'arcade', 'record'].includes(p.skin)
+const displayPlatform = p.localEdition
+  ? p.platform
+      .split(' · ')
+      .filter((system) => system !== p.localEdition)
+      .join(' · ')
+  : p.platform
+---
+
+<Site
+  title={p.title}
+  active="projects"
+  description={p.intro + ' ' + p.story}
+  image={p.shot ? '/previews/' + p.id + '.webp' : undefined}
+  imageAlt={p.shot || p.title}
+>
+  <div
+    class:list={['project-page', 'skin-' + p.skin, { 'is-deep': dark }]}
+    style={'--accent-base:' + p.accent + ';--tint:' + colors[p.id]}
+  >
+    <article class:list={['showcase', 'theme-' + p.skin, { deep: dark }]}>
+      <ProjectMotif motif={detail.motif} />
+      <div class="container">
+        <div class="top-row">
+          <nav class="crumb" aria-label="面包屑导航">
+            <a href="/#projects" id="back">
+              <Icon name="left" size={17} />
+              作品集
+            </a>
+            <span aria-hidden="true">/</span>
+            <a href={category}>{collections[p.collection]}</a>
+          </nav>
+          <div class="jump-links" aria-label="页面章节导航">
+            <a href="#interactive-stage">交互展台</a>
+            <a href="#stack-bar">技术栈</a>
+            {relatedProjects.length > 0 && <a href="#related">相关作品</a>}
+          </div>
+        </div>
+
+        <div class="feature">
+          <div class="project-info">
+            <div class="platform">
+              {icon && <img src={icon} alt="" width="48" height="48" decoding="async" />}
+              <span>{displayPlatform}</span>
+              {p.localEdition && <span class="edition-badge">{p.localEdition} 版未发布</span>}
+              {!p.repo && <span class="status draft">未发布</span>}
+              {p.fork && <span class="status fork">社区分支</span>}
+            </div>
+            <div class="eyebrow">{detail.eyebrow}</div>
+            <h1>{p.title}</h1>
+            <div class="alias">{p.alias}</div>
+            <p class="lead">{p.intro}</p>
+            <ul aria-label="项目标签">
+              {p.tags.map((tag) => (
+                <li>
+                  <button
+                    type="button"
+                    class="tag"
+                    data-tag={tag}
+                    title={'搜索「' + tag + '」相关作品'}
+                  >
+                    {tag}
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <div class="destinations">
+              {p.live && (
+                <a class="repo" href={p.live} target="_blank" rel="noopener noreferrer">
+                  打开网页版
+                  <Icon name="diagonal" size={16} />
+                </a>
+              )}
+              {p.repo && (
+                <a
+                  class:list={['repo', { second: !!p.live }]}
+                  href={github + '/' + p.repo}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <Icon name="github" size={21} />
+                  {p.fork ? '查看 GitHub 分支' : '查看 GitHub 仓库'}
+                  <Icon name="diagonal" size={16} />
+                </a>
+              )}
+              {!p.repo && !p.live && <span class="local-note">本地项目 · 尚未公开发布仓库</span>}
+              <button type="button" class="share-btn" id="copy-link" aria-label="复制项目链接">
+                <Icon name="link" size={16} class="icon-link" />
+                <Icon name="check" size={16} class="icon-check" />
+                <span>复制链接</span>
+              </button>
+            </div>
+          </div>
+          {p.shot ? (
+            <figure class:list={['stage', { phone: p.portrait, popover: p.id === 'perf' }]}>
+              <button
+                type="button"
+                class="zoom-in"
+                aria-label="放大查看项目图片"
+                aria-haspopup="dialog"
+              >
+                <img
+                  src={'/previews/' + p.id + '.webp'}
+                  width={shotSize?.width}
+                  height={shotSize?.height}
+                  alt={p.shot}
+                  fetchpriority="high"
+                />
+                <span class="zoom-badge" aria-hidden="true">
+                  <Icon name="zoom" size={14} />
+                  <span>查看大图</span>
+                </span>
+              </button>
+              <figcaption>{p.shot}</figcaption>
+            </figure>
+          ) : (
+            <div class="identity">
+              <Cover p={p} eager />
+            </div>
+          )}
+        </div>
+
+        <dl class="specs-bar" aria-label="关键规格参数">
+          {detail.specs.map((spec) => (
+            <div class="spec-item">
+              <dt>{spec.label}</dt>
+              <dd>{spec.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </article>
+
+    <div class="detail-body">
+      <ShowcaseHost p={p} />
+
+      <section class="container stack-ribbon-section" id="stack-bar" aria-label="技术栈与运行环境">
+        <div class="stack-ribbon">
+          <div class="stack-ribbon-head">
+            <span class="section-kicker">STACK &amp; ENV</span>
+            {detail.editions && (
+              <div class="edition-pills" aria-label="多端版本">
+                {detail.editions.map((ed) => (
+                  <span class="edition-pill">
+                    <strong>{ed.name}</strong>
+                    <em>{ed.status}</em>
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+          <ul class="tech-cloud">
+            {detail.techStack.map((tech) => (
+              <li>{tech}</li>
+            ))}
+          </ul>
+          <p class="stack-note">{detail.usageNote}</p>
+        </div>
+      </section>
+
+      {relatedProjects.length > 0 && (
+        <section
+          class="container detail-section related-section"
+          id="related"
+          aria-labelledby="related-title"
+        >
+          <div class="section-head">
+            <span class="section-kicker">CONNECTED</span>
+            <h2 id="related-title">相关作品</h2>
+          </div>
+          <div class="related-grid">
+            {relatedProjects.map((rel) => {
+              const relIcon = iconFor(rel.id)
+              return (
+                <a
+                  class="related-card"
+                  href={'/projects/' + rel.id + '/'}
+                  style={'--rel-tint:' + colors[rel.id]}
+                >
+                  <div class="related-top">
+                    {relIcon ? (
+                      <img src={relIcon} alt="" width="36" height="36" decoding="async" />
+                    ) : (
+                      <span class="related-glyph" aria-hidden="true">
+                        <Icon name={rel.collection} size={20} />
+                      </span>
+                    )}
+                    <div class="related-meta">
+                      <strong>{rel.title}</strong>
+                      <span>{rel.platform}</span>
+                    </div>
+                    <Icon name="diagonal" size={16} class="related-arrow" />
+                  </div>
+                  <p>{rel.intro}</p>
+                </a>
+              )
+            })}
+          </div>
+        </section>
+      )}
+    </div>
+
+    <nav class="container siblings" aria-label="同系列作品">
+      <a href={'/projects/' + prev.id + '/'} data-sibling="prev">
+        <Icon name="left" size={20} />
+        <span>
+          <small>上一件作品 · ←</small>
+          <strong>{prev.title}</strong>
+        </span>
+      </a>
+      <a href={category} class="other">
+        <Icon name={p.collection} size={18} />
+        {collections[p.collection]}
+      </a>
+      <a href={'/projects/' + next.id + '/'} data-sibling="next">
+        <span>
+          <small>下一件作品 · →</small>
+          <strong>{next.title}</strong>
+        </span>
+        <Icon name="right" size={20} />
+      </a>
+    </nav>
+  </div>
+
+  {p.shot && (
+    <dialog id="lightbox" aria-label="项目图片预览">
+      <button type="button" class="btn-icon lightbox-close" title="关闭预览" aria-label="关闭预览">
+        <Icon name="close" />
+      </button>
+      <figure class="lightbox-body">
+        <img
+          src={'/previews/' + p.id + '.webp'}
+          width={shotSize?.width}
+          height={shotSize?.height}
+          alt={p.shot}
+          loading="lazy"
+          decoding="async"
+        />
+        <figcaption>{p.shot}</figcaption>
+      </figure>
+    </dialog>
+  )}
+  <script>
+    const lightbox = document.querySelector<HTMLDialogElement>('#lightbox')
+    const zoomBtn = document.querySelector<HTMLButtonElement>('.zoom-in')
+    const closeBtn = lightbox?.querySelector<HTMLButtonElement>('.lightbox-close')
+
+    zoomBtn?.addEventListener('click', () => lightbox?.showModal())
+    closeBtn?.addEventListener('click', () => lightbox?.close())
+    lightbox?.addEventListener('click', (e) => {
+      if (e.target === lightbox) lightbox.close()
+    })
+    lightbox?.addEventListener('close', () => {
+      zoomBtn?.focus({ preventScroll: true })
+    })
+
+    // Clickable tags open global search pre-filtered by tag
+    document.querySelectorAll<HTMLButtonElement>('[data-tag]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        window.dispatchEvent(
+          new CustomEvent('halo:search', { detail: { query: btn.dataset.tag, trigger: btn } }),
+        )
+      })
+    })
+
+    // Copy link button
+    const copyBtn = document.querySelector<HTMLButtonElement>('#copy-link')
+    if (copyBtn) {
+      let timer: ReturnType<typeof setTimeout> | undefined
+      const label = copyBtn.querySelector('span')!
+      copyBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(location.href)
+          copyBtn.classList.add('copied')
+          label.textContent = '已复制'
+          clearTimeout(timer)
+          timer = setTimeout(() => {
+            copyBtn.classList.remove('copied')
+            label.textContent = '复制链接'
+          }, 1800)
+        } catch {
+          label.textContent = '复制失败'
+          clearTimeout(timer)
+          timer = setTimeout(() => {
+            label.textContent = '复制链接'
+          }, 1800)
+        }
+      })
+    }
+
+    // Back button preserves filter/scroll history when coming from homepage
+    if (document.referrer) {
+      try {
+        const previous = new URL(document.referrer)
+        if (previous.origin === location.origin && previous.pathname === '/') {
+          document.getElementById('back')?.addEventListener('click', (e) => {
+            if (
+              (e instanceof MouseEvent &&
+                (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)) ||
+              history.length < 2
+            )
+              return
+            e.preventDefault()
+            history.back()
+          })
+        }
+      } catch {}
+    }
+
+    // Sibling keyboard navigation with Left/Right arrows
+    document.addEventListener('keydown', (e) => {
+      if (
+        e.isComposing ||
+        e.ctrlKey ||
+        e.metaKey ||
+        e.altKey ||
+        e.shiftKey ||
+        document.querySelector('dialog[open]')
+      )
+        return
+      const target = e.target
+      if (
+        target instanceof HTMLElement &&
+        target.closest(
+          'input, textarea, select, audio, video, canvas, [role="slider"], [contenteditable="true"]',
+        )
+      )
+        return
+      if (e.key === 'ArrowLeft') {
+        document.querySelector<HTMLAnchorElement>('[data-sibling="prev"]')?.click()
+      } else if (e.key === 'ArrowRight') {
+        document.querySelector<HTMLAnchorElement>('[data-sibling="next"]')?.click()
+      }
+    })
+  </script>
+</Site>

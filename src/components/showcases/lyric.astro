@@ -1,0 +1,1318 @@
+---
+import type { Project } from '../../data/projects'
+
+interface Props {
+  p: Project
+}
+
+const { p } = Astro.props
+---
+
+<section
+  class="container bespoke-stage lyric-stage"
+  data-showcase="lyric"
+  aria-label={`${p.title} 交互式游戏内双语歌词 HUD 演示`}
+>
+  <div class="lyric-shell" data-mode="vocal">
+    <div class="lyric-toolbar">
+      <div class="toolbar-brand">
+        <span class="mc-dot" aria-hidden="true"></span>
+        <span class="toolbar-title">MC 1.20.1 · LyricHUD</span>
+        <span class="toolbar-chip" data-state-badge>
+          SHOWING
+        </span>
+      </div>
+
+      <div class="mode-tabs" role="tablist" aria-label="演示曲目模式">
+        <button
+          type="button"
+          class="mode-btn is-active"
+          role="tab"
+          aria-selected="true"
+          data-lyric-mode="vocal"
+        >
+          人声双语曲目
+        </button>
+        <button
+          type="button"
+          class="mode-btn"
+          role="tab"
+          aria-selected="false"
+          data-lyric-mode="instrumental"
+        >
+          纯音乐曲卡
+        </button>
+        <button
+          type="button"
+          class="mode-btn"
+          role="tab"
+          aria-selected="false"
+          data-lyric-mode="mismatch"
+        >
+          错配 /lyricreport 跳过
+        </button>
+      </div>
+    </div>
+
+    <div class="mc-viewport" data-mc-viewport>
+      <!-- Atmospheric blocky twilight Minecraft horizon -->
+      <svg
+        class="mc-sky"
+        viewBox="0 0 960 440"
+        preserveAspectRatio="xMidYMid slice"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id="lyric-sky-grad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#07110e"></stop>
+            <stop offset="48%" stop-color="#0b1814"></stop>
+            <stop offset="78%" stop-color="#142d25"></stop>
+            <stop offset="100%" stop-color="#1f4134"></stop>
+          </linearGradient>
+          <radialGradient id="lyric-moon-glow" cx="78%" cy="22%" r="28%">
+            <stop offset="0%" stop-color="#aff989" stop-opacity="0.22"></stop>
+            <stop offset="55%" stop-color="#60c898" stop-opacity="0.06"></stop>
+            <stop offset="100%" stop-color="#0b1814" stop-opacity="0"></stop>
+          </radialGradient>
+        </defs>
+
+        <rect width="960" height="440" fill="url(#lyric-sky-grad)"></rect>
+        <rect width="960" height="440" fill="url(#lyric-moon-glow)"></rect>
+
+        <!-- Pixel stars -->
+        <g class="mc-stars" fill="#d8ffe6" opacity="0.78">
+          <rect x="74" y="42" width="4" height="4"></rect>
+          <rect x="148" y="88" width="3" height="3" opacity="0.55"></rect>
+          <rect x="236" y="34" width="4" height="4" opacity="0.7"></rect>
+          <rect x="332" y="66" width="3" height="3" opacity="0.6"></rect>
+          <rect x="444" y="28" width="4" height="4"></rect>
+          <rect x="520" y="76" width="3" height="3" opacity="0.5"></rect>
+          <rect x="612" y="44" width="4" height="4" opacity="0.8"></rect>
+          <rect x="854" y="54" width="4" height="4" opacity="0.75"></rect>
+          <rect x="902" y="102" width="3" height="3" opacity="0.5"></rect>
+        </g>
+
+        <!-- Blocky Minecraft moon -->
+        <g transform="translate(722 52)">
+          <rect x="0" y="0" width="44" height="44" fill="#d9ffe7" opacity="0.9"></rect>
+          <rect x="6" y="6" width="12" height="10" fill="#a8e4c5" opacity="0.55"></rect>
+          <rect x="24" y="22" width="10" height="12" fill="#a8e4c5" opacity="0.45"></rect>
+          <rect x="8" y="28" width="8" height="8" fill="#a8e4c5" opacity="0.35"></rect>
+        </g>
+
+        <!-- Blocky twilight clouds -->
+        <g fill="#264b3e" opacity="0.34">
+          <rect x="96" y="114" width="112" height="14"></rect>
+          <rect x="122" y="104" width="60" height="10"></rect>
+          <rect x="468" y="128" width="136" height="14"></rect>
+          <rect x="502" y="118" width="70" height="10"></rect>
+        </g>
+
+        <!-- Far blocky ridge -->
+        <path
+          fill="#10251e"
+          d="M0 320 H72 V292 H144 V276 H216 V296 H288 V264 H376 V288 H460 V252 H552 V276 H636 V260 H728 V288 H812 V268 H892 V296 H960 V440 H0 Z"
+        ></path>
+
+        <!-- Mid blocky forest & lantern cabin silhouette -->
+        <path
+          fill="#0a1914"
+          d="M0 356 H44 V332 H64 V312 H76 V292 H88 V312 H100 V332 H120 V356 H224 V336 H244 V316 H256 V300 H268 V316 H280 V336 H300 V356 H660 V332 H684 V308 H756 V332 H780 V356 H836 V328 H856 V304 H868 V288 H880 V304 H892 V328 H912 V356 H960 V440 H0 Z"
+        ></path>
+
+        <!-- Warm cabin lantern glow -->
+        <rect x="706" y="324" width="12" height="12" fill="#ffd97d" opacity="0.92"></rect>
+        <rect x="726" y="324" width="12" height="12" fill="#ffbe55" opacity="0.78"></rect>
+        <rect x="702" y="320" width="40" height="20" fill="#ffd97d" opacity="0.16"></rect>
+
+        <!-- Foreground voxel meadow -->
+        <rect x="0" y="378" width="960" height="62" fill="#07120e"></rect>
+        <rect x="0" y="378" width="960" height="6" fill="#18382c"></rect>
+
+        <!-- Ambient glowing firefly voxels -->
+        <g class="mc-fireflies">
+          <rect class="ff ff-1" x="186" y="294" width="5" height="5" fill="#aff989"></rect>
+          <rect class="ff ff-2" x="412" y="268" width="4" height="4" fill="#d9ffa8"></rect>
+          <rect class="ff ff-3" x="620" y="302" width="5" height="5" fill="#aff989"></rect>
+          <rect class="ff ff-4" x="802" y="284" width="4" height="4" fill="#90f2b7"></rect>
+        </g>
+      </svg>
+
+      <!-- Subtle center Minecraft crosshair -->
+      <div class="mc-crosshair" aria-hidden="true"></div>
+
+      <!-- Top-left MC 1.21.6 Music Toast -->
+      <div class="mc-toast is-in" data-mc-toast aria-live="polite">
+        <div class="toast-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22">
+            <path
+              fill="currentColor"
+              d="M11 4h8v11.2a3.3 3.3 0 1 1-2-3V8h-4v9.2a3.3 3.3 0 1 1-2-3V4z"
+            ></path>
+          </svg>
+        </div>
+        <div class="toast-body">
+          <div class="toast-top">
+            <span class="toast-kicker" data-toast-kicker>
+              Now Playing · AcoustID
+            </span>
+            <span class="toast-phase" data-toast-phase>
+              滑入 1s · 停留 5s
+            </span>
+          </div>
+          <div class="toast-title" data-toast-title>
+            Yoru ni Kakeru (夜に駆ける)
+          </div>
+          <div class="toast-artist" data-toast-artist>
+            YOASOBI · 网易云双语 LRC
+          </div>
+        </div>
+        <div class="toast-timer" aria-hidden="true">
+          <span class="toast-timer-bar" data-toast-bar></span>
+        </div>
+      </div>
+
+      <!-- Mismatch /lyricreport chat toast (only visible in mismatch mode) -->
+      <div class="mc-chat-report" data-chat-report hidden>
+        <div class="chat-line chat-cmd">
+          <span class="chat-prompt">&gt;</span>
+          <code>/lyricreport</code>
+          <span class="chat-tag" data-report-status>
+            已记录错配并顺延候选
+          </span>
+        </div>
+        <div class="chat-line chat-diff">
+          <span class="chat-strike" data-report-old>
+            × 错配: Night Sky (Cover)
+          </span>
+          <span class="chat-arrow" aria-hidden="true">
+            →
+          </span>
+          <span class="chat-next" data-report-new>
+            ✓ 切换: Starlight Forest (OST)
+          </span>
+        </div>
+      </div>
+
+      <!-- Synchronized Bilingual LRC Display -->
+      <div class="hud-lrc-panel" data-lrc-panel aria-live="polite">
+        <div class="lrc-line lrc-prev" data-lrc-prev>
+          沈むように溶けてゆくように
+        </div>
+        <div class="lrc-active">
+          <div class="lrc-orig" data-lrc-orig>
+            二人だけの空が広がる夜に
+          </div>
+          <div class="lrc-trans" data-lrc-trans>
+            在只属于两人的夜空缓缓延展之时
+          </div>
+        </div>
+        <div class="lrc-line lrc-next" data-lrc-next>
+          「さよなら」だけだった
+        </div>
+
+        <!-- Instrumental clean track card (toggled in instrumental mode) -->
+        <div class="inst-card" data-inst-card hidden>
+          <div class="inst-eq" aria-hidden="true">
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+          <div class="inst-meta">
+            <div class="inst-name">Sweden · Calm 3</div>
+            <div class="inst-sub">C418 · 纯音乐曲卡 · 零歌词遮挡</div>
+          </div>
+          <span class="inst-pill">SoundSource.MUSIC</span>
+        </div>
+      </div>
+
+      <!-- Interactive playback / command bar inside HUD -->
+      <div class="hud-controls">
+        <button type="button" class="hud-action" data-lyric-play aria-pressed="true">
+          <span data-play-label>暂停滚动</span>
+        </button>
+        <button type="button" class="hud-action" data-lyric-step>
+          下一句
+        </button>
+        <button type="button" class="hud-action hud-action-accent" data-lyric-report>
+          /lyricreport
+        </button>
+      </div>
+
+      <!-- Minimal MC 9-slot pixel hotbar silhouette -->
+      <div class="mc-hotbar" aria-hidden="true">
+        <span class="slot is-sel"></span>
+        <span class="slot"></span>
+        <span class="slot"></span>
+        <span class="slot"></span>
+        <span class="slot"></span>
+        <span class="slot"></span>
+        <span class="slot"></span>
+        <span class="slot"></span>
+        <span class="slot"></span>
+      </div>
+    </div>
+
+    <!-- 4-stage glowing identification signal strip -->
+    <div class="signal-strip" aria-label="四级克制识别信号链">
+      <div class="signal-head">
+        <span class="signal-label">四级识别链路</span>
+        <span class="signal-result" data-signal-result>
+          命中 L3 · Chromaprint (fpcalc) 音频指纹
+        </span>
+      </div>
+      <div class="signal-nodes" role="list">
+        <button type="button" class="sig-node" data-stage="0" data-status="miss" role="listitem">
+          <span class="sig-idx">01</span>
+          <span class="sig-name">曲目映射</span>
+          <span class="sig-meta">JSON</span>
+        </button>
+        <span class="sig-link" data-link="0" aria-hidden="true"></span>
+        <button type="button" class="sig-node" data-stage="1" data-status="miss" role="listitem">
+          <span class="sig-idx">02</span>
+          <span class="sig-name">文件名</span>
+          <span class="sig-meta">.ogg</span>
+        </button>
+        <span class="sig-link" data-link="1" aria-hidden="true"></span>
+        <button type="button" class="sig-node" data-stage="2" data-status="hit" role="listitem">
+          <span class="sig-idx">03</span>
+          <span class="sig-name">AcoustID</span>
+          <span class="sig-meta">fpcalc</span>
+        </button>
+        <span class="sig-link" data-link="2" aria-hidden="true"></span>
+        <button type="button" class="sig-node" data-stage="3" data-status="idle" role="listitem">
+          <span class="sig-idx">04</span>
+          <span class="sig-name">ACRCloud</span>
+          <span class="sig-meta">可选兜底</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const stages = document.querySelectorAll<HTMLElement>('[data-showcase="lyric"]')
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+  interface LyricLine {
+    orig: string
+    trans: string
+  }
+
+  interface TrackPreset {
+    kicker: string
+    phase: string
+    title: string
+    artist: string
+    stateBadge: string
+    signalResult: string
+    statuses: Array<'hit' | 'miss' | 'skip' | 'idle'>
+    instrumental?: boolean
+    mismatch?: boolean
+    lines: LyricLine[]
+  }
+
+  const PRESETS: Record<string, TrackPreset> = {
+    vocal: {
+      kicker: 'Now Playing · AcoustID',
+      phase: '滑入 1s · 停留 5s',
+      title: 'Yoru ni Kakeru (夜に駆ける)',
+      artist: 'YOASOBI · 网易云双语 LRC',
+      stateBadge: 'SHOWING',
+      signalResult: '命中 L3 · AcoustID / fpcalc 声学指纹',
+      statuses: ['miss', 'miss', 'hit', 'idle'],
+      lines: [
+        { orig: '沈むように溶けてゆくように', trans: '像沉没般一点点融化进夜色里' },
+        { orig: '二人だけの空が広がる夜に', trans: '在只属于两人的夜空缓缓延展之时' },
+        { orig: '「さよなら」だけだった', trans: '留下的只有一句轻声的「再见」' },
+        { orig: 'その一言で全てが分かった', trans: '仅凭那句话便已明白了一切' },
+        { orig: '日が沈み出した空と君の姿', trans: '日落渐暗的天空与你的身影' },
+      ],
+    },
+    instrumental: {
+      kicker: 'Now Playing · 曲目映射',
+      phase: 'MC 1.21.6 原版曲卡',
+      title: 'Sweden (calm3.ogg)',
+      artist: 'C418 · VanillaTrackMap',
+      stateBadge: 'CARD',
+      signalResult: '命中 L1 · config/lyrichud_tracks.json 零延迟直出',
+      statuses: ['hit', 'idle', 'idle', 'idle'],
+      instrumental: true,
+      lines: [],
+    },
+    mismatch: {
+      kicker: 'Re-Matched · ACRCloud',
+      phase: 'LyricReportStore 避坑',
+      title: 'Starlight Forest (Modpack OST)',
+      artist: '候选顺延 #2 · 酷我双语 LRC',
+      stateBadge: 'SKIPPED',
+      signalResult: '跳过黑名单错配 → L4 ACRCloud 顺延命中候选 #2',
+      statuses: ['miss', 'skip', 'skip', 'hit'],
+      mismatch: true,
+      lines: [
+        { orig: 'Lanterns drift above the pines', trans: '提灯微光拂过方块松林之巅' },
+        { orig: 'Quiet chords across the twilight ridge', trans: '轻柔的弦音漫过暮色山脊' },
+        { orig: 'Every block remembers dawn', trans: '每一块方砖都记着黎明的方向' },
+        { orig: 'Step into the emerald glow', trans: '踏入这片静谧的翡翠微光' },
+      ],
+    },
+  }
+
+  const STAGE_HINTS = [
+    'L1 曲目映射 · 整合包 JSON 零网络直出',
+    'L2 文件名解析 · 剥离路径与 .ogg 噪声词',
+    'L3 AcoustID · 内置 fpcalc 离线提取声学指纹',
+    'L4 ACRCloud · 可选云端兜底，未命中则静默隐藏',
+  ]
+
+  stages.forEach((root) => {
+    const shell = root.querySelector<HTMLElement>('.lyric-shell')
+    const toast = root.querySelector<HTMLElement>('[data-mc-toast]')
+    const toastBar = root.querySelector<HTMLElement>('[data-toast-bar]')
+    const toastKicker = root.querySelector<HTMLElement>('[data-toast-kicker]')
+    const toastPhase = root.querySelector<HTMLElement>('[data-toast-phase]')
+    const toastTitle = root.querySelector<HTMLElement>('[data-toast-title]')
+    const toastArtist = root.querySelector<HTMLElement>('[data-toast-artist]')
+    const stateBadge = root.querySelector<HTMLElement>('[data-state-badge]')
+    const chatReport = root.querySelector<HTMLElement>('[data-chat-report]')
+    const reportStatus = root.querySelector<HTMLElement>('[data-report-status]')
+    const reportOld = root.querySelector<HTMLElement>('[data-report-old]')
+    const reportNew = root.querySelector<HTMLElement>('[data-report-new]')
+    const lrcPrev = root.querySelector<HTMLElement>('[data-lrc-prev]')
+    const lrcOrig = root.querySelector<HTMLElement>('[data-lrc-orig]')
+    const lrcTrans = root.querySelector<HTMLElement>('[data-lrc-trans]')
+    const lrcNext = root.querySelector<HTMLElement>('[data-lrc-next]')
+    const lrcActiveWrap = root.querySelector<HTMLElement>('.lrc-active')
+    const instCard = root.querySelector<HTMLElement>('[data-inst-card]')
+    const signalResult = root.querySelector<HTMLElement>('[data-signal-result]')
+    const playBtn = root.querySelector<HTMLButtonElement>('[data-lyric-play]')
+    const playLabel = root.querySelector<HTMLElement>('[data-play-label]')
+    const stepBtn = root.querySelector<HTMLButtonElement>('[data-lyric-step]')
+    const reportBtn = root.querySelector<HTMLButtonElement>('[data-lyric-report]')
+    const modeBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-lyric-mode]'))
+    const sigNodes = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-stage]'))
+    const sigLinks = Array.from(root.querySelectorAll<HTMLElement>('[data-link]'))
+
+    if (!shell || !toast) return
+
+    let currentMode: keyof typeof PRESETS = 'vocal'
+    let lineIdx = 1
+    let playing = !reducedMotion
+    let reportCount = 0
+    let timerId: number | undefined
+
+    const triggerToastAnim = () => {
+      if (reducedMotion) return
+      toast.classList.remove('is-in')
+      void toast.offsetWidth
+      toast.classList.add('is-in')
+      if (toastBar) {
+        toastBar.classList.remove('is-running')
+        void toastBar.offsetWidth
+        toastBar.classList.add('is-running')
+      }
+    }
+
+    const renderLyricLines = () => {
+      const preset = PRESETS[currentMode]
+      const lines = preset.lines
+      const isInst = Boolean(preset.instrumental)
+
+      if (lrcPrev) lrcPrev.hidden = isInst
+      if (lrcNext) lrcNext.hidden = isInst
+      if (lrcActiveWrap) lrcActiveWrap.hidden = isInst
+      if (instCard) instCard.hidden = !isInst
+
+      if (isInst || lines.length === 0) return
+
+      const len = lines.length
+      const prev = lines[(lineIdx - 1 + len) % len]
+      const curr = lines[lineIdx % len]
+      const next = lines[(lineIdx + 1) % len]
+
+      if (lrcPrev) lrcPrev.textContent = prev.orig
+      if (lrcOrig) lrcOrig.textContent = curr.orig
+      if (lrcTrans) lrcTrans.textContent = curr.trans
+      if (lrcNext) lrcNext.textContent = next.orig
+    }
+
+    const applyStatuses = (statuses: TrackPreset['statuses']) => {
+      sigNodes.forEach((node, i) => {
+        node.dataset.status = statuses[i] ?? 'idle'
+      })
+      sigLinks.forEach((link, i) => {
+        const nextStatus = statuses[i + 1]
+        link.dataset.active = nextStatus && nextStatus !== 'idle' ? 'true' : 'false'
+      })
+    }
+
+    const syncPlayBtn = () => {
+      if (!playBtn || !playLabel) return
+      playBtn.setAttribute('aria-pressed', String(playing))
+      playLabel.textContent = playing ? '暂停滚动' : '继续滚动'
+    }
+
+    const setMode = (mode: string) => {
+      if (!(mode in PRESETS)) return
+      currentMode = mode as keyof typeof PRESETS
+      const preset = PRESETS[currentMode]
+      shell.dataset.mode = currentMode
+      lineIdx = currentMode === 'vocal' ? 1 : 0
+
+      modeBtns.forEach((btn) => {
+        const active = btn.dataset.lyricMode === currentMode
+        btn.classList.toggle('is-active', active)
+        btn.setAttribute('aria-selected', String(active))
+      })
+
+      if (toastKicker) toastKicker.textContent = preset.kicker
+      if (toastPhase) toastPhase.textContent = preset.phase
+      if (toastTitle) toastTitle.textContent = preset.title
+      if (toastArtist) toastArtist.textContent = preset.artist
+      if (stateBadge) stateBadge.textContent = preset.stateBadge
+      if (signalResult) signalResult.textContent = preset.signalResult
+      if (chatReport) chatReport.hidden = !preset.mismatch
+
+      if (preset.mismatch && reportOld && reportNew && reportStatus) {
+        reportOld.textContent = '× 错配: Night Sky (Cover)'
+        reportNew.textContent = '✓ 顺延: Starlight Forest (OST)'
+        reportStatus.textContent = 'LyricReportStore 已记录'
+      }
+
+      applyStatuses(preset.statuses)
+      renderLyricLines()
+      triggerToastAnim()
+    }
+
+    const startClock = () => {
+      if (timerId) window.clearInterval(timerId)
+      if (!playing || reducedMotion) return
+      timerId = window.setInterval(() => {
+        const preset = PRESETS[currentMode]
+        if (preset.instrumental || preset.lines.length === 0) return
+        lineIdx = (lineIdx + 1) % preset.lines.length
+        renderLyricLines()
+      }, 2800)
+    }
+
+    modeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const m = btn.dataset.lyricMode
+        if (m) setMode(m)
+      })
+    })
+
+    playBtn?.addEventListener('click', () => {
+      playing = !playing
+      syncPlayBtn()
+      if (playing) {
+        if (reducedMotion) {
+          const preset = PRESETS[currentMode]
+          if (!preset.instrumental && preset.lines.length > 0) {
+            lineIdx = (lineIdx + 1) % preset.lines.length
+            renderLyricLines()
+          }
+          playing = false
+          syncPlayBtn()
+        } else {
+          startClock()
+        }
+      } else if (timerId) {
+        window.clearInterval(timerId)
+        timerId = undefined
+      }
+    })
+
+    stepBtn?.addEventListener('click', () => {
+      const preset = PRESETS[currentMode]
+      if (preset.instrumental) {
+        setMode('vocal')
+        return
+      }
+      lineIdx = (lineIdx + 1) % preset.lines.length
+      renderLyricLines()
+    })
+
+    reportBtn?.addEventListener('click', () => {
+      reportCount += 1
+      setMode('mismatch')
+      if (reportCount % 2 === 0 && reportOld && reportNew && reportStatus && signalResult) {
+        reportOld.textContent = '× 候选 #2 已忽略'
+        reportNew.textContent = '○ 无高置信候选 · 安静隐藏'
+        reportStatus.textContent = '不确定绝不瞎猜'
+        signalResult.textContent = '四级均低于阈值 → 静默隐藏，零错配污染'
+        if (stateBadge) stateBadge.textContent = 'HIDDEN'
+        applyStatuses(['miss', 'skip', 'skip', 'miss'])
+      }
+    })
+
+    sigNodes.forEach((node) => {
+      node.addEventListener('click', () => {
+        const idx = Number(node.dataset.stage ?? 0)
+        if (signalResult && STAGE_HINTS[idx]) {
+          signalResult.textContent = STAGE_HINTS[idx]
+        }
+      })
+    })
+
+    syncPlayBtn()
+    setMode('vocal')
+    if (!reducedMotion) {
+      startClock()
+    }
+  })
+</script>
+
+<style>
+  .lyric-stage {
+    margin-block: clamp(20px, 3vw, 34px);
+    max-width: 100%;
+  }
+
+  .lyric-shell {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    box-shadow: 0 12px 30px color-mix(in srgb, var(--shadow) 45%, transparent);
+    overflow: hidden;
+    max-width: 100%;
+  }
+
+  :global([data-theme='dark']) .lyric-shell {
+    background: #141f31;
+    border-color: #4f6b8f;
+    box-shadow: 0 14px 36px rgba(3, 8, 20, 0.55);
+  }
+
+  .lyric-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 14px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--line);
+    background: color-mix(in srgb, var(--card) 92%, #18382c 8%);
+  }
+
+  :global([data-theme='dark']) .lyric-toolbar {
+    background: #101b29;
+    border-bottom-color: #2c4159;
+  }
+
+  .toolbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .mc-dot {
+    width: 10px;
+    height: 10px;
+    background: #2f8f46;
+    border: 2px solid #164f25;
+    box-shadow: 0 0 0 2px color-mix(in srgb, #aff989 35%, transparent);
+    flex: none;
+  }
+
+  :global([data-theme='dark']) .mc-dot {
+    background: #aff989;
+    border-color: #2f6c3d;
+  }
+
+  .toolbar-title {
+    font: 600 13px/1.2 var(--pixel);
+    color: var(--ink);
+    letter-spacing: 0.02em;
+  }
+
+  .toolbar-chip {
+    font: 600 11px/1 var(--pixel);
+    padding: 4px 7px;
+    border-radius: 4px;
+    background: #e5f5e9;
+    color: #155128;
+    border: 1px solid #96cf9f;
+  }
+
+  :global([data-theme='dark']) .toolbar-chip {
+    background: #153124;
+    color: #aff989;
+    border-color: #366c49;
+  }
+
+  .mode-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    max-width: 100%;
+  }
+
+  .mode-btn {
+    padding: 6px 11px;
+    border-radius: 7px;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--ink);
+    background: color-mix(in srgb, var(--page) 85%, transparent);
+    border: 1.5px solid var(--line);
+    transition:
+      background-color 150ms ease,
+      border-color 150ms ease,
+      color 150ms ease,
+      transform 120ms ease;
+  }
+
+  .mode-btn:hover {
+    border-color: var(--border);
+  }
+
+  .mode-btn.is-active {
+    background: #113526;
+    color: #dfffe6;
+    border-color: #113526;
+  }
+
+  :global([data-theme='dark']) .mode-btn {
+    background: #1a273b;
+    border-color: #354a68;
+    color: #dce9fc;
+  }
+
+  :global([data-theme='dark']) .mode-btn.is-active {
+    background: #1d4a34;
+    color: #e9ffed;
+    border-color: #8ce478;
+  }
+
+  /* Atmospheric Minecraft twilight viewport */
+  .mc-viewport {
+    position: relative;
+    min-height: 356px;
+    background: #0b1814;
+    color: #eefaf1;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 16px;
+    gap: 14px;
+    isolation: isolate;
+  }
+
+  .mc-sky {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -2;
+    pointer-events: none;
+  }
+
+  .mc-fireflies .ff {
+    animation: lyric-float 5.2s ease-in-out infinite alternate;
+  }
+  .mc-fireflies .ff-2 {
+    animation-delay: -1.4s;
+    animation-duration: 6.1s;
+  }
+  .mc-fireflies .ff-3 {
+    animation-delay: -2.8s;
+    animation-duration: 4.8s;
+  }
+  .mc-fireflies .ff-4 {
+    animation-delay: -0.9s;
+    animation-duration: 5.7s;
+  }
+
+  @keyframes lyric-float {
+    0% {
+      transform: translate(0, 0);
+      opacity: 0.35;
+    }
+    50% {
+      opacity: 0.95;
+    }
+    100% {
+      transform: translate(6px, -12px);
+      opacity: 0.45;
+    }
+  }
+
+  .mc-crosshair {
+    position: absolute;
+    top: 44%;
+    left: 50%;
+    width: 14px;
+    height: 14px;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    opacity: 0.35;
+  }
+  .mc-crosshair::before,
+  .mc-crosshair::after {
+    content: '';
+    position: absolute;
+    background: #e9fff1;
+  }
+  .mc-crosshair::before {
+    left: 6px;
+    top: 0;
+    width: 2px;
+    height: 14px;
+  }
+  .mc-crosshair::after {
+    top: 6px;
+    left: 0;
+    height: 2px;
+    width: 14px;
+  }
+
+  /* MC 1.21.6 Official Music Toast */
+  .mc-toast {
+    position: relative;
+    align-self: flex-start;
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr);
+    align-items: center;
+    gap: 10px;
+    width: min(100%, 340px);
+    padding: 10px 12px 12px;
+    background: rgba(15, 22, 20, 0.9);
+    border: 2px solid #486b59;
+    box-shadow:
+      inset 0 0 0 2px rgba(7, 13, 11, 0.9),
+      0 8px 24px rgba(0, 0, 0, 0.42);
+    border-radius: 4px;
+    backdrop-filter: blur(6px);
+  }
+
+  .mc-toast.is-in {
+    animation: toast-slide-in 480ms cubic-bezier(0.2, 0.9, 0.25, 1) both;
+  }
+
+  @keyframes toast-slide-in {
+    from {
+      opacity: 0;
+      transform: translateX(-28px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  .toast-icon {
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    border-radius: 3px;
+    background: #173326;
+    border: 1.5px solid #4b8a64;
+    color: #aff989;
+  }
+
+  .toast-body {
+    min-width: 0;
+  }
+
+  .toast-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 3px;
+  }
+
+  .toast-kicker {
+    font: 600 10.5px/1.2 var(--pixel);
+    color: #aff989;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .toast-phase {
+    font-size: 10.5px;
+    color: #a9cebc;
+    white-space: nowrap;
+  }
+
+  .toast-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #f6fff8;
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .toast-artist {
+    font-size: 11.5px;
+    color: #b7d7c7;
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .toast-timer {
+    position: absolute;
+    left: 2px;
+    right: 2px;
+    bottom: 2px;
+    height: 3px;
+    background: rgba(255, 255, 255, 0.1);
+    overflow: hidden;
+  }
+
+  .toast-timer-bar {
+    display: block;
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #aff989, #69e0b1);
+    transform-origin: left center;
+  }
+
+  .toast-timer-bar.is-running {
+    animation: toast-progress 6s linear forwards;
+  }
+
+  @keyframes toast-progress {
+    from {
+      transform: scaleX(1);
+    }
+    to {
+      transform: scaleX(0.18);
+    }
+  }
+
+  /* /lyricreport in-game chat box */
+  .mc-chat-report {
+    align-self: flex-start;
+    max-width: min(100%, 460px);
+    padding: 8px 11px;
+    background: rgba(8, 15, 13, 0.84);
+    border-left: 3px solid #f5c05b;
+    border-radius: 3px;
+    font-size: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .chat-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .chat-prompt {
+    color: #f5c05b;
+    font-family: var(--pixel);
+  }
+
+  .chat-cmd code {
+    font-family: var(--pixel);
+    color: #fff3c4;
+    background: rgba(245, 192, 91, 0.16);
+    padding: 1px 6px;
+    border-radius: 3px;
+  }
+
+  .chat-tag {
+    font-size: 11px;
+    color: #bfe0cf;
+  }
+
+  .chat-strike {
+    color: #ff9c9c;
+    text-decoration: line-through;
+  }
+
+  .chat-arrow {
+    color: #9ec4b2;
+  }
+
+  .chat-next {
+    color: #aff989;
+    font-weight: 600;
+  }
+
+  /* Bilingual LRC HUD Display */
+  .hud-lrc-panel {
+    align-self: center;
+    width: min(100%, 620px);
+    text-align: center;
+    padding: 12px 16px;
+    border-radius: 10px;
+    background: linear-gradient(180deg, rgba(7, 17, 14, 0.45) 0%, rgba(7, 17, 14, 0.78) 100%);
+    border: 1px solid rgba(175, 249, 137, 0.22);
+    backdrop-filter: blur(4px);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .lrc-line {
+    font-size: 12.5px;
+    color: #99beac;
+    line-height: 1.35;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .lrc-active {
+    padding-block: 4px;
+  }
+
+  .lrc-orig {
+    font-size: clamp(16px, 2.3vw, 21px);
+    font-weight: 700;
+    color: #aff989;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);
+    line-height: 1.35;
+    word-break: break-word;
+  }
+
+  .lrc-trans {
+    margin-top: 3px;
+    font-size: clamp(13px, 1.6vw, 15px);
+    color: #f2fff6;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.75);
+    line-height: 1.4;
+  }
+
+  /* Instrumental Card */
+  .inst-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 12px 16px;
+    padding: 8px 6px;
+  }
+
+  .inst-eq {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 22px;
+  }
+
+  .inst-eq span {
+    width: 4px;
+    background: #aff989;
+    border-radius: 1px;
+    animation: eq-bounce 1.2s ease-in-out infinite alternate;
+  }
+  .inst-eq span:nth-child(1) {
+    height: 10px;
+    animation-delay: 0s;
+  }
+  .inst-eq span:nth-child(2) {
+    height: 19px;
+    animation-delay: -0.3s;
+  }
+  .inst-eq span:nth-child(3) {
+    height: 14px;
+    animation-delay: -0.6s;
+  }
+  .inst-eq span:nth-child(4) {
+    height: 21px;
+    animation-delay: -0.2s;
+  }
+  .inst-eq span:nth-child(5) {
+    height: 9px;
+    animation-delay: -0.5s;
+  }
+
+  @keyframes eq-bounce {
+    from {
+      transform: scaleY(0.45);
+      opacity: 0.7;
+    }
+    to {
+      transform: scaleY(1);
+      opacity: 1;
+    }
+  }
+
+  .inst-meta {
+    text-align: left;
+    min-width: 0;
+  }
+
+  .inst-name {
+    font-size: 16px;
+    font-weight: 700;
+    color: #f4fff7;
+  }
+
+  .inst-sub {
+    font-size: 12px;
+    color: #b4d8c6;
+  }
+
+  .inst-pill {
+    font: 600 11px/1 var(--pixel);
+    padding: 5px 8px;
+    border-radius: 4px;
+    color: #aff989;
+    background: rgba(175, 249, 137, 0.14);
+    border: 1px solid rgba(175, 249, 137, 0.35);
+  }
+
+  /* Compact HUD actions */
+  .hud-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .hud-action {
+    padding: 5px 11px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #e4f8eb;
+    background: rgba(16, 35, 28, 0.85);
+    border: 1px solid rgba(155, 214, 180, 0.38);
+    transition:
+      background-color 140ms ease,
+      border-color 140ms ease;
+  }
+
+  .hud-action:hover {
+    background: rgba(28, 60, 47, 0.92);
+    border-color: #aff989;
+  }
+
+  .hud-action-accent {
+    font-family: var(--pixel);
+    color: #ffe394;
+    border-color: rgba(245, 192, 91, 0.55);
+  }
+
+  /* Minimal MC Hotbar */
+  .mc-hotbar {
+    align-self: center;
+    display: grid;
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    gap: 2px;
+    width: min(100%, 270px);
+    padding: 3px;
+    background: rgba(10, 18, 15, 0.72);
+    border: 1px solid rgba(140, 192, 165, 0.28);
+    border-radius: 3px;
+  }
+
+  .mc-hotbar .slot {
+    aspect-ratio: 1;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .mc-hotbar .slot.is-sel {
+    border: 1.5px solid #aff989;
+    background: rgba(175, 249, 137, 0.16);
+  }
+
+  /* 4-Stage Glowing Signal Strip */
+  .signal-strip {
+    padding: 13px 16px 15px;
+    border-top: 1px solid var(--line);
+    background: color-mix(in srgb, var(--card) 96%, var(--page) 4%);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  :global([data-theme='dark']) .signal-strip {
+    background: #101927;
+    border-top-color: #293e58;
+  }
+
+  .signal-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 12px;
+  }
+
+  .signal-label {
+    font: 600 12px/1.2 var(--pixel);
+    color: var(--muted);
+    letter-spacing: 0.03em;
+  }
+
+  .signal-result {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #14532d;
+  }
+
+  :global([data-theme='dark']) .signal-result {
+    color: #aff989;
+  }
+
+  .signal-nodes {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 18px minmax(0, 1fr) 18px minmax(0, 1fr) 18px minmax(
+        0,
+        1fr
+      );
+    align-items: center;
+    gap: 4px;
+  }
+
+  .sig-node {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    padding: 8px 10px;
+    border-radius: 9px;
+    border: 1.5px solid var(--line);
+    background: var(--page);
+    color: var(--ink);
+    text-align: left;
+    min-width: 0;
+    transition:
+      border-color 180ms ease,
+      box-shadow 180ms ease,
+      background-color 180ms ease;
+  }
+
+  :global([data-theme='dark']) .sig-node {
+    background: #182436;
+    border-color: #304560;
+    color: #e2eeff;
+  }
+
+  .sig-idx {
+    font: 600 10px/1 var(--pixel);
+    color: var(--muted);
+  }
+
+  .sig-name {
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+
+  .sig-meta {
+    font-size: 11px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .sig-node[data-status='hit'] {
+    background: #e7f9ec;
+    border-color: #1f7a3e;
+    color: #0e3d1e;
+    box-shadow: 0 0 0 2px rgba(31, 122, 62, 0.16);
+  }
+
+  .sig-node[data-status='hit'] .sig-idx,
+  .sig-node[data-status='hit'] .sig-meta {
+    color: #185c30;
+  }
+
+  :global([data-theme='dark']) .sig-node[data-status='hit'] {
+    background: #143324;
+    border-color: #aff989;
+    color: #f0fff3;
+    box-shadow: 0 0 18px rgba(175, 249, 137, 0.2);
+  }
+
+  :global([data-theme='dark']) .sig-node[data-status='hit'] .sig-idx,
+  :global([data-theme='dark']) .sig-node[data-status='hit'] .sig-meta {
+    color: #b5f5a4;
+  }
+
+  .sig-node[data-status='skip'] {
+    border-style: dashed;
+    border-color: #b45309;
+    background: #fff7e8;
+    color: #78350f;
+  }
+
+  .sig-node[data-status='skip'] .sig-idx,
+  .sig-node[data-status='skip'] .sig-meta {
+    color: #92400e;
+  }
+
+  :global([data-theme='dark']) .sig-node[data-status='skip'] {
+    background: #2c2113;
+    border-color: #f5b95b;
+    color: #fde4b4;
+  }
+
+  :global([data-theme='dark']) .sig-node[data-status='skip'] .sig-idx,
+  :global([data-theme='dark']) .sig-node[data-status='skip'] .sig-meta {
+    color: #f6c978;
+  }
+
+  .sig-node[data-status='idle'] {
+    opacity: 0.72;
+  }
+
+  .sig-link {
+    height: 2px;
+    background: var(--line);
+    position: relative;
+  }
+
+  .sig-link[data-active='true'] {
+    background: #2f8f46;
+  }
+
+  :global([data-theme='dark']) .sig-link[data-active='true'] {
+    background: #aff989;
+  }
+
+  @media (max-width: 680px) {
+    .signal-nodes {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .sig-link {
+      display: none;
+    }
+
+    .mc-viewport {
+      min-height: 332px;
+      padding: 12px;
+    }
+
+    .lyric-toolbar {
+      padding: 10px 12px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mc-fireflies .ff,
+    .mc-toast.is-in,
+    .toast-timer-bar.is-running,
+    .inst-eq span {
+      animation: none !important;
+    }
+  }
+</style>

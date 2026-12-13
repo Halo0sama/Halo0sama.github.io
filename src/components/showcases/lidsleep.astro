@@ -1,0 +1,1331 @@
+---
+import type { Project } from '../../data/projects'
+
+interface Props {
+  p: Project
+}
+
+const { p } = Astro.props
+---
+
+<section
+  class="container bespoke-stage"
+  data-showcase="lidsleep"
+  aria-label={`${p.title} MacBook 合盖状态机交互模拟`}
+>
+  <div class="lid-console" data-lid-console data-state="open">
+    <div class="lid-header">
+      <div class="lid-kicker-row">
+        <span class="lid-kicker">IOKit · kPMSetClamshellSleepState (Sel 12)</span>
+        <span class="lid-live-tag" data-kernel-tag>
+          拦截接管 · Sel 12 = 1
+        </span>
+      </div>
+
+      <button type="button" class="lid-action-btn" data-lid-toggle aria-pressed="false">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path
+            d="M3.5 4.5L5.2 11.5H13.5"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          ></path>
+          <path
+            d="M2.5 13H13.5"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+          ></path>
+        </svg>
+        <span data-lid-toggle-text>合上屏幕盖</span>
+      </button>
+    </div>
+
+    <div class="lid-grid">
+      <!-- Left: Interactive MacBook Side-Profile SVG Stage -->
+      <div class="lid-stage-card">
+        <button
+          type="button"
+          class="macbook-hit"
+          data-macbook-hit
+          aria-label="点击 MacBook 切换合盖或开盖状态"
+        >
+          <svg
+            class="macbook-svg"
+            viewBox="0 0 440 236"
+            width="440"
+            height="236"
+            aria-hidden="true"
+          >
+            <defs>
+              <linearGradient id="lidBodyGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="var(--mb-metal-hi)" />
+                <stop offset="100%" stop-color="var(--mb-metal-lo)" />
+              </linearGradient>
+              <linearGradient id="lidScreenGlow" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="var(--body-accent)" stop-opacity="0.48" />
+                <stop offset="100%" stop-color="var(--body-accent)" stop-opacity="0.06" />
+              </linearGradient>
+              <linearGradient id="extDisplayGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.34" />
+                <stop offset="100%" stop-color="#818cf8" stop-opacity="0.22" />
+              </linearGradient>
+            </defs>
+
+            <!-- Desk horizon -->
+            <line x1="24" y1="196" x2="416" y2="196" class="desk-line" />
+            <ellipse cx="192" cy="197" rx="112" ry="6" class="desk-shadow" />
+
+            <!-- Conditional External Display (shown when docked) -->
+            <g class="ext-display-group">
+              <rect x="304" y="64" width="96" height="66" rx="7" class="ext-bezel" />
+              <rect x="310" y="70" width="84" height="54" rx="3" class="ext-screen" />
+              <!-- Mini desktop UI bars inside external monitor -->
+              <rect x="317" y="78" width="28" height="36" rx="2.5" class="ext-ui-pane" />
+              <rect x="349" y="78" width="38" height="16" rx="2.5" class="ext-ui-pane accent" />
+              <rect x="349" y="98" width="38" height="16" rx="2.5" class="ext-ui-pane" />
+              <path d="M344 130 L360 130 L364 191 L340 191 Z" class="ext-stand" />
+              <rect x="328" y="190" width="48" height="5" rx="2.5" class="ext-stand" />
+              <!-- USB-C / Power tether cable -->
+              <path
+                d="M286 186 C312 186, 314 166, 336 166 C348 166, 352 154, 352 132"
+                fill="none"
+                class="dock-cable"
+              />
+              <!-- Power bolt badge -->
+              <g transform="translate(292, 166)">
+                <circle cx="0" cy="0" r="10" class="bolt-bg" />
+                <path d="M1 -5 L-3.5 1 H0 L-1 5 L3.5 -1 H0 Z" class="bolt-fg" />
+              </g>
+            </g>
+
+            <!-- Active Task Pulse Waves (when closed & holding assertions) -->
+            <g class="task-waves" transform="translate(194, 174)">
+              <circle class="wave w1" cx="0" cy="0" r="18" />
+              <circle class="wave w2" cx="0" cy="0" r="32" />
+            </g>
+
+            <!-- Countdown Halo inside stage (when releasing lock) -->
+            <g transform="translate(196, 126)">
+              <g class="countdown-badge">
+                <circle cx="0" cy="0" r="24" class="cd-bg" />
+                <circle
+                  cx="0"
+                  cy="0"
+                  r="20"
+                  class="cd-ring"
+                  data-cd-ring
+                  stroke-dasharray="125.66"
+                  stroke-dashoffset="0"
+                  transform="rotate(-90)"
+                />
+                <text x="0" y="5" text-anchor="middle" class="cd-num" data-cd-svg-num>
+                  3s
+                </text>
+              </g>
+            </g>
+
+            <!-- Sleep Zzz Floating Glyphs (when sleeping) -->
+            <g class="sleep-zzz">
+              <text x="196" y="150" class="z1">
+                Z
+              </text>
+              <text x="214" y="132" class="z2">
+                z
+              </text>
+              <text x="228" y="116" class="z3">
+                z
+              </text>
+            </g>
+
+            <!-- Screen Ambient Glow Beam (visible only when lid open) -->
+            <polygon
+              class="screen-beam"
+              points="118,176 66,30 184,54 234,176"
+              fill="url(#lidScreenGlow)"
+            />
+
+            <!-- Rotating MacBook Lid (pivots cleanly at hinge 114, 181) -->
+            <g class="lid-pivot">
+              <!-- Outer anodized lid shell (drawn at open angle ~108 deg from horizontal, length 160px) -->
+              <path
+                d="M114 181 L64 29 C62.5 24.8 65.4 21.6 69.2 22.8 L73.2 24.1 L122 178 Z"
+                fill="url(#lidBodyGrad)"
+                class="mb-lid-shell"
+              />
+              <!-- Inner display panel edge -->
+              <line x1="72" y1="28" x2="119" y2="173" class="mb-screen-edge" />
+            </g>
+
+            <!-- MacBook Base Chassis (stationary) -->
+            <g class="mb-base">
+              <!-- Rubber feet -->
+              <rect x="116" y="191" width="16" height="4" rx="2" class="mb-foot" />
+              <rect x="256" y="191" width="16" height="4" rx="2" class="mb-foot" />
+              <!-- Aluminum unibody wedge -->
+              <path
+                d="M106 181 H280 C285 181 288 184 287 188 C286 191 282 192 277 192 H112 C107 192 103 189 103 185 C103 182.5 104.2 181 106 181 Z"
+                fill="url(#lidBodyGrad)"
+                class="mb-base-shell"
+              />
+              <!-- Hinge barrel -->
+              <circle cx="114" cy="182" r="4.5" class="mb-hinge" />
+              <!-- USB-C ports -->
+              <rect x="134" y="185" width="11" height="3" rx="1.5" class="mb-port" />
+              <rect x="150" y="185" width="11" height="3" rx="1.5" class="mb-port" />
+              <!-- Front chassis status LED -->
+              <circle cx="272" cy="186.5" r="2.6" class="chassis-led" />
+            </g>
+          </svg>
+        </button>
+
+        <div class="stage-caption-bar">
+          <span class="screen-indicator" data-screen-indicator>
+            <i class="si-dot" aria-hidden="true"></i>
+            <span data-screen-label>内建屏亮起 · 监听合盖</span>
+          </span>
+          <span class="click-hint">点击机身切换开 / 合盖</span>
+        </div>
+      </div>
+
+      <!-- Right: Live State Machine + 3 Interactive Condition Pills -->
+      <div class="lid-panel">
+        <div class="state-banner" data-state-banner aria-live="polite">
+          <div class="sb-top">
+            <span class="sb-eyebrow" data-state-eyebrow>
+              STATE · OPEN
+            </span>
+            <button type="button" class="finish-task-btn" data-finish-tasks hidden>
+              模拟任务完成 → 释放锁
+            </button>
+          </div>
+          <div class="sb-headline" data-state-headline>
+            开盖运行 · 等待合盖触发
+          </div>
+          <div class="sb-detail" data-state-detail>
+            合盖时将实时扫描防休眠断言并决定熄屏续跑或立即睡眠
+          </div>
+        </div>
+
+        <div class="pill-section">
+          <div class="pill-label">当前系统条件（可组合切换）</div>
+          <div class="pill-list" role="group" aria-label="系统任务与外接设备条件">
+            <button type="button" class="cond-pill is-on" data-cond="agent" aria-pressed="true">
+              <span class="pill-main">
+                <span class="pill-name">AI Agent 运行中</span>
+                <span class="pill-sub">agent-activity.py · PreventUserIdle</span>
+              </span>
+              <span class="pill-switch" aria-hidden="true"></span>
+            </button>
+
+            <button type="button" class="cond-pill" data-cond="build" aria-pressed="false">
+              <span class="pill-main">
+                <span class="pill-name">编译长任务</span>
+                <span class="pill-sub">xcodebuild / cargo · PreventSystem</span>
+              </span>
+              <span class="pill-switch" aria-hidden="true"></span>
+            </button>
+
+            <button type="button" class="cond-pill" data-cond="dock" aria-pressed="false">
+              <span class="pill-main">
+                <span class="pill-name">外接屏+供电</span>
+                <span class="pill-sub">External Display + AC · 原生模式</span>
+              </span>
+              <span class="pill-switch" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+
+        <div class="fsm-flow" aria-label="状态机流转节点">
+          <span class="fsm-node is-active" data-fsm="open">
+            开盖监听
+          </span>
+          <span class="fsm-arrow" aria-hidden="true">
+            →
+          </span>
+          <span class="fsm-node" data-fsm="holding">
+            熄屏续跑
+          </span>
+          <span class="fsm-arrow" aria-hidden="true">
+            →
+          </span>
+          <span class="fsm-node" data-fsm="countdown">
+            释放倒计时
+          </span>
+          <span class="fsm-arrow" aria-hidden="true">
+            →
+          </span>
+          <span class="fsm-node" data-fsm="asleep">
+            安全入睡
+          </span>
+          <span class="fsm-node fsm-dock" data-fsm="docked">
+            外屏退让
+          </span>
+        </div>
+
+        <div class="kernel-chips">
+          <div class="k-chip">
+            <span class="kc-k">Clamshell</span>
+            <strong class="kc-v" data-val-clamshell>
+              Open
+            </strong>
+          </div>
+          <div class="k-chip">
+            <span class="kc-k">有效持锁</span>
+            <strong class="kc-v" data-val-locks>
+              1 项
+            </strong>
+          </div>
+          <div class="k-chip">
+            <span class="kc-k">睡眠机制</span>
+            <strong class="kc-v" data-val-sleep>
+              待命
+            </strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .bespoke-stage {
+    margin-block: clamp(20px, 3vw, 34px);
+  }
+
+  .lid-console {
+    --lid-accent: var(--body-accent);
+    --lid-soft: var(--body-mix);
+    --mb-metal-hi: #e2e8f2;
+    --mb-metal-lo: #b4c2d8;
+    --mb-stroke: #5b6f8f;
+    --mb-screen-on: #2563eb;
+    --state-fg: var(--body-accent);
+    --state-bg: var(--body-mix);
+    --state-border: color-mix(in srgb, var(--body-accent) 42%, transparent);
+    background: var(--card);
+    border: 1.5px solid var(--line);
+    border-radius: 18px;
+    padding: clamp(14px, 2.2vw, 22px);
+    box-shadow: 0 12px 32px -18px var(--shadow);
+    display: grid;
+    gap: 15px;
+    min-width: 0;
+  }
+
+  :global([data-theme='dark']) .lid-console {
+    --mb-metal-hi: #8fa4c4;
+    --mb-metal-lo: #536685;
+    --mb-stroke: #b9cbe6;
+    --mb-screen-on: #60a5fa;
+    background: color-mix(in srgb, var(--card) 92%, #0a101d);
+  }
+
+  /* Semantic state color tokens (WCAG AA in both themes) */
+  .lid-console[data-state='holding'] {
+    --state-fg: #9a4a00;
+    --state-bg: #fef3c7;
+    --state-border: rgba(217, 119, 6, 0.45);
+  }
+
+  :global([data-theme='dark']) .lid-console[data-state='holding'] {
+    --state-fg: #fcd34d;
+    --state-bg: rgba(217, 119, 6, 0.2);
+    --state-border: rgba(251, 191, 36, 0.48);
+  }
+
+  .lid-console[data-state='countdown'] {
+    --state-fg: #1d4ed8;
+    --state-bg: #dbeafe;
+    --state-border: rgba(37, 99, 235, 0.42);
+  }
+
+  :global([data-theme='dark']) .lid-console[data-state='countdown'] {
+    --state-fg: #93c5fd;
+    --state-bg: rgba(59, 130, 246, 0.22);
+    --state-border: rgba(147, 197, 253, 0.45);
+  }
+
+  .lid-console[data-state='asleep'],
+  .lid-console[data-state='instant-sleep'] {
+    --state-fg: #4338ca;
+    --state-bg: #e0e7ff;
+    --state-border: rgba(67, 56, 202, 0.36);
+  }
+
+  :global([data-theme='dark']) .lid-console[data-state='asleep'],
+  :global([data-theme='dark']) .lid-console[data-state='instant-sleep'] {
+    --state-fg: #c7d2fe;
+    --state-bg: rgba(99, 102, 241, 0.24);
+    --state-border: rgba(165, 180, 252, 0.42);
+  }
+
+  .lid-console[data-state='docked'] {
+    --state-fg: #0b5d47;
+    --state-bg: #d1fae5;
+    --state-border: rgba(16, 185, 129, 0.42);
+  }
+
+  :global([data-theme='dark']) .lid-console[data-state='docked'] {
+    --state-fg: #6ee7b7;
+    --state-bg: rgba(16, 185, 129, 0.22);
+    --state-border: rgba(110, 231, 183, 0.44);
+  }
+
+  .lid-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 14px;
+    min-width: 0;
+  }
+
+  .lid-kicker-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .lid-kicker {
+    font-family: var(--pixel), monospace;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--body-accent);
+    background: var(--body-mix);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+
+  .lid-live-tag {
+    font-size: 11.5px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-weight: 700;
+    color: var(--muted);
+    background: color-mix(in srgb, var(--line) 34%, transparent);
+    border: 1px solid var(--line);
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+
+  .lid-action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 38px;
+    padding: 0 15px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #ffffff;
+    background: var(--body-accent);
+    box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--body-accent) 70%, transparent);
+    transition:
+      transform 140ms ease,
+      filter 140ms ease;
+    white-space: nowrap;
+  }
+
+  :global([data-theme='dark']) .lid-action-btn {
+    color: #0b1424;
+  }
+
+  .lid-action-btn:hover {
+    filter: brightness(1.07);
+    transform: translateY(-1px);
+  }
+
+  .lid-action-btn:active {
+    transform: translateY(0) scale(0.98);
+  }
+
+  .lid-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+    gap: 14px;
+    min-width: 0;
+    align-items: stretch;
+  }
+
+  /* Left MacBook SVG Stage */
+  .lid-stage-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    border-radius: 15px;
+    border: 1px solid var(--line);
+    background:
+      radial-gradient(
+        circle at 36% 36%,
+        color-mix(in srgb, var(--body-accent) 13%, transparent),
+        transparent 62%
+      ),
+      color-mix(in srgb, var(--page) 78%, var(--card));
+    overflow: hidden;
+    min-width: 0;
+  }
+
+  :global([data-theme='dark']) .lid-stage-card {
+    background:
+      radial-gradient(
+        circle at 36% 36%,
+        color-mix(in srgb, var(--body-accent) 15%, transparent),
+        transparent 62%
+      ),
+      #0f182a;
+  }
+
+  .macbook-hit {
+    width: 100%;
+    flex: 1;
+    display: grid;
+    place-items: center;
+    padding: 10px 10px 4px;
+    cursor: pointer;
+    transition: background 180ms ease;
+  }
+
+  .macbook-hit:hover {
+    background: color-mix(in srgb, var(--body-accent) 5%, transparent);
+  }
+
+  .macbook-svg {
+    width: 100%;
+    max-width: 440px;
+    height: auto;
+    overflow: visible;
+  }
+
+  .desk-line {
+    stroke: var(--line);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+  }
+
+  .desk-shadow {
+    fill: var(--shadow);
+    opacity: 0.45;
+  }
+
+  .mb-lid-shell,
+  .mb-base-shell {
+    stroke: var(--mb-stroke);
+    stroke-width: 1.4;
+    stroke-linejoin: round;
+  }
+
+  .mb-screen-edge {
+    stroke: var(--mb-screen-on);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    transition: opacity 260ms ease;
+  }
+
+  .mb-foot {
+    fill: var(--muted);
+    opacity: 0.7;
+  }
+
+  .mb-hinge {
+    fill: var(--mb-stroke);
+  }
+
+  .mb-port {
+    fill: var(--ink);
+    opacity: 0.5;
+  }
+
+  .chassis-led {
+    fill: #10b981;
+    transition: fill 220ms ease;
+  }
+
+  /* Lid hinge rotation */
+  .lid-pivot {
+    transform-box: view-box;
+    transform-origin: 114px 181px;
+    transform: rotate(0deg);
+    transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .screen-beam {
+    opacity: 1;
+    transition: opacity 280ms ease;
+  }
+
+  /* Closed states rotate lid smoothly flat onto base (105 deg clockwise) */
+  .lid-console:not([data-state='open']) .lid-pivot {
+    transform: rotate(105deg);
+  }
+
+  .lid-console:not([data-state='open']) .screen-beam,
+  .lid-console:not([data-state='open']) .mb-screen-edge {
+    opacity: 0;
+  }
+
+  .lid-console[data-state='holding'] .chassis-led {
+    fill: #f59e0b;
+    animation: led-breathe 1.3s ease-in-out infinite;
+  }
+
+  .lid-console[data-state='countdown'] .chassis-led {
+    fill: #3b82f6;
+    animation: led-breathe 0.7s ease-in-out infinite;
+  }
+
+  .lid-console[data-state='asleep'] .chassis-led,
+  .lid-console[data-state='instant-sleep'] .chassis-led {
+    fill: #818cf8;
+    animation: led-breathe 2.6s ease-in-out infinite;
+  }
+
+  .lid-console[data-state='docked'] .chassis-led {
+    fill: #10b981;
+  }
+
+  @keyframes led-breathe {
+    0%,
+    100% {
+      opacity: 0.35;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+
+  /* External display visibility */
+  .ext-display-group {
+    opacity: 0.16;
+    transform: translateY(4px);
+    transition:
+      opacity 320ms ease,
+      transform 320ms ease;
+  }
+
+  .lid-console[data-dock='true'] .ext-display-group {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .ext-bezel {
+    fill: #1e293b;
+    stroke: var(--mb-stroke);
+    stroke-width: 1.5;
+  }
+
+  .ext-screen {
+    fill: #0f172a;
+    transition: fill 260ms ease;
+  }
+
+  .lid-console[data-dock='true'] .ext-screen {
+    fill: url(#extDisplayGrad);
+  }
+
+  .ext-ui-pane {
+    fill: rgba(255, 255, 255, 0.25);
+    opacity: 0;
+    transition: opacity 280ms ease;
+  }
+
+  .ext-ui-pane.accent {
+    fill: #38bdf8;
+  }
+
+  .lid-console[data-dock='true'] .ext-ui-pane {
+    opacity: 1;
+  }
+
+  .ext-stand {
+    fill: var(--mb-metal-lo);
+    stroke: var(--mb-stroke);
+    stroke-width: 1.2;
+  }
+
+  .dock-cable {
+    stroke: var(--muted);
+    stroke-width: 2;
+    stroke-dasharray: 4 3;
+    opacity: 0.65;
+  }
+
+  .lid-console[data-state='docked'] .dock-cable {
+    stroke: #10b981;
+    opacity: 1;
+  }
+
+  .bolt-bg {
+    fill: #10b981;
+  }
+
+  .bolt-fg {
+    fill: #ffffff;
+  }
+
+  /* Active task pulse waves */
+  .task-waves {
+    opacity: 0;
+    transition: opacity 260ms ease;
+  }
+
+  .lid-console[data-state='holding'] .task-waves {
+    opacity: 1;
+  }
+
+  .wave {
+    fill: none;
+    stroke: #f59e0b;
+    stroke-width: 1.8;
+    opacity: 0;
+  }
+
+  .lid-console[data-state='holding'] .w1 {
+    animation: task-ripple 1.8s ease-out infinite;
+  }
+
+  .lid-console[data-state='holding'] .w2 {
+    animation: task-ripple 1.8s ease-out 0.65s infinite;
+  }
+
+  @keyframes task-ripple {
+    0% {
+      transform: scale(0.55);
+      opacity: 0.78;
+    }
+    100% {
+      transform: scale(1.65);
+      opacity: 0;
+    }
+  }
+
+  /* Countdown badge in SVG */
+  .countdown-badge {
+    transform-box: fill-box;
+    transform-origin: center;
+    opacity: 0;
+    transform: scale(0.88);
+    transition:
+      opacity 220ms ease,
+      transform 220ms ease;
+  }
+
+  .lid-console[data-state='countdown'] .countdown-badge {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .cd-bg {
+    fill: var(--card);
+    stroke: var(--line);
+    stroke-width: 1.5;
+  }
+
+  .cd-ring {
+    fill: none;
+    stroke: var(--body-accent);
+    stroke-width: 3.4;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 280ms linear;
+  }
+
+  .cd-num {
+    fill: var(--ink);
+    font-size: 13px;
+    font-weight: 800;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  /* Floating Sleep Zzz */
+  .sleep-zzz {
+    opacity: 0;
+    transition: opacity 320ms ease;
+  }
+
+  .lid-console[data-state='asleep'] .sleep-zzz,
+  .lid-console[data-state='instant-sleep'] .sleep-zzz {
+    opacity: 1;
+  }
+
+  .sleep-zzz text {
+    fill: var(--state-fg);
+    font-family: var(--pixel), monospace;
+    font-weight: 800;
+  }
+
+  .z1 {
+    font-size: 16px;
+    animation: zzz-float 2.4s ease-in-out infinite;
+  }
+
+  .z2 {
+    font-size: 13px;
+    animation: zzz-float 2.4s ease-in-out 0.4s infinite;
+  }
+
+  .z3 {
+    font-size: 11px;
+    animation: zzz-float 2.4s ease-in-out 0.8s infinite;
+  }
+
+  @keyframes zzz-float {
+    0%,
+    100% {
+      transform: translateY(0);
+      opacity: 0.45;
+    }
+    50% {
+      transform: translateY(-6px);
+      opacity: 1;
+    }
+  }
+
+  .stage-caption-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 14px;
+    border-top: 1px solid var(--line);
+    background: color-mix(in srgb, var(--card) 82%, transparent);
+  }
+
+  .screen-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .si-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #10b981;
+  }
+
+  .lid-console:not([data-state='open']) .si-dot {
+    background: var(--state-fg);
+  }
+
+  .click-hint {
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+
+  /* Right Control Panel */
+  .lid-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .state-banner {
+    border-radius: 13px;
+    padding: 12px 14px;
+    background: var(--state-bg);
+    border: 1.5px solid var(--state-border);
+    display: grid;
+    gap: 4px;
+    transition:
+      background 220ms ease,
+      border-color 220ms ease;
+  }
+
+  .sb-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .sb-eyebrow {
+    font-size: 11px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: var(--state-fg);
+  }
+
+  .finish-task-btn {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 7px;
+    color: var(--ink);
+    background: var(--card);
+    border: 1px solid var(--state-border);
+    transition: transform 120ms ease;
+  }
+
+  .finish-task-btn:hover {
+    transform: translateY(-1px);
+  }
+
+  .sb-headline {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--state-fg);
+    line-height: 1.3;
+  }
+
+  .sb-detail {
+    font-size: 12px;
+    color: var(--ink);
+    opacity: 0.86;
+    line-height: 1.4;
+  }
+
+  .pill-section {
+    display: grid;
+    gap: 7px;
+  }
+
+  .pill-label {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .pill-list {
+    display: grid;
+    gap: 7px;
+  }
+
+  .cond-pill {
+    width: 100%;
+    min-height: 44px;
+    padding: 7px 11px;
+    border-radius: 11px;
+    border: 1.5px solid var(--line);
+    background: color-mix(in srgb, var(--page) 60%, var(--card));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    text-align: left;
+    transition:
+      border-color 180ms ease,
+      background 180ms ease;
+  }
+
+  .cond-pill:hover {
+    border-color: var(--body-accent);
+  }
+
+  .cond-pill.is-on {
+    border-color: var(--body-accent);
+    background: var(--body-mix);
+  }
+
+  .pill-main {
+    display: grid;
+    gap: 1px;
+    min-width: 0;
+  }
+
+  .pill-name {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .pill-sub {
+    font-size: 11px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .pill-switch {
+    width: 34px;
+    height: 20px;
+    border-radius: 999px;
+    background: var(--line);
+    position: relative;
+    flex: none;
+    transition: background 180ms ease;
+  }
+
+  .pill-switch::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .cond-pill.is-on .pill-switch {
+    background: var(--body-accent);
+  }
+
+  .cond-pill.is-on .pill-switch::after {
+    transform: translateX(14px);
+  }
+
+  .fsm-flow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .fsm-node {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 7px;
+    color: var(--muted);
+    background: color-mix(in srgb, var(--line) 32%, transparent);
+    border: 1px solid transparent;
+    transition:
+      background 180ms ease,
+      color 180ms ease,
+      border-color 180ms ease;
+  }
+
+  .fsm-node.is-active {
+    color: var(--state-fg);
+    background: var(--state-bg);
+    border-color: var(--state-border);
+  }
+
+  .fsm-arrow {
+    font-size: 11px;
+    color: var(--muted);
+    opacity: 0.7;
+  }
+
+  .fsm-dock {
+    margin-left: auto;
+  }
+
+  .kernel-chips {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: auto;
+  }
+
+  .k-chip {
+    background: color-mix(in srgb, var(--page) 62%, var(--card));
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 7px 9px;
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .kc-k {
+    font-size: 10.5px;
+    color: var(--muted);
+  }
+
+  .kc-v {
+    font-size: 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  @media (max-width: 840px) {
+    .lid-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .lid-console {
+      padding: 12px;
+    }
+
+    .lid-action-btn {
+      width: 100%;
+    }
+
+    .fsm-dock {
+      margin-left: 0;
+    }
+
+    .kernel-chips {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .kernel-chips .k-chip:last-child {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lid-pivot,
+    .screen-beam,
+    .mb-screen-edge,
+    .ext-display-group,
+    .cd-ring,
+    .pill-switch::after {
+      transition: none !important;
+    }
+
+    .chassis-led,
+    .wave,
+    .z1,
+    .z2,
+    .z3 {
+      animation: none !important;
+    }
+  }
+</style>
+
+<script>
+  ;(() => {
+    const stages = document.querySelectorAll<HTMLElement>('section[data-showcase="lidsleep"]')
+    const CD_CIRC = 2 * Math.PI * 20 // 125.66
+
+    stages.forEach((root) => {
+      const consoleEl = root.querySelector<HTMLElement>('[data-lid-console]')
+      const lidToggle = root.querySelector<HTMLButtonElement>('[data-lid-toggle]')
+      const lidToggleText = root.querySelector<HTMLElement>('[data-lid-toggle-text]')
+      const macbookHit = root.querySelector<HTMLButtonElement>('[data-macbook-hit]')
+      const condBtns = root.querySelectorAll<HTMLButtonElement>('[data-cond]')
+      const finishTasksBtn = root.querySelector<HTMLButtonElement>('[data-finish-tasks]')
+      const kernelTag = root.querySelector<HTMLElement>('[data-kernel-tag]')
+      const screenLabel = root.querySelector<HTMLElement>('[data-screen-label]')
+      const stateEyebrow = root.querySelector<HTMLElement>('[data-state-eyebrow]')
+      const stateHeadline = root.querySelector<HTMLElement>('[data-state-headline]')
+      const stateDetail = root.querySelector<HTMLElement>('[data-state-detail]')
+      const cdRing = root.querySelector<SVGCircleElement>('[data-cd-ring]')
+      const cdSvgNum = root.querySelector<SVGTextElement>('[data-cd-svg-num]')
+      const fsmNodes = root.querySelectorAll<HTMLElement>('[data-fsm]')
+      const valClamshell = root.querySelector<HTMLElement>('[data-val-clamshell]')
+      const valLocks = root.querySelector<HTMLElement>('[data-val-locks]')
+      const valSleep = root.querySelector<HTMLElement>('[data-val-sleep]')
+
+      if (!consoleEl || !lidToggle) return
+
+      let lidClosed = false
+      const conds = {
+        agent: true,
+        build: false,
+        dock: false,
+      }
+      let countdownSec = 0
+      let countdownTimer: number | null = null
+      let arrivedViaCountdown = false
+
+      const clearCountdown = () => {
+        if (countdownTimer !== null) {
+          window.clearInterval(countdownTimer)
+          countdownTimer = null
+        }
+        countdownSec = 0
+      }
+
+      const activeLocks = () => {
+        const list: string[] = []
+        if (conds.agent) list.push('agent-activity.py')
+        if (conds.build) list.push('xcodebuild')
+        return list
+      }
+
+      const setFsmActive = (nodeKey: string) => {
+        fsmNodes.forEach((el) => {
+          el.classList.toggle('is-active', el.dataset.fsm === nodeKey)
+        })
+      }
+
+      const render = () => {
+        const locks = activeLocks()
+        consoleEl.dataset.dock = conds.dock ? 'true' : 'false'
+
+        condBtns.forEach((btn) => {
+          const key = btn.dataset.cond as keyof typeof conds | undefined
+          if (!key) return
+          const on = conds[key]
+          btn.classList.toggle('is-on', on)
+          btn.setAttribute('aria-pressed', String(on))
+        })
+
+        lidToggle.setAttribute('aria-pressed', String(lidClosed))
+        if (lidToggleText) {
+          lidToggleText.textContent = lidClosed ? '打开屏幕盖' : '合上屏幕盖'
+        }
+
+        if (valClamshell) valClamshell.textContent = lidClosed ? 'Closed' : 'Open'
+        if (valLocks) valLocks.textContent = `${locks.length} 项`
+        if (kernelTag) {
+          kernelTag.textContent = conds.dock ? '原生退让 · Sel 12 = 0' : '拦截接管 · Sel 12 = 1'
+        }
+
+        if (finishTasksBtn) finishTasksBtn.hidden = true
+
+        // State determination
+        if (!lidClosed) {
+          consoleEl.dataset.state = 'open'
+          setFsmActive('open')
+          if (screenLabel) screenLabel.textContent = '内建屏亮起 · 监听合盖'
+          if (stateEyebrow) stateEyebrow.textContent = 'STATE · OPEN'
+          if (stateHeadline) stateHeadline.textContent = '开盖运行 · 等待合盖触发'
+          if (stateDetail) {
+            stateDetail.textContent = conds.dock
+              ? '已接入外接屏与电源，合盖将自动交回 macOS 原生 Clamshell'
+              : locks.length > 0
+                ? `检测到 ${locks.join(' + ')} 持锁，合盖后将熄屏续跑`
+                : '当前无有效任务锁，合盖后将立即触发安全睡眠'
+          }
+          if (valSleep) valSleep.textContent = conds.dock ? '原生退让' : '待命'
+          return
+        }
+
+        // Lid is CLOSED
+        if (conds.dock) {
+          consoleEl.dataset.state = 'docked'
+          setFsmActive('docked')
+          if (screenLabel) screenLabel.textContent = '内建屏熄灭 · 外接屏桌面输出'
+          if (stateEyebrow) stateEyebrow.textContent = 'STATE · EXTERNAL CLAMSHELL'
+          if (stateHeadline) stateHeadline.textContent = '外屏桌面模式 · 自动退让'
+          if (stateDetail) {
+            stateDetail.textContent =
+              '检测到外接显示器与供电，Sel 12 写回 0 完全交回系统原生桌面模式'
+          }
+          if (valSleep) valSleep.textContent = '不干涉'
+          return
+        }
+
+        if (locks.length > 0) {
+          consoleEl.dataset.state = 'holding'
+          setFsmActive('holding')
+          if (finishTasksBtn) finishTasksBtn.hidden = false
+          if (screenLabel) screenLabel.textContent = '内建屏已熄灭 · 后台持锁续跑'
+          if (stateEyebrow) stateEyebrow.textContent = 'STATE · HOLDING ASSERTIONS'
+          if (stateHeadline) {
+            stateHeadline.textContent = '合盖熄屏续跑 → 持锁释放倒计时 → 安全入睡'
+          }
+          if (stateDetail) {
+            stateDetail.textContent = `持锁进程：${locks.join('、')} · 释放后经 ContinuousClock 倒计时安全睡眠`
+          }
+          if (valSleep) valSleep.textContent = '暂缓睡眠'
+          return
+        }
+
+        if (countdownSec > 0) {
+          consoleEl.dataset.state = 'countdown'
+          setFsmActive('countdown')
+          if (screenLabel) screenLabel.textContent = `内建屏已熄灭 · ${countdownSec}s 后复核入睡`
+          if (stateEyebrow) stateEyebrow.textContent = 'STATE · CONTINUOUS CLOCK'
+          if (stateHeadline) {
+            stateHeadline.textContent = `持锁释放倒计时 · ${countdownSec}s → 安全入睡`
+          }
+          if (stateDetail) {
+            stateDetail.textContent =
+              '全部任务断言已清空，单调时钟倒计时到期前二次复核状态并触发 IOPMSleepSystem'
+          }
+          if (valSleep) valSleep.textContent = `${countdownSec}s 倒计时`
+          if (cdSvgNum) cdSvgNum.textContent = `${countdownSec}s`
+          if (cdRing) {
+            const frac = countdownSec / 3
+            cdRing.style.strokeDashoffset = (CD_CIRC * (1 - frac)).toFixed(2)
+          }
+          return
+        }
+
+        // Sleeping
+        consoleEl.dataset.state = arrivedViaCountdown ? 'asleep' : 'instant-sleep'
+        setFsmActive('asleep')
+        if (screenLabel) screenLabel.textContent = '内建屏已熄灭 · 系统已安全休眠'
+        if (stateEyebrow) stateEyebrow.textContent = 'STATE · SLEEPING'
+        if (stateHeadline) {
+          stateHeadline.textContent = arrivedViaCountdown ? '任务完成 · 已安全入睡' : '立即合盖休眠'
+        }
+        if (stateDetail) {
+          stateDetail.textContent = arrivedViaCountdown
+            ? '倒计时复核通过，已由 IOPMSleepSystem 安全入睡（开盖即刻唤醒）'
+            : '无有效任务断言，合盖即刻触发 IOPMSleepSystem 进入低功耗睡眠'
+        }
+        if (valSleep) valSleep.textContent = 'IOPMSleep'
+      }
+
+      const startReleaseCountdown = () => {
+        clearCountdown()
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        if (reduced) {
+          arrivedViaCountdown = true
+          render()
+          return
+        }
+        countdownSec = 3
+        arrivedViaCountdown = false
+        render()
+        countdownTimer = window.setInterval(() => {
+          countdownSec -= 1
+          if (countdownSec <= 0) {
+            clearCountdown()
+            arrivedViaCountdown = true
+            render()
+          } else {
+            render()
+          }
+        }, 900)
+      }
+
+      const toggleLid = () => {
+        clearCountdown()
+        arrivedViaCountdown = false
+        lidClosed = !lidClosed
+        render()
+      }
+
+      lidToggle.addEventListener('click', toggleLid)
+      macbookHit?.addEventListener('click', toggleLid)
+
+      condBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.cond as keyof typeof conds | undefined
+          if (!key) return
+          const prevLocks = activeLocks().length
+          conds[key] = !conds[key]
+          const nextLocks = activeLocks().length
+
+          // If lid is closed, not docked, and user just released the last active task lock -> run live countdown!
+          if (lidClosed && !conds.dock && prevLocks > 0 && nextLocks === 0) {
+            startReleaseCountdown()
+            return
+          }
+
+          clearCountdown()
+          arrivedViaCountdown = false
+          render()
+        })
+      })
+
+      finishTasksBtn?.addEventListener('click', () => {
+        conds.agent = false
+        conds.build = false
+        if (lidClosed && !conds.dock) {
+          startReleaseCountdown()
+        } else {
+          render()
+        }
+      })
+
+      render()
+    })
+  })()
+</script>

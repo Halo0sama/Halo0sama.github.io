@@ -1,0 +1,831 @@
+---
+import Site from '../layouts/Site.astro'
+import Icon from '../components/Icon.astro'
+import { collections, projects, github } from '../data/projects'
+import type { Project } from '../data/projects'
+import { colors, iconFor } from '../data/identity'
+import { previewSizeFor } from '../data/dimensions'
+import '../styles/home.css'
+
+const filters = { all: '全部', ...collections }
+const counts: Record<string, number> = {
+  all: projects.length,
+  skylark: projects.filter((p) => p.collection === 'skylark').length,
+  tools: projects.filter((p) => p.collection === 'tools').length,
+  games: projects.filter((p) => p.collection === 'games').length,
+  lab: projects.filter((p) => p.collection === 'lab').length,
+}
+const publicCount = projects.filter((p) => p.repo).length
+
+// Band 1: Top 5 most-committed works across GitHub + local git (data-driven!)
+const topCommitted = [...projects]
+  .filter((p) => (p.commits ?? 0) > 0)
+  .sort((a, b) => (b.commits ?? 0) - (a.commits ?? 0))
+  .slice(0, 5)
+
+// Band 2: Skylark Hub & Orbital Satellites (auto-scales to any number of satellites!)
+const skylarkHub = projects.find((p) => p.id === 'skylark')!
+const skylarkSatellites = projects
+  .filter((p) => p.collection === 'skylark' && p.id !== 'skylark')
+  .map((sat, i, arr) => {
+    const angle = (Math.PI * 2 * i) / arr.length - Math.PI / 2
+    const xPct = 50 + Math.cos(angle) * 35.5
+    const yPct = 50 + Math.sin(angle) * 35.5
+    return {
+      sat,
+      xPct: Number(xPct.toFixed(2)),
+      yPct: Number(yPct.toFixed(2)),
+      svgX: Math.round((xPct / 100) * 1000),
+      svgY: Math.round((yPct / 100) * 610),
+    }
+  })
+
+// Band 3: Dedicated Games Hall
+const gameProjects = projects.filter((p) => p.collection === 'games')
+
+// Band 4: Tools Workbench
+const toolProjects = projects.filter((p) => p.collection === 'tools')
+
+// Band 5: Creative Lab Gallery
+const labProjects = projects.filter((p) => p.collection === 'lab')
+
+function platformGroup(platform: string) {
+  const groups: string[] = []
+  if (/Android/i.test(platform)) groups.push('android')
+  if (/macOS/i.test(platform)) groups.push('macos')
+  if (/Web|Edge|Obsidian|Node/i.test(platform)) groups.push('web')
+  if (/硬件|Minecraft|Python|桌面端/i.test(platform)) groups.push('lab-sys')
+  return groups.join(' ')
+}
+
+function toolBucket(platform: string) {
+  const buckets: string[] = []
+  if (/macOS/i.test(platform)) buckets.push('macos')
+  if (/Android/i.test(platform)) buckets.push('android')
+  if (/Edge|Node|Web/i.test(platform)) buckets.push('ext')
+  return buckets.join(' ')
+}
+
+function displayPlatform(p: Project) {
+  return p.platform
+    .split(' · ')
+    .filter((system) => system !== p.localEdition)
+    .join(' · ')
+}
+
+const subfilters = [
+  { key: 'all', label: '全部范围' },
+  { key: 'public', label: `公开仓库 (${publicCount})` },
+  { key: 'shot', label: '有实拍演示' },
+  { key: 'android', label: 'Android' },
+  { key: 'macos', label: 'macOS' },
+  { key: 'web', label: 'Web & 扩展' },
+  { key: 'lab-sys', label: '游戏 / 硬件 / 桌面' },
+]
+
+const benchFilters = [
+  { key: 'all', label: `全部工具 (${toolProjects.length})` },
+  { key: 'macos', label: 'macOS' },
+  { key: 'android', label: 'Android' },
+  { key: 'ext', label: '扩展 & Node' },
+]
+---
+
+<Site>
+  <link rel="preload" as="image" href="/art/sunrise.webp" slot="head" />
+  <section class="hero" aria-label="个人简介">
+    <img
+      class="sky"
+      src="/art/sunrise.webp"
+      fetchpriority="high"
+      width="2042"
+      height="770"
+      alt=""
+    />
+    <div class="container hero-text">
+      <div class="greeting">
+        <span>Hi, I'm</span>
+      </div>
+      <h1>
+        Halo0sama
+        <Icon name="stars" size={52} />
+      </h1>
+      <p>Engineering never lies.</p>
+      <div class="actions">
+        <a class="pixel-button primary" href="#projects">
+          浏览作品
+          <Icon name="down" size={18} />
+        </a>
+        <a class="pixel-button" href={github} target="_blank" rel="noopener noreferrer">
+          <Icon name="github" size={20} />
+          GitHub
+          <Icon name="diagonal" size={15} />
+        </a>
+        <button type="button" class="hero-search" data-search>
+          <Icon name="search" size={17} />
+          <span>快速检索作品</span>
+          <kbd>/</kbd>
+        </button>
+      </div>
+      <div class="hero-meta" aria-label="站点概览">
+        <span>
+          <strong>{projects.length}</strong> 件作品
+        </span>
+        <span class="sep" aria-hidden="true">
+          ·
+        </span>
+        <span>
+          <strong>{publicCount}</strong> 个公开仓库
+        </span>
+        <span class="sep hero-meta-extra" aria-hidden="true">
+          ·
+        </span>
+        <span class="hero-meta-extra">云雀 · 工具 · 游戏 · 实验</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- BAND 1: Top Committed Works (Real GitHub + Local Git Commit Activity) -->
+  <section class="container band spotlight" aria-labelledby="spotlight-title" data-reveal>
+    <div class="band-head">
+      <div class="band-head-left">
+        <span class="band-kicker">MOST ACTIVE · 按真实提交频次精选</span>
+        <h2 id="spotlight-title">
+          <Icon name="stars" size={30} />
+          精选代表作
+        </h2>
+      </div>
+      <p>按 GitHub 与本地仓库的真实迭代提交次数排序，浓缩持续打磨最深的 5 件主力工程。</p>
+    </div>
+
+    <div class="commit-grid">
+      {topCommitted.map((p, idx) => {
+        const icon = iconFor(p.id)
+        const shotSize = p.shot ? previewSizeFor(p.id) : undefined
+        const isLead = idx < 2
+        return (
+          <a
+            href={'/projects/' + p.id + '/'}
+            class:list={['commit-card', { 'is-lead': isLead }]}
+            style={'--c-accent:' + colors[p.id]}
+          >
+            <div class="commit-top">
+              <span class="commit-pill">
+                <i aria-hidden="true" />
+                {p.commits} commits
+              </span>
+              <span class="commit-plat">
+                {collections[p.collection]} · {displayPlatform(p)}
+              </span>
+            </div>
+            <div class="commit-head">
+              {icon && (
+                <img
+                  src={icon}
+                  alt=""
+                  width="56"
+                  height="56"
+                  class="commit-icon"
+                  decoding="async"
+                />
+              )}
+              <div>
+                <h3>{p.title}</h3>
+                <div class="commit-alias">{p.alias}</div>
+              </div>
+            </div>
+            {isLead && p.shot ? (
+              <div class="commit-lead-body">
+                <p>{p.story}</p>
+                <div class:list={['commit-shot', { 'is-phone': p.portrait }]}>
+                  <img
+                    src={'/previews/' + p.id + '.webp'}
+                    width={shotSize?.width}
+                    height={shotSize?.height}
+                    alt={p.shot}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
+              </div>
+            ) : (
+              <p>{p.intro}</p>
+            )}
+            <div class="commit-foot">
+              <div class="card-tags">
+                {p.tags.slice(0, 3).map((tag) => (
+                  <span>{tag}</span>
+                ))}
+              </div>
+              <span class="commit-cta">
+                进入展示页
+                <Icon name="diagonal" size={14} />
+              </span>
+            </div>
+          </a>
+        )
+      })}
+    </div>
+  </section>
+
+  <!-- BAND 2: Skylark Constellation (Centered on 云雀 Hub, Satellites Orbiting Around) -->
+  <section class="container band skylark-constellation" aria-labelledby="skylark-title" data-reveal>
+    <div class="band-head">
+      <div class="band-head-left">
+        <span class="band-kicker">SKYLARK ECOSYSTEM · 本地 AI 协同星环</span>
+        <h2 id="skylark-title">
+          <Icon name="skylark" size={30} />
+          云雀专栏
+        </h2>
+      </div>
+      <a class="band-link" href="/?category=skylark#projects" data-jump-filter="skylark">
+        查看全部 {counts.skylark} 项
+        <Icon name="right" size={15} />
+      </a>
+    </div>
+
+    <div class="orbit-frame">
+      <div class="orbit-stage">
+        <svg class="orbit-svg" viewBox="0 0 1000 610" preserveAspectRatio="none" aria-hidden="true">
+          <ellipse cx="500" cy="305" rx="355" ry="216" class="orbit-ring" />
+          <ellipse cx="500" cy="305" rx="230" ry="142" class="orbit-ring inner" />
+          <circle cx="500" cy="305" r="126" class="orbit-pulse" />
+          {skylarkSatellites.map(({ svgX, svgY }) => (
+            <line x1="500" y1="305" x2={svgX} y2={svgY} class="orbit-spoke" />
+          ))}
+        </svg>
+
+        <a class="orbit-hub" href={'/projects/' + skylarkHub.id + '/'}>
+          {iconFor(skylarkHub.id) && (
+            <img src={iconFor(skylarkHub.id)} alt="" width="64" height="64" decoding="async" />
+          )}
+          <div>
+            <span class="hub-badge">本地 AI 中枢</span>
+            <h3>{skylarkHub.title}</h3>
+            <p>{skylarkHub.intro}</p>
+          </div>
+        </a>
+
+        {skylarkSatellites.map(({ sat, xPct, yPct }) => (
+          <a
+            class="orbit-node"
+            href={'/projects/' + sat.id + '/'}
+            style={`--x:${xPct}%;--y:${yPct}%;--sat-accent:${colors[sat.id]}`}
+          >
+            {iconFor(sat.id) && (
+              <img src={iconFor(sat.id)} alt="" width="48" height="48" decoding="async" />
+            )}
+            <div class="orbit-node-body">
+              <div class="orbit-node-top">
+                <h4>{sat.title.replace('云雀 · ', '')}</h4>
+                <span class="orbit-dot" aria-hidden="true" />
+              </div>
+              <p>{sat.intro}</p>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- BAND 3: Dedicated Games Hall (Dark Arcade Exhibition) -->
+  <section class="container band" aria-labelledby="games-title" data-reveal>
+    <div class="games-hall">
+      <div class="band-head">
+        <div class="band-head-left">
+          <span class="band-kicker">ARCADE & VOXEL · 独立游戏与模组</span>
+          <h2 id="games-title">
+            <Icon name="games" size={30} />
+            游戏专栏
+          </h2>
+        </div>
+        <a class="band-link" href="/?category=games#projects" data-jump-filter="games">
+          筛看全部 {counts.games} 款
+          <Icon name="right" size={15} />
+        </a>
+      </div>
+
+      <div class="games-grid">
+        {gameProjects.map((g, i) => {
+          const icon = iconFor(g.id)
+          const shotSize = g.shot ? previewSizeFor(g.id) : undefined
+          const isWide = i < 2
+          return (
+            <a
+              href={'/projects/' + g.id + '/'}
+              class:list={['game-card', { 'is-wide': isWide }]}
+              style={'--g-accent:' + g.accent}
+            >
+              {g.shot && (
+                <div class="game-media">
+                  <img
+                    src={'/previews/' + g.id + '.webp'}
+                    width={shotSize?.width}
+                    height={shotSize?.height}
+                    alt={g.shot}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <span class="game-tag-corner">{g.repo ? '已开源' : '本机展示'}</span>
+                </div>
+              )}
+              <div class="game-body">
+                <div class="game-head">
+                  {icon ? (
+                    <img
+                      src={icon}
+                      alt=""
+                      width="42"
+                      height="42"
+                      class="game-icon"
+                      decoding="async"
+                    />
+                  ) : (
+                    <span class="game-glyph" aria-hidden="true">
+                      <Icon name="games" size={20} />
+                    </span>
+                  )}
+                  <div>
+                    <h3>{g.title}</h3>
+                    <div class="game-plat">
+                      {g.platform}
+                      {!g.repo ? ' · 未发布' : ''}
+                    </div>
+                  </div>
+                </div>
+                <p>{g.intro}</p>
+                <div class="game-foot">
+                  <div class="game-chips">
+                    {g.tags.slice(0, 3).map((tag) => (
+                      <span>{tag}</span>
+                    ))}
+                  </div>
+                  <Icon name="diagonal" size={16} class="game-go" />
+                </div>
+              </div>
+            </a>
+          )
+        })}
+      </div>
+    </div>
+  </section>
+
+  <!-- BAND 4: Practical Tools Workbench (Bare-Icon App Directory Dock) -->
+  <section class="container band tools-bench" aria-labelledby="tools-title" data-reveal>
+    <div class="band-head">
+      <div class="band-head-left">
+        <span class="band-kicker">UTILITY WORKBENCH · 音频、系统与扩展</span>
+        <h2 id="tools-title">
+          <Icon name="tools" size={28} />
+          实用工具
+        </h2>
+      </div>
+      <div class="bench-bar" role="group" aria-label="按平台筛选工具">
+        {benchFilters.map((bf) => (
+          <button type="button" data-bench={bf.key} aria-pressed={bf.key === 'all'}>
+            {bf.label}
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <div class="tools-grid" id="tools-grid">
+      {toolProjects.map((t) => {
+        const icon = iconFor(t.id)
+        return (
+          <a
+            href={'/projects/' + t.id + '/'}
+            class="tool-tile"
+            data-tool-buckets={toolBucket(t.platform)}
+            style={'--t-accent:' + colors[t.id]}
+          >
+            {icon ? (
+              <img
+                src={icon}
+                alt=""
+                width="48"
+                height="48"
+                class="tool-icon"
+                loading="lazy"
+                decoding="async"
+              />
+            ) : (
+              <span class="tool-glyph" aria-hidden="true">
+                <Icon name="tools" size={22} />
+              </span>
+            )}
+            <div class="tool-info">
+              <div class="tool-top">
+                <h3>{t.title}</h3>
+                <Icon name="diagonal" size={15} class="card-arrow" />
+              </div>
+              <div class="tool-meta">
+                <span>{displayPlatform(t)}</span>
+                {t.localEdition && <span class="status draft">{t.localEdition} 版未发布</span>}
+                {!t.repo && <span class="status draft">未发布</span>}
+              </div>
+              <p>{t.intro}</p>
+            </div>
+          </a>
+        )
+      })}
+    </div>
+  </section>
+
+  <!-- BAND 5: Creative Lab Gallery (Editorial Visual & Hardware Exhibition) -->
+  <section class="container band lab-gallery" aria-labelledby="lab-title" data-reveal>
+    <div class="band-head">
+      <div class="band-head-left">
+        <span class="band-kicker">EXPERIMENTS & HARDWARE · 交互视觉与硬件原型</span>
+        <h2 id="lab-title">
+          <Icon name="lab" size={28} />
+          创意实验
+        </h2>
+      </div>
+      <a class="band-link" href="/?category=lab#projects" data-jump-filter="lab">
+        查看实验目录
+        <Icon name="right" size={15} />
+      </a>
+    </div>
+
+    <div class="lab-grid">
+      {labProjects.map((l) => {
+        const icon = iconFor(l.id)
+        const shotSize = l.shot ? previewSizeFor(l.id) : undefined
+        const isCad = l.id === 'liquid' || l.id === 'levitation'
+        return (
+          <a href={'/projects/' + l.id + '/'} class="lab-card" style={'--l-accent:' + colors[l.id]}>
+            {l.shot && (
+              <div class:list={['lab-visual', { 'is-cad': isCad }]}>
+                <img
+                  src={'/previews/' + l.id + '.webp'}
+                  width={shotSize?.width}
+                  height={shotSize?.height}
+                  alt={l.shot}
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+            )}
+            <div class="lab-copy">
+              <div class="lab-head">
+                {icon && (
+                  <img
+                    src={icon}
+                    alt=""
+                    width="38"
+                    height="38"
+                    class="lab-icon"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                )}
+                <div>
+                  <h3>{l.title}</h3>
+                  <div class="lab-plat">
+                    <span>{l.platform}</span>
+                    {l.live && <span class="lab-live">可在线体验</span>}
+                    {!l.repo && <span class="status draft">原型</span>}
+                  </div>
+                </div>
+              </div>
+              <p>{l.intro}</p>
+              <div class="card-tags">
+                {l.tags.slice(0, 3).map((tag) => (
+                  <span>{tag}</span>
+                ))}
+              </div>
+              <div class="lab-foot">
+                <span>探索实验细节</span>
+                <Icon name="diagonal" size={15} />
+              </div>
+            </div>
+          </a>
+        )
+      })}
+    </div>
+  </section>
+
+  <!-- BAND 6: Unified Full Index (All 30 Projects, Clean Bare-Icon Layout) -->
+  <section class="container collection" id="projects" aria-labelledby="collection-title">
+    <div class="collection-bar">
+      <h2 id="collection-title">
+        <Icon name="folder" size={37} />
+        全部作品
+      </h2>
+      <div class="filters" role="group" aria-label="作品分类">
+        {Object.entries(filters).map(([key, label]) => (
+          <button type="button" data-filter={key} aria-pressed={key === 'all'}>
+            <Icon name={key === 'all' ? 'grid' : (key as keyof typeof collections)} size={17} />
+            {label}
+            <span class="filter-count">{counts[key]}</span>
+          </button>
+        ))}
+      </div>
+      <button
+        type="button"
+        id="view"
+        class="btn-icon"
+        title="切换到列表视图"
+        aria-label="切换到列表视图"
+      >
+        <Icon name="list" size={22} />
+        <Icon name="grid" size={22} />
+      </button>
+    </div>
+    <div class="subfilters" role="group" aria-label="按平台或状态细分">
+      {subfilters.map((sf) => (
+        <button type="button" data-subfilter={sf.key} aria-pressed={sf.key === 'all'}>
+          {sf.label}
+        </button>
+      ))}
+    </div>
+    <div class="sr-only" aria-live="polite" id="stats"></div>
+    <div id="works">
+      {projects.map((p, i) => {
+        const icon = iconFor(p.id)
+        return (
+          <a
+            class="project"
+            href={'/projects/' + p.id + '/'}
+            data-type={p.collection}
+            data-public={p.repo ? '1' : '0'}
+            data-shot={p.shot ? '1' : '0'}
+            data-platforms={platformGroup(p.platform)}
+            style={'--card-accent:' + colors[p.id]}
+          >
+            <div class="card-head">
+              {icon ? (
+                <img
+                  src={icon}
+                  alt=""
+                  width="52"
+                  height="52"
+                  class="card-icon"
+                  loading={i < 6 ? 'eager' : 'lazy'}
+                  decoding="async"
+                />
+              ) : (
+                <span class="card-glyph" aria-hidden="true">
+                  <Icon name={p.collection} size={24} />
+                </span>
+              )}
+              <div class="card-title-group">
+                <div class="card-meta">
+                  <span>{displayPlatform(p)}</span>
+                  {p.localEdition && <span class="status draft">{p.localEdition} 版未发布</span>}
+                  {!p.repo && <span class="status draft">未发布</span>}
+                  {p.fork && <span class="status fork">社区分支</span>}
+                </div>
+                <div class="card-title-row">
+                  <h3>{p.title}</h3>
+                  <Icon name="diagonal" size={17} class="card-arrow" />
+                </div>
+              </div>
+            </div>
+            <p class="card-intro">{p.intro}</p>
+            <div class="card-tags">
+              {p.tags.slice(0, 3).map((tag) => (
+                <span>{tag}</span>
+              ))}
+            </div>
+          </a>
+        )
+      })}
+      <div class="empty-catalog" id="empty-catalog" hidden>
+        当前组合下没有匹配的作品，试试切换回「全部范围」。
+      </div>
+    </div>
+    <div class="more">
+      <p class="more-progress" id="more-progress"></p>
+      <button type="button" class="pixel-button" id="more" hidden>
+        <span id="more-label">查看更多</span>
+        <Icon name="down" size={18} />
+      </button>
+      <a href="#main" class="top">
+        回到顶部 ↑
+      </a>
+    </div>
+  </section>
+
+  <section class="container outro" aria-label="关于创作者" data-reveal>
+    <div class="outro-card">
+      <img
+        src="/avatar.jpg"
+        alt="《光·遇》中越过云海与山峰的太阳"
+        width="78"
+        height="78"
+        loading="lazy"
+        decoding="async"
+      />
+      <div class="outro-copy">
+        <h2>关于 Halo0sama</h2>
+        <p>
+          热衷于用工程解决自己反复遇到的真实问题——从云雀本地 AI
+          协同生态、无损音频与系统级工具，到会进化的坦克游戏、Minecraft 破高巨构与液光硬件原型。
+        </p>
+      </div>
+      <div class="outro-actions">
+        <a class="pixel-button primary" href="/about/">
+          关于我
+          <Icon name="right" size={17} />
+        </a>
+        <button type="button" class="pixel-button" data-search>
+          <Icon name="search" size={17} />
+          搜索全部作品
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const filters = [...document.querySelectorAll<HTMLButtonElement>('[data-filter]')]
+    const subfilters = [...document.querySelectorAll<HTMLButtonElement>('[data-subfilter]')]
+    const benchBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-bench]')]
+    const toolTiles = [...document.querySelectorAll<HTMLAnchorElement>('.tool-tile')]
+    const works = document.querySelector<HTMLElement>('#works')!
+    const cards = [...works.querySelectorAll<HTMLAnchorElement>('.project')]
+    const emptyCatalog = document.querySelector<HTMLElement>('#empty-catalog')!
+    const more = document.querySelector<HTMLButtonElement>('#more')!
+    const moreLabel = document.querySelector<HTMLElement>('#more-label')!
+    const moreProgress = document.querySelector<HTMLElement>('#more-progress')!
+    const view = document.querySelector<HTMLButtonElement>('#view')!
+    const buttonSet = document.querySelector('.filters')!
+    const stats = document.querySelector<HTMLElement>('#stats')!
+    const projectsEl = document.querySelector<HTMLElement>('#projects')!
+    const heroEl = document.querySelector<HTMLElement>('.hero')!
+    const skyEl = document.querySelector<HTMLElement>('.sky')!
+    const headerEl = document.querySelector<HTMLElement>('.site-header')!
+    const navLinks = [...document.querySelectorAll<HTMLElement>('[data-nav]')]
+
+    // Inline platform filter for Tools Workbench
+    benchBtns.forEach((btn) =>
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.bench!
+        benchBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)))
+        toolTiles.forEach((tile) => {
+          const buckets = (tile.dataset.toolBuckets || '').split(' ')
+          tile.hidden = key !== 'all' && !buckets.includes(key)
+        })
+      }),
+    )
+
+    let selected = 'all'
+    let sub = 'all'
+    let limit = 9
+    let list = false
+
+    function readState() {
+      const params = new URLSearchParams(location.search)
+      const cat = params.get('category')
+      selected = filters.some((b) => b.dataset.filter === cat) ? cat! : 'all'
+      const viewParam = params.get('view')
+      list =
+        viewParam === 'list' ? true : viewParam === 'grid' ? false : Boolean(history.state?.list)
+      limit = Number(history.state?.shown) || 9
+      sub = 'all'
+    }
+
+    function matchesSubfilter(card: HTMLAnchorElement) {
+      if (sub === 'all') return true
+      if (sub === 'public') return card.dataset.public === '1'
+      if (sub === 'shot') return card.dataset.shot === '1'
+      return (card.dataset.platforms || '').split(' ').includes(sub)
+    }
+
+    function display() {
+      const matches = cards.filter(
+        (a) => (selected === 'all' || a.dataset.type === selected) && matchesSubfilter(a),
+      )
+      filters.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === selected)))
+      subfilters.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.subfilter === sub)))
+      const current = matches.slice(0, list ? matches.length : limit)
+      cards.forEach((a) => (a.hidden = !current.includes(a)))
+      emptyCatalog.hidden = matches.length !== 0
+      works.classList.toggle('as-list', list)
+      const remaining = matches.length - current.length
+      stats.textContent = '共 ' + matches.length + ' 项，已显示 ' + current.length + ' 项'
+      moreProgress.textContent =
+        matches.length === 0
+          ? ''
+          : remaining > 0
+            ? '已显示 ' + current.length + ' / ' + matches.length + ' 件作品'
+            : '已展示全部 ' + matches.length + ' 件作品'
+      moreLabel.textContent = remaining > 0 ? '查看更多 · 还有 ' + remaining + ' 件' : '查看更多'
+      view.classList.toggle('selected', list)
+      view.title = list ? '切换到网格视图' : '切换到列表视图'
+      view.setAttribute('aria-label', view.title)
+      more.hidden = remaining === 0
+      more.parentElement!.classList.toggle('done', more.hidden && matches.length > 0)
+    }
+
+    function save(push = false) {
+      const url = new URL(location.href)
+      if (selected === 'all') url.searchParams.delete('category')
+      else url.searchParams.set('category', selected)
+      if (list) url.searchParams.set('view', 'list')
+      else url.searchParams.delete('view')
+      url.hash = 'projects'
+      const next = url.toString()
+      if (push && next !== location.href) {
+        history.pushState({ shown: limit, list }, '', url)
+      } else {
+        history.replaceState({ shown: limit, list }, '', url)
+      }
+    }
+
+    readState()
+    display()
+
+    window.addEventListener('popstate', () => {
+      readState()
+      display()
+    })
+
+    function selectCategory(nextFilter: string, scrollIfNeeded = true) {
+      const changed = nextFilter !== selected
+      selected = nextFilter
+      sub = 'all'
+      limit = 9
+      display()
+      save(changed)
+      if (scrollIfNeeded && buttonSet.getBoundingClientRect().top < 84) projectsEl.scrollIntoView()
+    }
+
+    filters.forEach((b) =>
+      b.addEventListener('click', () => selectCategory(b.dataset.filter!, true)),
+    )
+
+    subfilters.forEach((b) =>
+      b.addEventListener('click', () => {
+        sub = b.dataset.subfilter!
+        limit = 9
+        display()
+      }),
+    )
+
+    document.querySelectorAll<HTMLElement>('[data-jump-filter]').forEach((el) => {
+      el.addEventListener('click', (e) => {
+        e.preventDefault()
+        selectCategory(el.dataset.jumpFilter!, false)
+        projectsEl.scrollIntoView()
+      })
+    })
+
+    view.addEventListener('click', () => {
+      list = !list
+      display()
+      save(false)
+    })
+
+    more.addEventListener('click', () => {
+      const prev = cards.filter((a) => !a.hidden)
+      limit += 9
+      display()
+      save(false)
+      cards.find((a) => !a.hidden && !prev.includes(a))?.focus({ preventScroll: true })
+    })
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    let wasScrolled = false
+    function onScroll() {
+      const threshold = Math.max(80, heroEl.offsetHeight - headerEl.offsetHeight - 12)
+      const scrolled = window.scrollY > threshold
+      if (scrolled !== wasScrolled) {
+        wasScrolled = scrolled
+        headerEl.classList.toggle('scrolled', scrolled)
+        window.dispatchEvent(new CustomEvent('halo:header-scroll'))
+      }
+      if (!reducedMotion.matches && window.scrollY < heroEl.offsetHeight + 120) {
+        skyEl.style.transform = `translate3d(0, ${Math.round(window.scrollY * 0.14)}px, 0)`
+      } else if (skyEl.style.transform) {
+        skyEl.style.transform = ''
+      }
+      const atProjects = projectsEl.getBoundingClientRect().top <= window.innerHeight * 0.45
+      for (const el of navLinks) {
+        if (el.dataset.nav === (atProjects ? 'projects' : 'home'))
+          el.setAttribute('aria-current', 'page')
+        else el.removeAttribute('aria-current')
+      }
+    }
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll, { passive: true })
+
+    if (!reducedMotion.matches && 'IntersectionObserver' in window) {
+      document.documentElement.classList.add('js-reveal')
+      const io = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('in-view')
+              io.unobserve(entry.target)
+            }
+          }
+        },
+        { rootMargin: '0px 0px -8% 0px', threshold: 0.05 },
+      )
+      document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el))
+    }
+  </script>
+</Site>

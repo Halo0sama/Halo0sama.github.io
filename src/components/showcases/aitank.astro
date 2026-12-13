@@ -1,0 +1,1080 @@
+---
+import type { Project } from '../../data/projects'
+
+interface Props {
+  p: Project
+}
+
+const { p } = Astro.props
+---
+
+<section
+  class="container bespoke-stage"
+  data-showcase="aitank"
+  aria-label={`${p.title} 迷宫反弹弹道交互演示与实机对战画廊`}
+>
+  <div class="stage-shell">
+    <header class="stage-head">
+      <div class="stage-title-group">
+        <span class="stage-kicker">LIVE RICOCHET LAB</span>
+        <h2 class="stage-title">迷宫三反弹火控演练 · 策略自写进化</h2>
+      </div>
+      <div class="stage-badges" aria-label="核心物理约束">
+        <span class="spec-pill">40ms Worker 沙盒</span>
+        <span class="spec-pill">100 px/s 同速</span>
+      </div>
+    </header>
+
+    <div class="stage-grid">
+      <!-- Left: Interactive Canvas Maze Ricochet Tracer -->
+      <div class="lab-pane">
+        <div class="canvas-frame">
+          <div class="canvas-hud" aria-live="polite">
+            <span class="hud-dot" aria-hidden="true"></span>
+            <span class="hud-readout" data-hud-status>
+              移动瞄准 · 点击发射 3 次反弹激光
+            </span>
+            <span class="hud-metrics" data-hud-metrics>
+              反弹 3 次 · θ 34°
+            </span>
+          </div>
+
+          <canvas
+            class="maze-canvas"
+            width="640"
+            height="400"
+            aria-label="交互式迷宫反弹激光演练画布：移动指针瞄准并点击发射三反弹激光"
+            tabindex="0"
+          ></canvas>
+
+          <div class="canvas-actions">
+            <button type="button" class="action-btn primary" data-fire-btn>
+              <span class="btn-dot" aria-hidden="true"></span>
+              发射反弹激光
+            </button>
+            <button type="button" class="action-btn" data-auto-aim-btn>
+              自动寻角
+            </button>
+          </div>
+        </div>
+
+        <!-- Clickable AI Evolution Chips -->
+        <div class="evo-block">
+          <div class="evo-chips" role="tablist" aria-label="AI 策略进化阶段">
+            <button
+              type="button"
+              class="evo-chip is-active"
+              role="tab"
+              aria-selected="true"
+              data-evo="0"
+            >
+              <span class="chip-gen">第 1 局</span>
+              <span class="chip-name">基础寻路</span>
+            </button>
+            <button type="button" class="evo-chip" role="tab" aria-selected="false" data-evo="1">
+              <span class="chip-gen">第 12 局</span>
+              <span class="chip-name">写入避弹反射</span>
+            </button>
+            <button type="button" class="evo-chip" role="tab" aria-selected="false" data-evo="2">
+              <span class="chip-gen">第 133 版</span>
+              <span class="chip-name">弹道预测火控</span>
+            </button>
+          </div>
+
+          <div class="code-badge" aria-live="polite">
+            <div class="code-badge-top">
+              <span class="code-tag" data-code-tag>
+                set_algo · v1
+              </span>
+              <span class="code-guard">40ms Worker 沙盒 · 100 px/s 同速</span>
+            </div>
+            <code class="code-line" data-code-line>
+              bfsPath(maze, self, player) // 直线追击 · 无避弹预演
+            </code>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Real Battle Gallery -->
+      <figure class="battle-pane">
+        <div class="battle-frame">
+          <span class="shot-pill">实机对战 · 持续复盘</span>
+          <img
+            src="/previews/gallery/aitank-battle.webp"
+            alt="AI 坦克动荡实机迷宫对战与持续学习遥测界面：玩家 243 vs AI 513，策略版本 133"
+            width="1200"
+            height="753"
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+
+        <div class="telemetry-strip" aria-label="实机对局遥测数据">
+          <div class="t-cell">
+            <span class="t-label">累计回合</span>
+            <strong class="t-val">757 局</strong>
+          </div>
+          <div class="t-cell">
+            <span class="t-label">策略版本</span>
+            <strong class="t-val">v133</strong>
+          </div>
+          <div class="t-cell">
+            <span class="t-label">近 10 局 AI</span>
+            <strong class="t-val accent">8 胜 2 负</strong>
+          </div>
+        </div>
+
+        <figcaption class="battle-caption">
+          实机 11×7 连通迷宫对局与本地预测器遥测（<code>turn_aware_predictor</code> · 0 token 命中
+          69%）
+        </figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<script>
+  interface Wall {
+    x: number
+    y: number
+    w: number
+    h: number
+  }
+
+  interface Vec2 {
+    x: number
+    y: number
+  }
+
+  interface RayResult {
+    points: Vec2[]
+    bounces: number
+    hitAi: boolean
+    firstAngleDeg: number
+  }
+
+  interface EvoStage {
+    tag: string
+    code: string
+    status: string
+    aiBase: Vec2
+    dodgeAmp: number
+    hasCounterRay: boolean
+  }
+
+  const EVO_STAGES: EvoStage[] = [
+    {
+      tag: 'set_algo · v1',
+      code: 'bfsPath(maze, self, player) // 直线追击 · 无避弹预演',
+      status: '第 1 局 AI：直线寻路 · 易吃反弹激光',
+      aiBase: { x: 540, y: 210 },
+      dodgeAmp: 0,
+      hasCounterRay: false,
+    },
+    {
+      tag: 'set_reflex · v12',
+      code: 'rayThreat(3.6s) && sidestep(100) // 写入 3.6s 避弹反射',
+      status: '第 12 局 AI：开启 3.6s 来弹 threat 预演与侧移闪避',
+      aiBase: { x: 536, y: 205 },
+      dodgeAmp: 46,
+      hasCounterRay: false,
+    },
+    {
+      tag: 'set_gunnery · v133',
+      code: 'turn_aware_predictor() → bankShot(3) // 0 token · 缓存命中 69%',
+      status: '第 133 版 AI：同步解算三反弹反击弹道与动态走位',
+      aiBase: { x: 532, y: 196 },
+      dodgeAmp: 58,
+      hasCounterRay: true,
+    },
+  ]
+
+  const W = 640
+  const H = 400
+  const PAD = 16
+  const WALL_T = 10
+
+  // Stylized maze walls inspired by the real 11x7 arena
+  const WALLS: Wall[] = [
+    // Outer frame
+    { x: PAD, y: PAD, w: W - PAD * 2, h: WALL_T },
+    { x: PAD, y: H - PAD - WALL_T, w: W - PAD * 2, h: WALL_T },
+    { x: PAD, y: PAD, w: WALL_T, h: H - PAD * 2 },
+    { x: W - PAD - WALL_T, y: PAD, w: WALL_T, h: H - PAD * 2 },
+    // Interior maze partitions
+    { x: 145, y: PAD, w: WALL_T, h: 122 },
+    { x: 145, y: 256, w: WALL_T, h: 128 },
+    { x: 268, y: 88, w: 124, h: WALL_T },
+    { x: 268, y: 88, w: WALL_T, h: 118 },
+    { x: 245, y: 296, w: 152, h: WALL_T },
+    { x: 438, y: PAD, w: WALL_T, h: 146 },
+    { x: 438, y: 224, w: WALL_T, h: 98 },
+    { x: 356, y: 192, w: 92, h: WALL_T },
+  ]
+
+  const PLAYER_POS: Vec2 = { x: 82, y: 202 }
+  const TANK_RADIUS = 17
+
+  // Presets that bounce cleanly across the maze
+  const AIM_PRESETS = [-0.46, 0.38, -0.78, 0.62, -0.22]
+
+  function intersectRayAABB(
+    ox: number,
+    oy: number,
+    dx: number,
+    dy: number,
+    box: Wall,
+  ): { t: number; nx: number; ny: number } | null {
+    const invX = dx !== 0 ? 1 / dx : Infinity
+    const invY = dy !== 0 ? 1 / dy : Infinity
+
+    const t1 = (box.x - ox) * invX
+    const t2 = (box.x + box.w - ox) * invX
+    const t3 = (box.y - oy) * invY
+    const t4 = (box.y + box.h - oy) * invY
+
+    const tminX = Math.min(t1, t2)
+    const tmaxX = Math.max(t1, t2)
+    const tminY = Math.min(t3, t4)
+    const tmaxY = Math.max(t3, t4)
+
+    const tEnter = Math.max(tminX, tminY)
+    const tExit = Math.min(tmaxX, tmaxY)
+
+    if (tExit < 0 || tEnter > tExit || tEnter < 0.01) return null
+
+    if (tminX > tminY) {
+      return { t: tEnter, nx: dx > 0 ? -1 : 1, ny: 0 }
+    }
+    return { t: tEnter, nx: 0, ny: dy > 0 ? -1 : 1 }
+  }
+
+  function intersectRayCircle(
+    ox: number,
+    oy: number,
+    dx: number,
+    dy: number,
+    cx: number,
+    cy: number,
+    r: number,
+  ): number | null {
+    const fx = ox - cx
+    const fy = oy - cy
+    const b = 2 * (fx * dx + fy * dy)
+    const c = fx * fx + fy * fy - r * r
+    const disc = b * b - 4 * c
+    if (disc < 0) return null
+    const t = (-b - Math.sqrt(disc)) / 2
+    return t > 0.01 ? t : null
+  }
+
+  function traceRicochet(
+    origin: Vec2,
+    angle: number,
+    target: Vec2 | null,
+    maxBounces = 3,
+  ): RayResult {
+    let ox = origin.x + Math.cos(angle) * 20
+    let oy = origin.y + Math.sin(angle) * 20
+    let dx = Math.cos(angle)
+    let dy = Math.sin(angle)
+
+    const points: Vec2[] = [{ x: ox, y: oy }]
+    let bounces = 0
+    let hitAi = false
+    let firstAngleDeg = Math.round(Math.abs((angle * 180) / Math.PI))
+
+    for (let step = 0; step <= maxBounces; step++) {
+      let bestT = 1400
+      let hitNx = 0
+      let hitNy = 0
+      let hitWall = false
+
+      for (const wall of WALLS) {
+        const hit = intersectRayAABB(ox, oy, dx, dy, wall)
+        if (hit && hit.t < bestT) {
+          bestT = hit.t
+          hitNx = hit.nx
+          hitNy = hit.ny
+          hitWall = true
+        }
+      }
+
+      if (target) {
+        const aiT = intersectRayCircle(ox, oy, dx, dy, target.x, target.y, TANK_RADIUS + 2)
+        if (aiT !== null && aiT < bestT) {
+          points.push({ x: ox + dx * aiT, y: oy + dy * aiT })
+          hitAi = true
+          break
+        }
+      }
+
+      const endX = ox + dx * bestT
+      const endY = oy + dy * bestT
+      points.push({ x: endX, y: endY })
+
+      if (!hitWall || step === maxBounces) break
+
+      if (bounces === 0) {
+        const dot = Math.abs(dx * hitNx + dy * hitNy)
+        firstAngleDeg = Math.round((Math.acos(Math.min(1, Math.max(0, dot))) * 180) / Math.PI)
+      }
+
+      // Reflect vector
+      const dot = dx * hitNx + dy * hitNy
+      dx = dx - 2 * dot * hitNx
+      dy = dy - 2 * dot * hitNy
+      ox = endX + hitNx * 0.6
+      oy = endY + hitNy * 0.6
+      bounces++
+    }
+
+    return { points, bounces, hitAi, firstAngleDeg }
+  }
+
+  function initAiTankShowcase(root: HTMLElement) {
+    const rawCanvas = root.querySelector('.maze-canvas')
+    if (!(rawCanvas instanceof HTMLCanvasElement)) return
+    const canvas: HTMLCanvasElement = rawCanvas
+    const rawCtx = canvas.getContext('2d')
+    if (!rawCtx) return
+    const ctx: CanvasRenderingContext2D = rawCtx
+
+    const hudStatus = root.querySelector('[data-hud-status]')
+    const hudMetrics = root.querySelector('[data-hud-metrics]')
+    const codeTag = root.querySelector('[data-code-tag]')
+    const codeLine = root.querySelector('[data-code-line]')
+    const fireBtn = root.querySelector('[data-fire-btn]')
+    const autoAimBtn = root.querySelector('[data-auto-aim-btn]')
+    const chips = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-evo]'))
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    let evoIdx = 0
+    let aimAngle = -0.46
+    let presetIdx = 0
+    let aiOffsetY = 0
+    let aiTargetOffsetY = 0
+    let laserFlash = 0
+    let firedRay: RayResult | null = null
+    let rafId = 0
+
+    function getAiPos(): Vec2 {
+      const stage = EVO_STAGES[evoIdx]
+      return {
+        x: stage.aiBase.x,
+        y: Math.max(66, Math.min(H - 66, stage.aiBase.y + aiOffsetY)),
+      }
+    }
+
+    function updateHud(ray: RayResult, justFired = false) {
+      if (hudMetrics) {
+        hudMetrics.textContent = `反弹 ${ray.bounces} 次 · θ ${ray.firstAngleDeg}°`
+      }
+      if (hudStatus) {
+        if (justFired && ray.hitAi) {
+          hudStatus.textContent =
+            evoIdx === 0 ? '命中 AI！反弹角度穿墙锁定' : '激光逼近 · AI 触发 40ms 沙盒避弹偏移'
+        } else if (justFired) {
+          hudStatus.textContent = `已发射 ${ray.bounces} 折反弹激光 · 调整角度锁定右侧 AI`
+        } else if (ray.hitAi) {
+          hudStatus.textContent = '弹道已锁定右侧 AI · 点击开火'
+        } else {
+          hudStatus.textContent = EVO_STAGES[evoIdx].status
+        }
+      }
+    }
+
+    function fireLaser() {
+      const aiPos = getAiPos()
+      const ray = traceRicochet(PLAYER_POS, aimAngle, aiPos, 3)
+      firedRay = ray
+      laserFlash = 1
+
+      // Higher evolution AI dodges away from incoming ray threat
+      const stage = EVO_STAGES[evoIdx]
+      if (stage.dodgeAmp > 0) {
+        const dir = aiOffsetY >= 0 ? -1 : 1
+        aiTargetOffsetY = dir * stage.dodgeAmp
+        if (reducedMotion) {
+          aiOffsetY = aiTargetOffsetY
+        }
+      }
+
+      updateHud(ray, true)
+      if (reducedMotion) {
+        drawFrame(0)
+      }
+    }
+
+    function selectEvo(idx: number) {
+      evoIdx = Math.max(0, Math.min(EVO_STAGES.length - 1, idx))
+      const stage = EVO_STAGES[evoIdx]
+      aiTargetOffsetY = 0
+      if (reducedMotion) aiOffsetY = 0
+
+      chips.forEach((chip, i) => {
+        const active = i === evoIdx
+        chip.classList.toggle('is-active', active)
+        chip.setAttribute('aria-selected', String(active))
+      })
+      if (codeTag) codeTag.textContent = stage.tag
+      if (codeLine) codeLine.textContent = stage.code
+
+      const ray = traceRicochet(PLAYER_POS, aimAngle, getAiPos(), 3)
+      updateHud(ray, false)
+      drawFrame(0)
+    }
+
+    function drawTank(
+      c: CanvasRenderingContext2D,
+      pos: Vec2,
+      angle: number,
+      bodyFill: string,
+      bodyStroke: string,
+      turretFill: string,
+    ) {
+      c.save()
+      c.translate(pos.x, pos.y)
+      c.rotate(angle)
+
+      // Tracks
+      c.fillStyle = '#091017'
+      c.fillRect(-15, -15, 30, 6)
+      c.fillRect(-15, 9, 30, 6)
+
+      // Hull
+      c.fillStyle = bodyFill
+      c.strokeStyle = bodyStroke
+      c.lineWidth = 1.6
+      c.beginPath()
+      c.roundRect(-13, -11, 26, 22, 4)
+      c.fill()
+      c.stroke()
+
+      // Barrel
+      c.fillStyle = turretFill
+      c.fillRect(2, -3, 20, 6)
+
+      // Turret dome
+      c.beginPath()
+      c.arc(0, 0, 7.5, 0, Math.PI * 2)
+      c.fill()
+      c.stroke()
+
+      c.restore()
+    }
+
+    function drawFrame(time: number) {
+      if (!ctx) return
+      const stage = EVO_STAGES[evoIdx]
+
+      if (!reducedMotion) {
+        // Gentle idle/dodge interpolation
+        const idleWave = stage.dodgeAmp > 0 ? Math.sin(time * 0.0022) * 14 : 0
+        aiOffsetY += (aiTargetOffsetY + idleWave - aiOffsetY) * 0.08
+        if (laserFlash > 0) {
+          laserFlash = Math.max(0, laserFlash - 0.028)
+        }
+      }
+
+      const aiPos = getAiPos()
+      const previewRay = traceRicochet(PLAYER_POS, aimAngle, aiPos, 3)
+
+      // 1. Dark tactical floor
+      ctx.fillStyle = '#0c141c'
+      ctx.fillRect(0, 0, W, H)
+
+      // Subtle grid matching real arena
+      ctx.strokeStyle = 'rgba(94, 134, 168, 0.11)'
+      ctx.lineWidth = 1
+      for (let gx = PAD; gx < W - PAD; gx += 48) {
+        ctx.beginPath()
+        ctx.moveTo(gx, PAD)
+        ctx.lineTo(gx, H - PAD)
+        ctx.stroke()
+      }
+      for (let gy = PAD; gy < H - PAD; gy += 48) {
+        ctx.beginPath()
+        ctx.moveTo(PAD, gy)
+        ctx.lineTo(W - PAD, gy)
+        ctx.stroke()
+      }
+
+      // 2. AI v12/v133 Threat Radar Halo & Counter-Ricochet Prediction
+      if (stage.dodgeAmp > 0) {
+        ctx.save()
+        ctx.strokeStyle = 'rgba(56, 232, 255, 0.28)'
+        ctx.fillStyle = 'rgba(56, 232, 255, 0.06)'
+        ctx.setLineDash([4, 4])
+        ctx.lineWidth = 1.2
+        ctx.beginPath()
+        ctx.arc(aiPos.x, aiPos.y, 38, 0, Math.PI * 2)
+        ctx.fill()
+        ctx.stroke()
+        ctx.restore()
+      }
+
+      const aiAimAngle = Math.atan2(PLAYER_POS.y - aiPos.y, PLAYER_POS.x - aiPos.x)
+      if (stage.hasCounterRay) {
+        const counterRay = traceRicochet(aiPos, aiAimAngle + 0.36, PLAYER_POS, 2)
+        ctx.save()
+        ctx.strokeStyle = 'rgba(96, 185, 255, 0.34)'
+        ctx.lineWidth = 1.6
+        ctx.setLineDash([5, 5])
+        ctx.beginPath()
+        counterRay.points.forEach((pt, idx) => {
+          if (idx === 0) ctx.moveTo(pt.x, pt.y)
+          else ctx.lineTo(pt.x, pt.y)
+        })
+        ctx.stroke()
+        ctx.restore()
+      }
+
+      // 3. Beveled Maze Walls
+      for (const wall of WALLS) {
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.38)'
+        ctx.fillRect(wall.x + 2, wall.y + 3, wall.w, wall.h)
+
+        ctx.fillStyle = '#334a5e'
+        ctx.fillRect(wall.x, wall.y, wall.w, wall.h)
+
+        ctx.fillStyle = '#4e6f8c'
+        ctx.fillRect(wall.x, wall.y, wall.w, 2.2)
+      }
+
+      // 4. Sightline preview (3-bounce dashed ray)
+      ctx.save()
+      ctx.strokeStyle = previewRay.hitAi ? 'rgba(255, 196, 77, 0.78)' : 'rgba(255, 134, 92, 0.48)'
+      ctx.lineWidth = 1.75
+      ctx.setLineDash([6, 6])
+      ctx.beginPath()
+      previewRay.points.forEach((pt, idx) => {
+        if (idx === 0) ctx.moveTo(pt.x, pt.y)
+        else ctx.lineTo(pt.x, pt.y)
+      })
+      ctx.stroke()
+
+      // Bounce indicator nodes
+      for (let i = 1; i < previewRay.points.length - 1; i++) {
+        const pt = previewRay.points[i]
+        ctx.setLineDash([])
+        ctx.fillStyle = '#fbbf24'
+        ctx.beginPath()
+        ctx.arc(pt.x, pt.y, 3.6, 0, Math.PI * 2)
+        ctx.fill()
+      }
+      ctx.restore()
+
+      // 5. Active Fired 3-Bounce Glowing Laser Beam
+      const activeRay = firedRay && laserFlash > 0.02 ? firedRay : null
+      if (activeRay) {
+        const alpha = reducedMotion ? 0.92 : laserFlash
+        ctx.save()
+        ctx.lineCap = 'round'
+        ctx.lineJoin = 'round'
+
+        // Outer neon bloom
+        ctx.strokeStyle = `rgba(255, 94, 58, ${0.38 * alpha})`
+        ctx.lineWidth = 12
+        ctx.beginPath()
+        activeRay.points.forEach((pt, idx) => {
+          if (idx === 0) ctx.moveTo(pt.x, pt.y)
+          else ctx.lineTo(pt.x, pt.y)
+        })
+        ctx.stroke()
+
+        // Mid glow
+        ctx.strokeStyle = `rgba(255, 186, 73, ${0.85 * alpha})`
+        ctx.lineWidth = 4.5
+        ctx.stroke()
+
+        // Hot core
+        ctx.strokeStyle = `rgba(255, 250, 230, ${alpha})`
+        ctx.lineWidth = 1.8
+        ctx.stroke()
+
+        // Spark rings on each wall reflection
+        for (let i = 1; i < activeRay.points.length; i++) {
+          const pt = activeRay.points[i]
+          const ringR = 5 + (1 - alpha) * 14
+          ctx.strokeStyle = `rgba(255, 214, 102, ${alpha})`
+          ctx.lineWidth = 1.8
+          ctx.beginPath()
+          ctx.arc(pt.x, pt.y, ringR, 0, Math.PI * 2)
+          ctx.stroke()
+        }
+        ctx.restore()
+      }
+
+      // 6. Player Tank (Red/Orange) & AI Tank (Steel Blue)
+      drawTank(ctx, PLAYER_POS, aimAngle, '#c8553d', '#fca58a', '#f2b880')
+      drawTank(ctx, aiPos, aiAimAngle, '#3d749c', '#93d5ff', '#bae6fd')
+
+      // Tiny tank labels
+      ctx.font = '600 11px monospace'
+      ctx.textAlign = 'center'
+      ctx.fillStyle = '#ffd1a9'
+      ctx.fillText('P1', PLAYER_POS.x, PLAYER_POS.y - 22)
+      ctx.fillStyle = '#93d5ff'
+      ctx.fillText(
+        evoIdx === 0 ? 'AI v1' : evoIdx === 1 ? 'AI v12' : 'AI v133',
+        aiPos.x,
+        aiPos.y - 22,
+      )
+    }
+
+    function pointerToAngle(clientX: number, clientY: number) {
+      const rect = canvas.getBoundingClientRect()
+      const sx = ((clientX - rect.left) / rect.width) * W
+      const sy = ((clientY - rect.top) / rect.height) * H
+      aimAngle = Math.atan2(sy - PLAYER_POS.y, sx - PLAYER_POS.x)
+      const ray = traceRicochet(PLAYER_POS, aimAngle, getAiPos(), 3)
+      updateHud(ray, false)
+      if (reducedMotion) drawFrame(0)
+    }
+
+    canvas.addEventListener('pointermove', (e) => {
+      pointerToAngle(e.clientX, e.clientY)
+    })
+
+    canvas.addEventListener('pointerdown', (e) => {
+      pointerToAngle(e.clientX, e.clientY)
+      fireLaser()
+    })
+
+    canvas.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+        e.preventDefault()
+        aimAngle -= 0.1
+        if (reducedMotion) drawFrame(0)
+      } else if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+        e.preventDefault()
+        aimAngle += 0.1
+        if (reducedMotion) drawFrame(0)
+      } else if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault()
+        fireLaser()
+      }
+    })
+
+    fireBtn?.addEventListener('click', () => fireLaser())
+
+    autoAimBtn?.addEventListener('click', () => {
+      presetIdx = (presetIdx + 1) % AIM_PRESETS.length
+      aimAngle = AIM_PRESETS[presetIdx]
+      fireLaser()
+    })
+
+    chips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const idx = Number(chip.dataset.evo ?? '0')
+        selectEvo(idx)
+      })
+    })
+
+    // Initial render & initial showcase beam
+    selectEvo(0)
+    firedRay = traceRicochet(PLAYER_POS, aimAngle, getAiPos(), 3)
+    laserFlash = 0.85
+    drawFrame(0)
+
+    if (!reducedMotion) {
+      const loop = (t: number) => {
+        drawFrame(t)
+        rafId = requestAnimationFrame(loop)
+      }
+      rafId = requestAnimationFrame(loop)
+      document.addEventListener(
+        'astro:before-swap',
+        () => {
+          cancelAnimationFrame(rafId)
+        },
+        { once: true },
+      )
+    }
+  }
+
+  document
+    .querySelectorAll<HTMLElement>('[data-showcase="aitank"]')
+    .forEach((el) => initAiTankShowcase(el))
+</script>
+
+<style>
+  .bespoke-stage {
+    margin-block: 28px 10px;
+  }
+
+  .stage-shell {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: clamp(16px, 2.4vw, 24px);
+    box-shadow: 0 12px 30px color-mix(in srgb, var(--shadow) 34%, transparent);
+    max-width: 100%;
+    overflow: hidden;
+  }
+
+  .stage-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+    margin-bottom: 16px;
+  }
+
+  .stage-title-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 12px;
+    min-width: 0;
+  }
+
+  .stage-kicker {
+    font-family: var(--pixel);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    padding: 3px 8px;
+    border-radius: 4px;
+    color: #9a3412;
+    background: #ffedd5;
+    border: 1px solid #fdba74;
+  }
+
+  :global([data-theme='dark']) .stage-kicker {
+    color: #fed7aa;
+    background: rgba(234, 88, 12, 0.22);
+    border-color: rgba(251, 146, 60, 0.45);
+  }
+
+  .stage-title {
+    font-size: clamp(17px, 2vw, 20px);
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.3;
+  }
+
+  .stage-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .spec-pill {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink);
+    background: color-mix(in srgb, var(--line) 42%, var(--card));
+    border: 1px solid var(--line);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+
+  .stage-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: 18px;
+    align-items: start;
+  }
+
+  .lab-pane,
+  .battle-pane {
+    min-width: 0;
+    display: grid;
+    gap: 12px;
+  }
+
+  /* Interactive Canvas Frame (Dark Arcade Viewport) */
+  .canvas-frame {
+    background: #0b1219;
+    border: 1px solid #26394c;
+    border-radius: 12px;
+    overflow: hidden;
+    display: grid;
+  }
+
+  .canvas-hud {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: #101b26;
+    border-bottom: 1px solid #203244;
+    font-size: 12px;
+    color: #dbeafe;
+  }
+
+  .hud-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: #fb923c;
+    box-shadow: 0 0 8px #fb923c;
+    flex: none;
+  }
+
+  .hud-readout {
+    flex: 1 1 160px;
+    min-width: 0;
+    font-weight: 600;
+    color: #f1f5f9;
+  }
+
+  .hud-metrics {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11.5px;
+    color: #fcd34d;
+    white-space: nowrap;
+  }
+
+  .maze-canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 640 / 400;
+    cursor: crosshair;
+    touch-action: manipulation;
+  }
+
+  .canvas-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 12px;
+    background: #0f1923;
+    border-top: 1px solid #203244;
+  }
+
+  .action-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 12px;
+    border-radius: 7px;
+    font-size: 12.5px;
+    font-weight: 650;
+    color: #e2e8f0;
+    background: #1b2b3b;
+    border: 1px solid #35506b;
+    transition:
+      background-color 140ms ease,
+      border-color 140ms ease,
+      transform 120ms ease;
+  }
+
+  .action-btn:hover {
+    background: #24394e;
+    border-color: #60a5fa;
+  }
+
+  .action-btn.primary {
+    color: #0b1219;
+    background: #fbbf24;
+    border-color: #f59e0b;
+  }
+
+  .action-btn.primary:hover {
+    background: #fcd34d;
+    border-color: #fbbf24;
+  }
+
+  .btn-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: #9a3412;
+  }
+
+  /* Evolution Chips + Glowing Code Badge */
+  .evo-block {
+    display: grid;
+    gap: 10px;
+  }
+
+  .evo-chips {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .evo-chip {
+    display: grid;
+    gap: 2px;
+    text-align: left;
+    padding: 9px 11px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--page) 65%, var(--card));
+    border: 1px solid var(--line);
+    color: var(--ink);
+    transition:
+      border-color 140ms ease,
+      background-color 140ms ease,
+      box-shadow 140ms ease;
+  }
+
+  .evo-chip:hover {
+    border-color: var(--focus);
+  }
+
+  .evo-chip.is-active {
+    background: #132236;
+    border-color: #38bdf8;
+    color: #f8fafc;
+    box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.45);
+  }
+
+  .chip-gen {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .evo-chip.is-active .chip-gen {
+    color: #7dd3fc;
+  }
+
+  .chip-name {
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .code-badge {
+    background: #0d1621;
+    border: 1px solid #264059;
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: grid;
+    gap: 6px;
+    box-shadow: inset 0 1px 0 rgba(125, 211, 252, 0.14);
+  }
+
+  .code-badge-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 12px;
+    font-size: 11.5px;
+  }
+
+  .code-tag {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-weight: 700;
+    color: #7dd3fc;
+  }
+
+  .code-guard {
+    color: #cbd5e1;
+    font-weight: 600;
+  }
+
+  .code-line {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12.5px;
+    color: #fef08a;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+
+  /* Right Battle Gallery */
+  .battle-frame {
+    position: relative;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #0a1016;
+    border: 1px solid var(--line);
+  }
+
+  .battle-frame img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .shot-pill {
+    position: absolute;
+    left: 10px;
+    top: 10px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #f8fafc;
+    background: rgba(10, 18, 28, 0.84);
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    padding: 4px 9px;
+    border-radius: 999px;
+    backdrop-filter: blur(6px);
+  }
+
+  .telemetry-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .t-cell {
+    background: color-mix(in srgb, var(--page) 60%, var(--card));
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 9px 10px;
+    display: grid;
+    gap: 2px;
+  }
+
+  .t-label {
+    font-size: 11.5px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .t-val {
+    font-size: 14px;
+    font-weight: 750;
+    color: var(--ink);
+  }
+
+  .t-val.accent {
+    color: #b45309;
+  }
+
+  :global([data-theme='dark']) .t-val.accent {
+    color: #fbbf24;
+  }
+
+  .battle-caption {
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  .battle-caption code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    color: var(--ink);
+    background: color-mix(in srgb, var(--line) 48%, transparent);
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+
+  @media (max-width: 900px) {
+    .stage-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 520px) {
+    .evo-chips {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .action-btn,
+    .evo-chip {
+      transition: none;
+    }
+  }
+</style>

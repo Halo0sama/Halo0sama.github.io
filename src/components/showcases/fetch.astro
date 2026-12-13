@@ -1,0 +1,1013 @@
+---
+import type { Project } from '../../data/projects'
+
+interface Props {
+  p: Project
+}
+
+const { p } = Astro.props
+---
+
+<section
+  class="container bespoke-stage"
+  data-showcase="fetch"
+  aria-label={`${p.title} 交互式域名路由交换台与自动回退演示`}
+>
+  <div class="stage-shell">
+    <header class="stage-head">
+      <div class="stage-title-group">
+        <span class="stage-kicker">ROUTING SWITCHBOARD</span>
+        <h2 class="stage-title">按域名规则分流 · 异常自动回退轨道</h2>
+      </div>
+      <div class="stage-badges">
+        <span class="spec-pill">0 第三方依赖</span>
+        <span class="spec-pill">Node ≥24.9 原生</span>
+      </div>
+    </header>
+
+    <!-- Clickable Sample URL Pills -->
+    <div class="url-bar" role="tablist" aria-label="选择示例 URL 触发路由分组">
+      <button
+        type="button"
+        class="url-pill is-active"
+        role="tab"
+        aria-selected="true"
+        data-route="github"
+      >
+        <span class="pill-dot dot-local" aria-hidden="true"></span>
+        <span class="pill-url">github.com/repo</span>
+        <span class="pill-tag">精确 · 本地</span>
+      </button>
+
+      <button type="button" class="url-pill" role="tab" aria-selected="false" data-route="docs">
+        <span class="pill-dot dot-local" aria-hidden="true"></span>
+        <span class="pill-url">docs.rs/crate</span>
+        <span class="pill-tag">通配 · 本地</span>
+      </button>
+
+      <button type="button" class="url-pill" role="tab" aria-selected="false" data-route="paywall">
+        <span class="pill-dot dot-cloud" aria-hidden="true"></span>
+        <span class="pill-url">paywall-news.example</span>
+        <span class="pill-tag">正则 · 云端 MD</span>
+      </button>
+
+      <button type="button" class="url-pill" role="tab" aria-selected="false" data-route="timeout">
+        <span class="pill-dot dot-fallback" aria-hidden="true"></span>
+        <span class="pill-url">timeout-site.test</span>
+        <span class="pill-tag">超时 · 自动回退</span>
+      </button>
+    </div>
+
+    <!-- Interactive SVG Switchboard -->
+    <div class="board-frame">
+      <svg
+        class="switchboard-svg"
+        viewBox="0 0 880 276"
+        role="img"
+        aria-label="域名规则引擎交换台拓扑图：请求 URL 经精确、通配、正则规则路由至免费本机代理或 DeepSeek Markdown API，异常时经回退轨切换"
+      >
+        <defs>
+          <pattern id="fetch-grid" width="22" height="22" patternUnits="userSpaceOnUse">
+            <circle cx="1.5" cy="1.5" r="1" fill="var(--sb-dot)" />
+          </pattern>
+          <filter id="fetch-glow" x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="3.5" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+
+        <!-- Blueprint Background -->
+        <rect width="880" height="276" fill="var(--sb-bg)" />
+        <rect width="880" height="276" fill="url(#fetch-grid)" />
+
+        <!-- Passive Base Rails -->
+        <g fill="none" stroke="var(--sb-rail-idle)" stroke-width="2.5" stroke-linecap="round">
+          <path d="M 198 138 C 234 138, 234 86, 270 86 L 500 86 C 556 86, 556 63, 612 63" />
+          <path d="M 198 138 L 500 138 C 556 138, 556 63, 612 63" />
+          <path d="M 198 138 C 234 138, 234 190, 270 190 L 500 190 C 556 190, 556 213, 612 213" />
+          <path d="M 500 86 C 558 86, 558 213, 612 213" stroke-dasharray="5 6" />
+        </g>
+
+        <!-- Fallback Bridge Rail (DeepSeek -> Local) -->
+        <g class="fallback-rail-group" data-el="fallback-group">
+          <path
+            class="fallback-base"
+            d="M 736 174 L 736 102"
+            fill="none"
+            stroke="var(--sb-rail-idle)"
+            stroke-width="3"
+            stroke-dasharray="6 5"
+          />
+          <path
+            class="fallback-active"
+            data-path="fallback-leg"
+            d="M 736 174 L 736 102"
+            fill="none"
+            stroke="var(--sb-amber)"
+            stroke-width="3.5"
+            stroke-linecap="round"
+            opacity="0"
+          />
+          <!-- Upward Arrowhead -->
+          <polygon
+            class="fallback-arrow"
+            points="736,97 729,109 743,109"
+            fill="var(--sb-rail-idle)"
+          />
+          <!-- Fallback Pill -->
+          <rect
+            x="644"
+            y="124"
+            width="184"
+            height="28"
+            rx="14"
+            fill="var(--sb-node-bg)"
+            stroke="var(--sb-rail-idle)"
+            stroke-width="1.5"
+            class="fallback-pill-box"
+          />
+          <text
+            x="736"
+            y="142"
+            text-anchor="middle"
+            font-size="11.5"
+            font-weight="700"
+            fill="var(--sb-muted)"
+            class="fallback-pill-text"
+            data-el="fallback-label"
+          >
+            AUTO-FALLBACK 切换轨
+          </text>
+        </g>
+
+        <!-- Active Illuminated Primary Route Path -->
+        <path
+          data-el="active-path"
+          d="M 198 138 C 234 138, 234 86, 270 86 L 500 86 C 556 86, 556 63, 612 63"
+          fill="none"
+          stroke="var(--sb-local)"
+          stroke-width="3.5"
+          stroke-linecap="round"
+        />
+
+        <!-- Stage 1: Incoming Request Node -->
+        <g class="node-box">
+          <rect
+            x="20"
+            y="92"
+            width="178"
+            height="92"
+            rx="12"
+            fill="var(--sb-node-bg)"
+            stroke="var(--sb-node-border)"
+            stroke-width="1.8"
+          />
+          <text
+            x="36"
+            y="117"
+            font-size="11"
+            font-weight="700"
+            fill="var(--sb-muted)"
+            letter-spacing="0.06em"
+          >
+            INCOMING FETCH
+          </text>
+          <text
+            x="36"
+            y="144"
+            font-size="13"
+            font-weight="750"
+            fill="var(--sb-ink)"
+            font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
+            data-el="svg-url"
+          >
+            github.com/repo
+          </text>
+          <text x="36" y="168" font-size="11" fill="var(--sb-muted)" data-el="svg-scheme">
+            AbortSignal · 同源护栏
+          </text>
+          <circle cx="198" cy="138" r="5" fill="var(--sb-ink)" />
+        </g>
+
+        <!-- Stage 2: Rule Engine Switchboard -->
+        <g class="node-box">
+          <rect
+            x="270"
+            y="34"
+            width="230"
+            height="208"
+            rx="14"
+            fill="var(--sb-node-bg)"
+            stroke="var(--sb-node-border)"
+            stroke-width="1.8"
+          />
+          <text
+            x="288"
+            y="58"
+            font-size="11"
+            font-weight="750"
+            fill="var(--sb-muted)"
+            letter-spacing="0.06em"
+          >
+            RULE ENGINE · 缓存编译
+          </text>
+
+          <!-- Rule Row: Exact -->
+          <g class="rule-row is-hit" data-rule-row="exact">
+            <rect x="284" y="68" width="202" height="36" rx="8" class="rule-bg" />
+            <circle cx="300" cy="86" r="4.5" class="rule-led" />
+            <text x="314" y="90" font-size="12.5" font-weight="700" class="rule-name">
+              精确 Exact
+            </text>
+            <text
+              x="476"
+              y="90"
+              text-anchor="end"
+              font-size="11"
+              font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
+              class="rule-expr"
+              data-el="expr-exact"
+            >
+              github.com
+            </text>
+          </g>
+
+          <!-- Rule Row: Wildcard -->
+          <g class="rule-row" data-rule-row="wildcard">
+            <rect x="284" y="120" width="202" height="36" rx="8" class="rule-bg" />
+            <circle cx="300" cy="138" r="4.5" class="rule-led" />
+            <text x="314" y="142" font-size="12.5" font-weight="700" class="rule-name">
+              通配 Wildcard
+            </text>
+            <text
+              x="476"
+              y="142"
+              text-anchor="end"
+              font-size="11"
+              font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
+              class="rule-expr"
+            >
+              *.rs
+            </text>
+          </g>
+
+          <!-- Rule Row: Regex -->
+          <g class="rule-row" data-rule-row="regex">
+            <rect x="284" y="172" width="202" height="36" rx="8" class="rule-bg" />
+            <circle cx="300" cy="190" r="4.5" class="rule-led" />
+            <text x="314" y="194" font-size="12.5" font-weight="700" class="rule-name">
+              正则 Regex
+            </text>
+            <text
+              x="476"
+              y="194"
+              text-anchor="end"
+              font-size="11"
+              font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
+              class="rule-expr"
+            >
+              /^paywall-/
+            </text>
+          </g>
+
+          <text x="288" y="229" font-size="10.5" fill="var(--sb-muted)">
+            按序首条命中 · 非法正则安全降级
+          </text>
+        </g>
+
+        <!-- Stage 3A: Local Backend -->
+        <g class="backend-box is-active" data-backend="local">
+          <rect x="612" y="24" width="248" height="78" rx="12" class="backend-rect" />
+          <circle cx="612" cy="63" r="5" class="backend-port" />
+          <text x="630" y="51" font-size="14" font-weight="750" class="backend-title">
+            免费本机代理 (local)
+          </text>
+          <text x="630" y="72" font-size="11.5" class="backend-sub">
+            ¥0 计费 · 5MB / 100K 流式截断
+          </text>
+          <text
+            x="630"
+            y="90"
+            font-size="11"
+            font-weight="700"
+            font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
+            class="backend-status"
+            data-el="local-status"
+          >
+            ● 200 OK · 118 ms
+          </text>
+        </g>
+
+        <!-- Stage 3B: DeepSeek Markdown API -->
+        <g class="backend-box" data-backend="deepseek">
+          <rect x="612" y="174" width="248" height="78" rx="12" class="backend-rect" />
+          <circle cx="612" cy="213" r="5" class="backend-port" />
+          <text x="630" y="201" font-size="14" font-weight="750" class="backend-title">
+            DeepSeek Markdown API
+          </text>
+          <text x="630" y="222" font-size="11.5" class="backend-sub">
+            洁净 Markdown · 多级鉴权
+          </text>
+          <text
+            x="630"
+            y="240"
+            font-size="11"
+            font-weight="700"
+            font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
+            class="backend-status"
+            data-el="cloud-status"
+          >
+            ○ STANDBY
+          </text>
+        </g>
+
+        <!-- Animated Data Packet -->
+        <g data-el="packet" filter="url(#fetch-glow)" opacity="0">
+          <circle
+            cx="198"
+            cy="138"
+            r="9"
+            fill="var(--sb-local)"
+            fill-opacity="0.28"
+            data-el="packet-halo"
+          />
+          <circle
+            cx="198"
+            cy="138"
+            r="5"
+            fill="var(--sb-local)"
+            stroke="#ffffff"
+            stroke-width="1.8"
+            data-el="packet-core"
+          />
+        </g>
+      </svg>
+    </div>
+
+    <!-- Compact JSONL Telemetry Footer -->
+    <div class="telemetry-bar" aria-live="polite">
+      <div class="tel-item">
+        <span class="tel-k">命中规则</span>
+        <code class="tel-v" data-tel-rule>
+          exact: github.com
+        </code>
+      </div>
+      <div class="tel-item">
+        <span class="tel-k">执行路径</span>
+        <strong class="tel-v" data-tel-route>
+          local (免费本机代理)
+        </strong>
+      </div>
+      <div class="tel-item">
+        <span class="tel-k">实时延迟</span>
+        <code class="tel-v" data-tel-latency>
+          118 ms · ¥0
+        </code>
+      </div>
+      <div class="tel-item tel-action">
+        <button type="button" class="replay-btn" data-replay-btn>
+          重放路由包
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  type RouteId = 'github' | 'docs' | 'paywall' | 'timeout'
+
+  interface RouteConfig {
+    url: string
+    ruleType: 'exact' | 'wildcard' | 'regex'
+    exactExpr: string
+    pathD: string
+    primary: 'local' | 'deepseek'
+    fallback: boolean
+    ruleText: string
+    routeText: string
+    latencyText: string
+    localStatus: string
+    cloudStatus: string
+    colorVar: string
+  }
+
+  const ROUTES: Record<RouteId, RouteConfig> = {
+    github: {
+      url: 'github.com/repo',
+      ruleType: 'exact',
+      exactExpr: 'github.com',
+      pathD: 'M 198 138 C 234 138, 234 86, 270 86 L 500 86 C 556 86, 556 63, 612 63',
+      primary: 'local',
+      fallback: false,
+      ruleText: 'exact: github.com',
+      routeText: 'local (免费本机代理)',
+      latencyText: '118 ms · ¥0',
+      localStatus: '● 200 OK · 118 ms',
+      cloudStatus: '○ STANDBY',
+      colorVar: 'var(--sb-local)',
+    },
+    docs: {
+      url: 'docs.rs/crate',
+      ruleType: 'wildcard',
+      exactExpr: 'github.com',
+      pathD: 'M 198 138 L 500 138 C 556 138, 556 63, 612 63',
+      primary: 'local',
+      fallback: false,
+      ruleText: 'wildcard: *.rs',
+      routeText: 'local (继承 Harness 代理)',
+      latencyText: '164 ms · ¥0',
+      localStatus: '● 200 OK · 164 ms',
+      cloudStatus: '○ STANDBY',
+      colorVar: 'var(--sb-local)',
+    },
+    paywall: {
+      url: 'paywall-news.example',
+      ruleType: 'regex',
+      exactExpr: 'github.com',
+      pathD: 'M 198 138 C 234 138, 234 190, 270 190 L 500 190 C 556 190, 556 213, 612 213',
+      primary: 'deepseek',
+      fallback: false,
+      ruleText: 'regex: /^paywall-.*\\.example$/',
+      routeText: 'DeepSeek Markdown API',
+      latencyText: '412 ms · 洁净 MD',
+      localStatus: '○ STANDBY',
+      cloudStatus: '● 200 OK · 412 ms',
+      colorVar: 'var(--sb-cloud)',
+    },
+    timeout: {
+      url: 'timeout-site.test',
+      ruleType: 'exact',
+      exactExpr: 'timeout-site.test',
+      pathD: 'M 198 138 C 234 138, 234 86, 270 86 L 500 86 C 558 86, 558 213, 612 213',
+      primary: 'deepseek',
+      fallback: true,
+      ruleText: 'exact: timeout-site.test',
+      routeText: 'deepseek (504) ➔ local 回退成功',
+      latencyText: '1,240 ms ➔ 186 ms',
+      localStatus: '● FALLBACK 200 · 186 ms',
+      cloudStatus: '✕ 504 TIMEOUT · 1,240 ms',
+      colorVar: 'var(--sb-amber)',
+    },
+  }
+
+  function initFetchSwitchboard(root: HTMLElement) {
+    const pills = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-route]'))
+    const replayBtn = root.querySelector('[data-replay-btn]')
+
+    const activePath = root.querySelector<SVGPathElement>('[data-el="active-path"]')
+    const fallbackLeg = root.querySelector<SVGPathElement>('[data-path="fallback-leg"]')
+    const fallbackGroup = root.querySelector<SVGGElement>('[data-el="fallback-group"]')
+    const fallbackLabel = root.querySelector('[data-el="fallback-label"]')
+
+    const svgUrl = root.querySelector('[data-el="svg-url"]')
+    const exprExact = root.querySelector('[data-el="expr-exact"]')
+    const localStatus = root.querySelector('[data-el="local-status"]')
+    const cloudStatus = root.querySelector('[data-el="cloud-status"]')
+
+    const packet = root.querySelector<SVGGElement>('[data-el="packet"]')
+    const packetHalo = root.querySelector<SVGCircleElement>('[data-el="packet-halo"]')
+    const packetCore = root.querySelector<SVGCircleElement>('[data-el="packet-core"]')
+
+    const ruleRows = Array.from(root.querySelectorAll<SVGGElement>('[data-rule-row]'))
+    const localBox = root.querySelector<SVGGElement>('[data-backend="local"]')
+    const cloudBox = root.querySelector<SVGGElement>('[data-backend="deepseek"]')
+
+    const telRule = root.querySelector('[data-tel-rule]')
+    const telRoute = root.querySelector('[data-tel-route]')
+    const telLatency = root.querySelector('[data-tel-latency]')
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    let currentRoute: RouteId = 'github'
+    let rafId = 0
+
+    function setPacketPos(x: number, y: number, color: string) {
+      if (!packet || !packetHalo || !packetCore) return
+      packet.setAttribute('opacity', '1')
+      packetHalo.setAttribute('cx', String(x))
+      packetHalo.setAttribute('cy', String(y))
+      packetHalo.setAttribute('fill', color)
+      packetCore.setAttribute('cx', String(x))
+      packetCore.setAttribute('cy', String(y))
+      packetCore.setAttribute('fill', color)
+    }
+
+    function runRoute(id: RouteId) {
+      currentRoute = id
+      const cfg = ROUTES[id]
+      cancelAnimationFrame(rafId)
+
+      pills.forEach((btn) => {
+        const active = btn.dataset.route === id
+        btn.classList.toggle('is-active', active)
+        btn.setAttribute('aria-selected', String(active))
+      })
+
+      ruleRows.forEach((row) => {
+        row.classList.toggle('is-hit', row.dataset.ruleRow === cfg.ruleType)
+      })
+
+      if (svgUrl) svgUrl.textContent = cfg.url
+      if (exprExact) exprExact.textContent = cfg.exactExpr
+      if (telRule) telRule.textContent = cfg.ruleText
+      if (telRoute) telRoute.textContent = cfg.routeText
+      if (telLatency) telLatency.textContent = cfg.latencyText
+
+      if (activePath) {
+        activePath.setAttribute('d', cfg.pathD)
+        activePath.setAttribute('stroke', cfg.colorVar)
+      }
+
+      // Reset backend states before packet lands
+      localBox?.classList.remove('is-active', 'is-error')
+      cloudBox?.classList.remove('is-active', 'is-error')
+      fallbackGroup?.classList.remove('is-triggered')
+      if (fallbackLeg) fallbackLeg.setAttribute('opacity', '0')
+      if (fallbackLabel) fallbackLabel.textContent = 'AUTO-FALLBACK 切换轨'
+
+      if (reducedMotion || !activePath || !fallbackLeg) {
+        if (cfg.fallback) {
+          cloudBox?.classList.add('is-error')
+          localBox?.classList.add('is-active')
+          fallbackGroup?.classList.add('is-triggered')
+          if (fallbackLeg) fallbackLeg.setAttribute('opacity', '1')
+          if (fallbackLabel) fallbackLabel.textContent = '504 超时 · 已自动回退'
+        } else if (cfg.primary === 'local') {
+          localBox?.classList.add('is-active')
+        } else {
+          cloudBox?.classList.add('is-active')
+        }
+        if (localStatus) localStatus.textContent = cfg.localStatus
+        if (cloudStatus) cloudStatus.textContent = cfg.cloudStatus
+        packet?.setAttribute('opacity', '0')
+        return
+      }
+
+      // Live animated packet across switchboard
+      if (localStatus) localStatus.textContent = '… ROUTING'
+      if (cloudStatus) cloudStatus.textContent = '… ROUTING'
+
+      const leg1Len = activePath.getTotalLength()
+      const leg2Len = fallbackLeg.getTotalLength()
+      const leg1Ms = 680
+      const pauseMs = 260
+      const leg2Ms = 460
+      const startTime = performance.now()
+
+      const tick = (now: number) => {
+        const elapsed = now - startTime
+
+        if (elapsed <= leg1Ms) {
+          const t = elapsed / leg1Ms
+          const ease = 1 - Math.pow(1 - t, 3)
+          const pt = activePath.getPointAtLength(ease * leg1Len)
+          const col = cfg.primary === 'local' ? 'var(--sb-local)' : 'var(--sb-cloud)'
+          setPacketPos(pt.x, pt.y, col)
+          rafId = requestAnimationFrame(tick)
+          return
+        }
+
+        if (!cfg.fallback) {
+          if (cfg.primary === 'local') localBox?.classList.add('is-active')
+          else cloudBox?.classList.add('is-active')
+          if (localStatus) localStatus.textContent = cfg.localStatus
+          if (cloudStatus) cloudStatus.textContent = cfg.cloudStatus
+          packet?.setAttribute('opacity', '0')
+          return
+        }
+
+        // Fallback scenario: flash 504 timeout on DeepSeek, then climb fallback rail to Local
+        cloudBox?.classList.add('is-error')
+        fallbackGroup?.classList.add('is-triggered')
+        fallbackLeg.setAttribute('opacity', '1')
+        if (cloudStatus) cloudStatus.textContent = cfg.cloudStatus
+        if (fallbackLabel) fallbackLabel.textContent = '504 超时 · 自动切换本机'
+
+        if (elapsed <= leg1Ms + pauseMs) {
+          setPacketPos(612, 213, 'var(--sb-amber)')
+          rafId = requestAnimationFrame(tick)
+          return
+        }
+
+        const leg2Elapsed = elapsed - leg1Ms - pauseMs
+        if (leg2Elapsed <= leg2Ms) {
+          const t = leg2Elapsed / leg2Ms
+          const ease = 1 - Math.pow(1 - t, 2)
+          const pt = fallbackLeg.getPointAtLength(ease * leg2Len)
+          setPacketPos(pt.x, pt.y, 'var(--sb-amber)')
+          rafId = requestAnimationFrame(tick)
+          return
+        }
+
+        localBox?.classList.add('is-active')
+        if (localStatus) localStatus.textContent = cfg.localStatus
+        if (fallbackLabel) fallbackLabel.textContent = 'FALLBACK OK · JSONL 已落盘'
+        packet?.setAttribute('opacity', '0')
+      }
+
+      rafId = requestAnimationFrame(tick)
+    }
+
+    pills.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = (btn.dataset.route ?? 'github') as RouteId
+        runRoute(id)
+      })
+    })
+
+    replayBtn?.addEventListener('click', () => runRoute(currentRoute))
+
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        cancelAnimationFrame(rafId)
+      },
+      { once: true },
+    )
+
+    runRoute('github')
+  }
+
+  document
+    .querySelectorAll<HTMLElement>('[data-showcase="fetch"]')
+    .forEach((el) => initFetchSwitchboard(el))
+</script>
+
+<style>
+  .bespoke-stage {
+    margin-block: 28px 10px;
+    --sb-bg: #f4f8ff;
+    --sb-dot: #cbd8ec;
+    --sb-node-bg: #ffffff;
+    --sb-node-border: #9db4d4;
+    --sb-rail-idle: #b7c8e0;
+    --sb-ink: #132544;
+    --sb-muted: #4b5f7f;
+    --sb-local: #047857;
+    --sb-cloud: #1d4ed8;
+    --sb-amber: #b45309;
+    --sb-danger: #b91c1c;
+    --sb-rule-bg: #eef4fc;
+    --sb-rule-hit-bg: #dbeafe;
+  }
+
+  :global([data-theme='dark']) .bespoke-stage {
+    --sb-bg: #0c1524;
+    --sb-dot: #1f3352;
+    --sb-node-bg: #132136;
+    --sb-node-border: #334e75;
+    --sb-rail-idle: #2d4365;
+    --sb-ink: #eef5ff;
+    --sb-muted: #a6bad8;
+    --sb-local: #34d399;
+    --sb-cloud: #60a5fa;
+    --sb-amber: #fbbf24;
+    --sb-danger: #f87171;
+    --sb-rule-bg: #182942;
+    --sb-rule-hit-bg: #1e3a5f;
+  }
+
+  .stage-shell {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: clamp(16px, 2.4vw, 24px);
+    box-shadow: 0 12px 30px color-mix(in srgb, var(--shadow) 34%, transparent);
+    display: grid;
+    gap: 16px;
+    max-width: 100%;
+    overflow: hidden;
+  }
+
+  .stage-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+  }
+
+  .stage-title-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 12px;
+    min-width: 0;
+  }
+
+  .stage-kicker {
+    font-family: var(--pixel);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    padding: 3px 8px;
+    border-radius: 4px;
+    color: #1e40af;
+    background: #dbeafe;
+    border: 1px solid #93c5fd;
+  }
+
+  :global([data-theme='dark']) .stage-kicker {
+    color: #bfdbfe;
+    background: rgba(37, 99, 235, 0.24);
+    border-color: rgba(96, 165, 250, 0.45);
+  }
+
+  .stage-title {
+    font-size: clamp(17px, 2vw, 20px);
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.3;
+  }
+
+  .stage-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .spec-pill {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink);
+    background: color-mix(in srgb, var(--line) 42%, var(--card));
+    border: 1px solid var(--line);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+
+  /* Sample URL Pills */
+  .url-bar {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .url-pill {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    column-gap: 8px;
+    row-gap: 2px;
+    align-items: center;
+    text-align: left;
+    padding: 9px 11px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--page) 68%, var(--card));
+    border: 1px solid var(--line);
+    color: var(--ink);
+    transition:
+      border-color 140ms ease,
+      background-color 140ms ease,
+      box-shadow 140ms ease;
+  }
+
+  .url-pill:hover {
+    border-color: var(--focus);
+  }
+
+  .url-pill.is-active {
+    background: var(--sb-rule-hit-bg);
+    border-color: var(--sb-cloud);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--sb-cloud) 45%, transparent);
+  }
+
+  .pill-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    grid-row: 1 / span 2;
+  }
+
+  .dot-local {
+    background: var(--sb-local);
+  }
+  .dot-cloud {
+    background: var(--sb-cloud);
+  }
+  .dot-fallback {
+    background: var(--sb-amber);
+  }
+
+  .pill-url {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .pill-tag {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  /* SVG Switchboard Board */
+  .board-frame {
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: var(--sb-bg);
+  }
+
+  .switchboard-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .rule-bg {
+    fill: var(--sb-rule-bg);
+    stroke: var(--sb-rail-idle);
+    stroke-width: 1.2;
+    transition:
+      fill 150ms ease,
+      stroke 150ms ease;
+  }
+
+  .rule-led {
+    fill: var(--sb-rail-idle);
+  }
+
+  .rule-name {
+    fill: var(--sb-ink);
+  }
+
+  .rule-expr {
+    fill: var(--sb-muted);
+  }
+
+  .rule-row.is-hit .rule-bg {
+    fill: var(--sb-rule-hit-bg);
+    stroke: var(--sb-cloud);
+    stroke-width: 1.8;
+  }
+
+  .rule-row.is-hit .rule-led {
+    fill: var(--sb-cloud);
+  }
+
+  .rule-row.is-hit .rule-expr {
+    fill: var(--sb-ink);
+    font-weight: 700;
+  }
+
+  /* Backend Boxes */
+  .backend-rect {
+    fill: var(--sb-node-bg);
+    stroke: var(--sb-node-border);
+    stroke-width: 1.8;
+    transition:
+      stroke 160ms ease,
+      fill 160ms ease;
+  }
+
+  .backend-port {
+    fill: var(--sb-node-border);
+  }
+
+  .backend-title {
+    fill: var(--sb-ink);
+  }
+
+  .backend-sub {
+    fill: var(--sb-muted);
+  }
+
+  .backend-status {
+    fill: var(--sb-muted);
+  }
+
+  [data-backend='local'].is-active .backend-rect {
+    stroke: var(--sb-local);
+    stroke-width: 2.5;
+  }
+
+  [data-backend='local'].is-active .backend-port,
+  [data-backend='local'].is-active .backend-status {
+    fill: var(--sb-local);
+  }
+
+  [data-backend='deepseek'].is-active .backend-rect {
+    stroke: var(--sb-cloud);
+    stroke-width: 2.5;
+  }
+
+  [data-backend='deepseek'].is-active .backend-port,
+  [data-backend='deepseek'].is-active .backend-status {
+    fill: var(--sb-cloud);
+  }
+
+  [data-backend='deepseek'].is-error .backend-rect {
+    stroke: var(--sb-danger);
+    stroke-width: 2.5;
+  }
+
+  [data-backend='deepseek'].is-error .backend-port,
+  [data-backend='deepseek'].is-error .backend-status {
+    fill: var(--sb-danger);
+  }
+
+  .fallback-rail-group.is-triggered .fallback-arrow {
+    fill: var(--sb-amber);
+  }
+
+  .fallback-rail-group.is-triggered .fallback-pill-box {
+    stroke: var(--sb-amber);
+    stroke-width: 1.8;
+  }
+
+  .fallback-rail-group.is-triggered .fallback-pill-text {
+    fill: var(--sb-amber);
+  }
+
+  /* Bottom Telemetry Bar */
+  .telemetry-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.3fr) minmax(0, 0.9fr) auto;
+    gap: 10px 14px;
+    align-items: center;
+    padding: 11px 14px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--page) 70%, var(--card));
+    border: 1px solid var(--line);
+  }
+
+  .tel-item {
+    min-width: 0;
+    display: grid;
+    gap: 2px;
+  }
+
+  .tel-k {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .tel-v {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+
+  code.tel-v {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  .tel-action {
+    justify-self: end;
+  }
+
+  .replay-btn {
+    padding: 7px 12px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink);
+    background: var(--card);
+    border: 1px solid var(--border);
+    white-space: nowrap;
+    transition:
+      background-color 140ms ease,
+      border-color 140ms ease;
+  }
+
+  .replay-btn:hover {
+    border-color: var(--focus);
+    background: color-mix(in srgb, var(--focus) 12%, var(--card));
+  }
+
+  @media (max-width: 900px) {
+    .url-bar {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .telemetry-bar {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .tel-action {
+      justify-self: start;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .url-bar,
+    .telemetry-bar {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .url-pill,
+    .rule-bg,
+    .backend-rect,
+    .replay-btn {
+      transition: none;
+    }
+  }
+</style>

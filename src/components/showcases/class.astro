@@ -1,0 +1,1167 @@
+---
+import type { Project } from '../../data/projects'
+
+interface Props {
+  p: Project
+}
+
+const { p } = Astro.props
+---
+
+<section
+  class="container bespoke-stage class-stage"
+  data-showcase={p.id}
+  aria-label="学习通小助手交互演示：新粗野主义课程工作台与四端同核架构"
+>
+  <header class="stage-head">
+    <div class="stage-title-group">
+      <span class="stage-kicker">INTERACTIVE STAGE · NEO-BRUTALISM</span>
+      <h2>多端课程工作台与单核架构</h2>
+    </div>
+    <div class="stage-badges">
+      <span class="sync-pill">
+        <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true">
+          <path
+            d="M16 10a6 6 0 1 1-1.7-4.2M16 3.8v3h-3"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          ></path>
+        </svg>
+        纯 HTTP 并发 · 热态 4.0s
+      </span>
+      <span class="meta-pill">7 页看板 · 只读优先</span>
+    </div>
+  </header>
+
+  <!-- Authentic 3px hard-bordered Neo-Brutalist Workbench -->
+  <div class="nb-workbench" data-wb-theme="day">
+    <div class="nb-topbar">
+      <div class="nb-brand">
+        <span class="nb-logo" aria-hidden="true">
+          <svg viewBox="0 0 22 22" width="18" height="18">
+            <rect
+              x="2.5"
+              y="3.5"
+              width="17"
+              height="15"
+              rx="2"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.4"
+            ></rect>
+            <path d="M2.5 8.5h17M8 3.5v15" stroke="currentColor" stroke-width="2.2"></path>
+          </svg>
+        </span>
+        <div>
+          <strong class="nb-title">学习通课程工作台</strong>
+          <span class="nb-ver">v2.7.5 · 3px 硬框设计</span>
+        </div>
+      </div>
+
+      <div class="nb-theme-switch" role="group" aria-label="工作台配色预览切换">
+        <button type="button" class="theme-opt is-active" data-set-theme="day" aria-pressed="true">
+          <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true">
+            <circle
+              cx="10"
+              cy="10"
+              r="3.6"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            ></circle>
+            <path
+              d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M15.3 4.7l-1.4 1.4M6.1 13.9l-1.4 1.4"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linecap="round"
+            ></path>
+          </svg>
+          日间
+        </button>
+        <button type="button" class="theme-opt" data-set-theme="ink-night" aria-pressed="false">
+          <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true">
+            <path
+              d="M15.5 12.6A6 6 0 0 1 7.4 4.5a6.2 6.2 0 1 0 8.1 8.1Z"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linejoin="round"
+            ></path>
+          </svg>
+          墨蓝夜色
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="nb-tabs" role="tablist" aria-label="工作台视图">
+      <button
+        type="button"
+        class="nb-tab is-active"
+        role="tab"
+        aria-selected="true"
+        data-tab="calendar"
+      >
+        <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true">
+          <rect
+            x="3"
+            y="4.5"
+            width="14"
+            height="12.5"
+            rx="1.5"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          ></rect>
+          <path
+            d="M3 8.5h14M7 2.8v3M13 2.8v3"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          ></path>
+        </svg>
+        本周日历
+      </button>
+      <button type="button" class="nb-tab" role="tab" aria-selected="false" data-tab="homework">
+        <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true">
+          <path
+            d="M4.5 3.5h11v13h-11z"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linejoin="round"
+          ></path>
+          <path
+            d="M7.5 7.5h5M7.5 10.8h5M7.5 14h3"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          ></path>
+        </svg>
+        作业截止
+        <span class="nb-badge-num" data-pending-count>
+          2
+        </span>
+      </button>
+      <button type="button" class="nb-tab" role="tab" aria-selected="false" data-tab="tree">
+        <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true">
+          <path
+            d="M3 5a1.5 1.5 0 0 1 1.5-1.5h3.8l1.4 1.8h5.8A1.5 1.5 0 0 1 17 6.8v7.7a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 3 14.5V5Z"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linejoin="round"
+          ></path>
+        </svg>
+        资料树
+      </button>
+    </div>
+
+    <!-- Tab Panel 1: Weekly Calendar -->
+    <div class="nb-panel" data-tab-panel="calendar" role="tabpanel">
+      <div class="cal-days" role="group" aria-label="选择星期查看日程">
+        <button type="button" class="day-card" data-day="0" aria-pressed="false">
+          <span class="day-wk">周一</span>
+          <span class="day-num">14</span>
+          <span class="day-pill c-blue">操作系统</span>
+        </button>
+        <button type="button" class="day-card is-selected" data-day="1" aria-pressed="true">
+          <span class="day-wk">周二 · 今日</span>
+          <span class="day-num">15</span>
+          <span class="day-pill c-coral">实验截止</span>
+        </button>
+        <button type="button" class="day-card" data-day="2" aria-pressed="false">
+          <span class="day-wk">周三</span>
+          <span class="day-num">16</span>
+          <span class="day-pill c-yellow">编译原理</span>
+        </button>
+        <button type="button" class="day-card" data-day="3" aria-pressed="false">
+          <span class="day-wk">周四</span>
+          <span class="day-num">17</span>
+          <span class="day-pill c-mint">计网实验</span>
+        </button>
+        <button type="button" class="day-card" data-day="4" aria-pressed="false">
+          <span class="day-wk">周五</span>
+          <span class="day-num">18</span>
+          <span class="day-pill c-blue">软件工程</span>
+        </button>
+      </div>
+
+      <div class="day-detail" data-day-detail aria-live="polite">
+        <span class="detail-tag">今日聚焦</span>
+        <strong data-day-title>操作系统 · Lab 04 页表与缺页中断</strong>
+        <span class="detail-meta" data-day-meta>
+          18:00 截止 · 含 1 节 GPU 超分录播 + 2 份 PDF 讲义
+        </span>
+      </div>
+    </div>
+
+    <!-- Tab Panel 2: Homework Deadlines -->
+    <div class="nb-panel" data-tab-panel="homework" role="tabpanel" hidden>
+      <div class="hw-list">
+        <div class="hw-card is-urgent" data-hw="0">
+          <div class="hw-main">
+            <span class="hw-pill urgent">剩余 6h</span>
+            <strong>操作系统 · Lab 04 虚拟内存实验报告</strong>
+            <span class="hw-sub">自动补齐 openc 参数 · 支持补交状态追踪</span>
+          </div>
+          <button type="button" class="hw-check" data-hw-toggle="0" aria-pressed="false">
+            标记已交
+          </button>
+        </div>
+
+        <div class="hw-card" data-hw="1">
+          <div class="hw-main">
+            <span class="hw-pill soon">明天 23:59</span>
+            <strong>计算机网络 · TCP 拥塞控制抓包分析</strong>
+            <span class="hw-sub">附件 Wireshark 模板已入 512 MiB 预览缓存</span>
+          </div>
+          <button type="button" class="hw-check" data-hw-toggle="1" aria-pressed="false">
+            标记已交
+          </button>
+        </div>
+
+        <div class="hw-card is-done" data-hw="2">
+          <div class="hw-main">
+            <span class="hw-pill done">已提交 ✓</span>
+            <strong>编译原理 · LL(1) 语法分析器构造</strong>
+            <span class="hw-sub">得分 98 / 100 · 纯 HTTP 增量同步</span>
+          </div>
+          <span class="hw-done-tag">归档</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab Panel 3: Courseware Tree -->
+    <div class="nb-panel" data-tab-panel="tree" role="tabpanel" hidden>
+      <div class="tree-box">
+        <div class="tree-node">
+          <button type="button" class="tree-dir" data-dir="os" aria-expanded="true">
+            <span class="dir-caret" aria-hidden="true">
+              ▾
+            </span>
+            <strong>操作系统 / Ch04 内存管理</strong>
+            <span class="tree-chip">512 MiB LRU</span>
+          </button>
+          <div class="tree-children" data-dir-body="os">
+            <div class="tree-file">
+              <span class="file-ext ext-pdf">PDF</span>
+              <span class="file-name">01_多级页表与TLB快表.pdf</span>
+              <span class="file-meta">已缓存 · QuickLook</span>
+            </div>
+            <div class="tree-file">
+              <span class="file-ext ext-vid">MP4</span>
+              <span class="file-name">02_缺页异常实机演示_1080p.mp4</span>
+              <span class="file-meta">GPU 超分硬解</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="tree-node">
+          <button type="button" class="tree-dir" data-dir="net" aria-expanded="false">
+            <span class="dir-caret" aria-hidden="true">
+              ▸
+            </span>
+            <strong>计算机网络 / 实验指导书</strong>
+            <span class="tree-chip">2 项资料</span>
+          </button>
+          <div class="tree-children" data-dir-body="net" hidden>
+            <div class="tree-file">
+              <span class="file-ext ext-doc">DOC</span>
+              <span class="file-name">Wireshark_TCP_三次握手实验.docx</span>
+              <span class="file-meta">直链预览</span>
+            </div>
+            <div class="tree-file">
+              <span class="file-ext ext-pdf">PDF</span>
+              <span class="file-name">滑动窗口与拥塞控制图解.pdf</span>
+              <span class="file-meta">批量下载就绪</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4-Platform Single-Core Architecture Strip -->
+    <div class="arch-strip">
+      <div class="core-hub">
+        <span class="core-badge">WebView Shim 单核</span>
+        <span class="core-desc">
+          mobile-bridge 模拟 window.chrome + 同域 fetch · 数据层零改动跑四端
+        </span>
+      </div>
+
+      <div class="arch-wires" aria-hidden="true">
+        <svg viewBox="0 0 600 28" preserveAspectRatio="none" width="600" height="28">
+          <path
+            d="M300 0v14M75 14h450M75 14v14M225 14v14M375 14v14M525 14v14"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+          ></path>
+        </svg>
+      </div>
+
+      <div class="plat-grid" role="group" aria-label="四端架构节点">
+        <button type="button" class="plat-node is-active" data-plat="edge" aria-pressed="true">
+          <span class="plat-tag">BROWSER</span>
+          <strong>Edge MV3</strong>
+          <span class="plat-mini">DNR 跳转修正 · 30m 轮询</span>
+        </button>
+
+        <button type="button" class="plat-node" data-plat="android" aria-pressed="false">
+          <span class="plat-tag">JAVA SHELL</span>
+          <strong>Android Media3 GPU 超分</strong>
+          <span class="plat-mini">Lanczos 锐化 · 512 MiB LRU</span>
+        </button>
+
+        <button type="button" class="plat-node" data-plat="ios" aria-pressed="false">
+          <span class="plat-tag">SWIFT SHELL</span>
+          <strong>iOS Metal 超分</strong>
+          <span class="plat-mini">Core Image · prompt 同步桥</span>
+        </button>
+
+        <button type="button" class="plat-node" data-plat="mcp" aria-pressed="false">
+          <span class="plat-tag">LOOPBACK AI</span>
+          <strong>127.0.0.1 MCP</strong>
+          <span class="plat-mini">:18791 · 9 工具只读 RPC</span>
+        </button>
+      </div>
+
+      <div class="plat-readout" data-plat-readout aria-live="polite">
+        <span class="readout-dot" aria-hidden="true"></span>
+        <span data-plat-text>
+          Edge MV3：原生 Service Worker + DNR 改写高校内网端口跳转，唤醒自动清理残留同步锁
+        </span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .class-stage {
+    padding: 36px 0 12px;
+  }
+  .stage-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px 16px;
+    margin-bottom: 18px;
+  }
+  .stage-title-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+  .stage-kicker {
+    font-family: var(--pixel);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    color: var(--body-accent);
+  }
+  .stage-head h2 {
+    font-size: clamp(20px, 2.6vw, 26px);
+    line-height: 1.25;
+    color: var(--ink);
+  }
+  .stage-badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .sync-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #0f4c81;
+    background: #e1f1ff;
+    border: 1px solid #88bef0;
+  }
+  :global([data-theme='dark']) .sync-pill {
+    color: #9ed0ff;
+    background: #132c4c;
+    border-color: #36649c;
+  }
+  .meta-pill {
+    font-family: var(--pixel);
+    font-size: 12px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    color: var(--muted);
+    background: var(--card);
+    border: 1px solid var(--line);
+  }
+
+  /* Neo-Brutalism Theme Variables: Day (default) */
+  .nb-workbench {
+    --nb-bg: #fffdf5;
+    --nb-surface: #ffffff;
+    --nb-surface-alt: #f3f6fb;
+    --nb-ink: #13223b;
+    --nb-muted: #425575;
+    --nb-border: #13223b;
+    --nb-shadow: #13223b;
+    --nb-yellow: #ffdb51;
+    --nb-yellow-ink: #13223b;
+    --nb-coral: #ff9c82;
+    --nb-coral-ink: #13223b;
+    --nb-blue: #96ceff;
+    --nb-blue-ink: #102442;
+    --nb-mint: #8ce5be;
+    --nb-mint-ink: #0f2f22;
+    --nb-hub-bg: #13223b;
+    --nb-hub-ink: #fffdf5;
+
+    background: var(--nb-bg);
+    color: var(--nb-ink);
+    border: 3px solid var(--nb-border);
+    border-radius: 14px;
+    box-shadow: 6px 6px 0 var(--nb-shadow);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    transition:
+      background 0.2s ease,
+      color 0.2s ease,
+      border-color 0.2s ease;
+  }
+
+  /* Independent Ink-Blue Night Palette (墨蓝夜色) */
+  .nb-workbench[data-wb-theme='ink-night'] {
+    --nb-bg: #0c172b;
+    --nb-surface: #152542;
+    --nb-surface-alt: #1b2f52;
+    --nb-ink: #eef5ff;
+    --nb-muted: #b3c8e8;
+    --nb-border: #6da5ec;
+    --nb-shadow: #050b16;
+    --nb-yellow: #ffd95e;
+    --nb-yellow-ink: #0d182d;
+    --nb-coral: #ff9b82;
+    --nb-coral-ink: #1a0d10;
+    --nb-blue: #78b9ff;
+    --nb-blue-ink: #0a1930;
+    --nb-mint: #6be2b4;
+    --nb-mint-ink: #072219;
+    --nb-hub-bg: #1e3761;
+    --nb-hub-ink: #f0f6ff;
+  }
+
+  .nb-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 12px;
+    border-bottom: 3px solid var(--nb-border);
+  }
+  .nb-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .nb-logo {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    background: var(--nb-yellow);
+    color: var(--nb-yellow-ink);
+    border: 3px solid var(--nb-border);
+    box-shadow: 3px 3px 0 var(--nb-shadow);
+    flex: none;
+  }
+  .nb-brand div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .nb-title {
+    font-size: 15px;
+    line-height: 1.2;
+    color: var(--nb-ink);
+  }
+  .nb-ver {
+    font-family: var(--pixel);
+    font-size: 11px;
+    color: var(--nb-muted);
+  }
+
+  .nb-theme-switch {
+    display: inline-flex;
+    padding: 3px;
+    border-radius: 10px;
+    border: 3px solid var(--nb-border);
+    background: var(--nb-surface-alt);
+    box-shadow: 3px 3px 0 var(--nb-shadow);
+    gap: 4px;
+  }
+  .theme-opt {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--nb-ink);
+    background: transparent;
+    transition:
+      background 0.14s ease,
+      color 0.14s ease;
+  }
+  .theme-opt.is-active {
+    background: var(--nb-yellow);
+    color: var(--nb-yellow-ink);
+  }
+
+  .nb-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .nb-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 13px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--nb-ink);
+    background: var(--nb-surface);
+    border: 3px solid var(--nb-border);
+    box-shadow: 3px 3px 0 var(--nb-shadow);
+    transition:
+      transform 0.12s ease,
+      box-shadow 0.12s ease,
+      background 0.14s ease;
+  }
+  .nb-tab:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 var(--nb-shadow);
+  }
+  .nb-tab:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 var(--nb-shadow);
+  }
+  .nb-tab.is-active {
+    background: var(--nb-blue);
+    color: var(--nb-blue-ink);
+  }
+  .nb-tab:focus-visible,
+  .theme-opt:focus-visible,
+  .day-card:focus-visible,
+  .hw-check:focus-visible,
+  .tree-dir:focus-visible,
+  .plat-node:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+  .nb-badge-num {
+    font-family: var(--pixel);
+    font-size: 11px;
+    padding: 1px 6px;
+    border-radius: 5px;
+    background: var(--nb-coral);
+    color: var(--nb-coral-ink);
+    border: 2px solid var(--nb-border);
+  }
+
+  .nb-panel[hidden] {
+    display: none;
+  }
+
+  /* Tab 1: Calendar */
+  .cal-days {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .day-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 10px;
+    border-radius: 10px;
+    background: var(--nb-surface);
+    border: 3px solid var(--nb-border);
+    box-shadow: 3px 3px 0 var(--nb-shadow);
+    text-align: left;
+    transition:
+      transform 0.12s ease,
+      box-shadow 0.12s ease,
+      background 0.14s ease;
+  }
+  .day-card:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 var(--nb-shadow);
+  }
+  .day-card.is-selected {
+    background: var(--nb-yellow);
+    color: var(--nb-yellow-ink);
+  }
+  .day-wk {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--nb-muted);
+  }
+  .day-card.is-selected .day-wk {
+    color: var(--nb-yellow-ink);
+  }
+  .day-num {
+    font-family: var(--pixel);
+    font-size: 20px;
+    line-height: 1;
+    font-weight: 700;
+  }
+  .day-pill {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 5px;
+    border: 2px solid var(--nb-border);
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .c-blue {
+    background: var(--nb-blue);
+    color: var(--nb-blue-ink);
+  }
+  .c-coral {
+    background: var(--nb-coral);
+    color: var(--nb-coral-ink);
+  }
+  .c-yellow {
+    background: var(--nb-yellow);
+    color: var(--nb-yellow-ink);
+  }
+  .c-mint {
+    background: var(--nb-mint);
+    color: var(--nb-mint-ink);
+  }
+
+  .day-detail {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    padding: 11px 13px;
+    border-radius: 10px;
+    background: var(--nb-surface-alt);
+    border: 3px solid var(--nb-border);
+  }
+  .detail-tag {
+    font-family: var(--pixel);
+    font-size: 11px;
+    padding: 3px 7px;
+    border-radius: 5px;
+    background: var(--nb-coral);
+    color: var(--nb-coral-ink);
+    border: 2px solid var(--nb-border);
+    font-weight: 700;
+  }
+  .day-detail strong {
+    font-size: 13.5px;
+  }
+  .detail-meta {
+    font-size: 12px;
+    color: var(--nb-muted);
+  }
+
+  /* Tab 2: Homework */
+  .hw-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .hw-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 13px;
+    border-radius: 10px;
+    background: var(--nb-surface);
+    border: 3px solid var(--nb-border);
+    box-shadow: 3px 3px 0 var(--nb-shadow);
+  }
+  .hw-card.is-done {
+    background: var(--nb-surface-alt);
+  }
+  .hw-main {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+  .hw-main strong {
+    font-size: 13.5px;
+  }
+  .hw-sub {
+    font-size: 11.5px;
+    color: var(--nb-muted);
+  }
+  .hw-pill {
+    align-self: flex-start;
+    font-family: var(--pixel);
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 5px;
+    border: 2px solid var(--nb-border);
+    font-weight: 700;
+  }
+  .hw-pill.urgent {
+    background: var(--nb-coral);
+    color: var(--nb-coral-ink);
+  }
+  .hw-pill.soon {
+    background: var(--nb-yellow);
+    color: var(--nb-yellow-ink);
+  }
+  .hw-pill.done {
+    background: var(--nb-mint);
+    color: var(--nb-mint-ink);
+  }
+  .hw-check {
+    padding: 6px 11px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--nb-ink);
+    background: var(--nb-surface-alt);
+    border: 2.5px solid var(--nb-border);
+    box-shadow: 2px 2px 0 var(--nb-shadow);
+  }
+  .hw-check[aria-pressed='true'] {
+    background: var(--nb-mint);
+    color: var(--nb-mint-ink);
+  }
+  .hw-done-tag {
+    font-family: var(--pixel);
+    font-size: 11.5px;
+    color: var(--nb-muted);
+  }
+
+  /* Tab 3: Courseware Tree */
+  .tree-box {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .tree-node {
+    border: 3px solid var(--nb-border);
+    border-radius: 10px;
+    background: var(--nb-surface);
+    box-shadow: 3px 3px 0 var(--nb-shadow);
+    overflow: hidden;
+  }
+  .tree-dir {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    text-align: left;
+    font-size: 13.5px;
+    color: var(--nb-ink);
+    background: var(--nb-surface-alt);
+  }
+  .dir-caret {
+    font-size: 14px;
+    font-weight: 900;
+    width: 14px;
+  }
+  .tree-chip {
+    margin-left: auto;
+    font-family: var(--pixel);
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 5px;
+    background: var(--nb-blue);
+    color: var(--nb-blue-ink);
+    border: 2px solid var(--nb-border);
+  }
+  .tree-children {
+    border-top: 2.5px solid var(--nb-border);
+    padding: 8px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .tree-children[hidden] {
+    display: none;
+  }
+  .tree-file {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+  }
+  .file-ext {
+    font-family: var(--pixel);
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 5px;
+    border: 2px solid var(--nb-border);
+  }
+  .ext-pdf {
+    background: var(--nb-coral);
+    color: var(--nb-coral-ink);
+  }
+  .ext-vid {
+    background: var(--nb-yellow);
+    color: var(--nb-yellow-ink);
+  }
+  .ext-doc {
+    background: var(--nb-mint);
+    color: var(--nb-mint-ink);
+  }
+  .file-name {
+    font-weight: 700;
+    min-width: 0;
+    word-break: break-word;
+  }
+  .file-meta {
+    margin-left: auto;
+    font-size: 11.5px;
+    color: var(--nb-muted);
+  }
+
+  /* 4-Platform Architecture Strip */
+  .arch-strip {
+    margin-top: 2px;
+    padding-top: 14px;
+    border-top: 3px dashed var(--nb-border);
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .core-hub {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px 12px;
+    padding: 9px 14px;
+    border-radius: 10px;
+    background: var(--nb-hub-bg);
+    color: var(--nb-hub-ink);
+    border: 3px solid var(--nb-border);
+    box-shadow: 4px 4px 0 var(--nb-shadow);
+  }
+  .core-badge {
+    font-family: var(--pixel);
+    font-size: 12px;
+    padding: 3px 8px;
+    border-radius: 5px;
+    background: var(--nb-yellow);
+    color: var(--nb-yellow-ink);
+    font-weight: 700;
+  }
+  .core-desc {
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+
+  .arch-wires {
+    height: 24px;
+    color: var(--nb-border);
+    padding: 0 4%;
+  }
+  .arch-wires svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .plat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .plat-node {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 10px 11px;
+    border-radius: 10px;
+    text-align: left;
+    background: var(--nb-surface);
+    color: var(--nb-ink);
+    border: 3px solid var(--nb-border);
+    box-shadow: 3px 3px 0 var(--nb-shadow);
+    transition:
+      transform 0.12s ease,
+      box-shadow 0.12s ease,
+      background 0.14s ease;
+  }
+  .plat-node:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 var(--nb-shadow);
+  }
+  .plat-node.is-active {
+    background: var(--nb-mint);
+    color: var(--nb-mint-ink);
+  }
+  .plat-tag {
+    font-family: var(--pixel);
+    font-size: 10px;
+    letter-spacing: 0.05em;
+    color: var(--nb-muted);
+  }
+  .plat-node.is-active .plat-tag,
+  .plat-node.is-active .plat-mini {
+    color: var(--nb-mint-ink);
+  }
+  .plat-node strong {
+    font-size: 12.8px;
+    line-height: 1.25;
+  }
+  .plat-mini {
+    font-size: 11px;
+    color: var(--nb-muted);
+    line-height: 1.3;
+  }
+
+  .plat-readout {
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 12px;
+    border-radius: 9px;
+    background: var(--nb-surface-alt);
+    border: 2.5px solid var(--nb-border);
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .readout-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--nb-coral);
+    border: 2px solid var(--nb-border);
+    flex: none;
+  }
+
+  @media (max-width: 860px) {
+    .plat-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .arch-wires {
+      display: none;
+    }
+    .core-hub {
+      margin-bottom: 10px;
+    }
+  }
+  @media (max-width: 640px) {
+    .cal-days {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .nb-workbench {
+      padding: 12px;
+      box-shadow: 4px 4px 0 var(--nb-shadow);
+    }
+  }
+  @media (max-width: 420px) {
+    .plat-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .nb-workbench,
+    .nb-tab,
+    .day-card,
+    .plat-node,
+    .theme-opt {
+      transition: none !important;
+      transform: none !important;
+    }
+  }
+</style>
+
+<script>
+  const stages = document.querySelectorAll<HTMLElement>('[data-showcase="class"]')
+
+  const DAY_DATA = [
+    {
+      title: '操作系统 · 第 4 章虚拟内存与页表',
+      meta: '08:00 课堂签到 · 已同步 3 份讲义至资料树',
+    },
+    {
+      title: '操作系统 · Lab 04 页表与缺页中断',
+      meta: '18:00 截止 · 含 1 节 GPU 超分录播 + 2 份 PDF 讲义',
+    },
+    {
+      title: '编译原理 · 语法分析与预测分析表',
+      meta: '14:00 课堂测验 · 任务点进度 85%',
+    },
+    {
+      title: '计算机网络 · TCP 拥塞控制实验',
+      meta: '23:59 作业截止 · Wireshark 指导书已入本地缓存',
+    },
+    {
+      title: '软件工程 · 架构评审与迭代复盘',
+      meta: '10:00 课程讨论 · 通知中心 1 条新公告',
+    },
+  ]
+
+  const PLAT_TEXT: Record<string, string> = {
+    edge: 'Edge MV3：原生 Service Worker + DNR 改写高校内网端口跳转，唤醒自动清理残留同步锁',
+    android:
+      'Android Media3 GPU 超分：@JavascriptInterface 同步桥 + Lanczos 锐化硬解 + 512 MiB LRU + ServerSocket MCP',
+    ios: 'iOS Metal 超分：window.prompt() 真同步桥 + AVPlayer Core Image 超分 + QuickLook + NWListener MCP',
+    mcp: '127.0.0.1 MCP：仅监听本机回环 :18791，提供 /health、/v1/cli 与 9 工具只读 JSON-RPC 2.0 服务',
+  }
+
+  stages.forEach((stage) => {
+    const workbench = stage.querySelector<HTMLElement>('.nb-workbench')
+    const themeBtns = stage.querySelectorAll<HTMLButtonElement>('[data-set-theme]')
+    const tabs = stage.querySelectorAll<HTMLButtonElement>('[data-tab]')
+    const panels = stage.querySelectorAll<HTMLElement>('[data-tab-panel]')
+
+    const dayCards = stage.querySelectorAll<HTMLButtonElement>('[data-day]')
+    const dayTitle = stage.querySelector<HTMLElement>('[data-day-title]')
+    const dayMeta = stage.querySelector<HTMLElement>('[data-day-meta]')
+
+    const hwToggles = stage.querySelectorAll<HTMLButtonElement>('[data-hw-toggle]')
+    const pendingBadge = stage.querySelector<HTMLElement>('[data-pending-count]')
+
+    const dirBtns = stage.querySelectorAll<HTMLButtonElement>('[data-dir]')
+
+    const platBtns = stage.querySelectorAll<HTMLButtonElement>('[data-plat]')
+    const platText = stage.querySelector<HTMLElement>('[data-plat-text]')
+
+    const setTheme = (mode: 'day' | 'ink-night') => {
+      if (workbench) workbench.dataset.wbTheme = mode
+      themeBtns.forEach((btn) => {
+        const on = btn.dataset.setTheme === mode
+        btn.classList.toggle('is-active', on)
+        btn.setAttribute('aria-pressed', String(on))
+      })
+    }
+
+    // Match site dark theme on initial load while still allowing manual preview toggle
+    if (document.documentElement.dataset.theme === 'dark') {
+      setTheme('ink-night')
+    }
+
+    themeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.setTheme === 'ink-night' ? 'ink-night' : 'day'
+        setTheme(mode)
+      })
+    })
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const target = tab.dataset.tab
+        if (!target) return
+        tabs.forEach((item) => {
+          const on = item.dataset.tab === target
+          item.classList.toggle('is-active', on)
+          item.setAttribute('aria-selected', String(on))
+        })
+        panels.forEach((panel) => {
+          panel.hidden = panel.dataset.tabPanel !== target
+        })
+      })
+    })
+
+    dayCards.forEach((card) => {
+      card.addEventListener('click', () => {
+        const idx = Number(card.dataset.day || 0)
+        const info = DAY_DATA[idx]
+        if (!info) return
+        dayCards.forEach((item) => {
+          const on = item === card
+          item.classList.toggle('is-selected', on)
+          item.setAttribute('aria-pressed', String(on))
+        })
+        if (dayTitle) dayTitle.textContent = info.title
+        if (dayMeta) dayMeta.textContent = info.meta
+      })
+    })
+
+    const updatePendingCount = () => {
+      let pending = 0
+      hwToggles.forEach((btn) => {
+        if (btn.getAttribute('aria-pressed') !== 'true') pending += 1
+      })
+      if (pendingBadge) pendingBadge.textContent = String(pending)
+    }
+
+    hwToggles.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const next = btn.getAttribute('aria-pressed') !== 'true'
+        btn.setAttribute('aria-pressed', String(next))
+        btn.textContent = next ? '已提交 ✓' : '标记已交'
+        const card = btn.closest<HTMLElement>('.hw-card')
+        const pill = card?.querySelector<HTMLElement>('.hw-pill')
+        card?.classList.toggle('is-done', next)
+        if (pill) {
+          if (next) {
+            pill.className = 'hw-pill done'
+            pill.textContent = '已提交 ✓'
+          } else {
+            const isFirst = btn.dataset.hwToggle === '0'
+            pill.className = isFirst ? 'hw-pill urgent' : 'hw-pill soon'
+            pill.textContent = isFirst ? '剩余 6h' : '明天 23:59'
+          }
+        }
+        updatePendingCount()
+      })
+    })
+
+    dirBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.dir
+        if (!key) return
+        const body = stage.querySelector<HTMLElement>(`[data-dir-body="${key}"]`)
+        const caret = btn.querySelector<HTMLElement>('.dir-caret')
+        const expanded = btn.getAttribute('aria-expanded') === 'true'
+        const next = !expanded
+        btn.setAttribute('aria-expanded', String(next))
+        if (body) body.hidden = !next
+        if (caret) caret.textContent = next ? '▾' : '▸'
+      })
+    })
+
+    platBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.plat
+        if (!key || !PLAT_TEXT[key]) return
+        platBtns.forEach((item) => {
+          const on = item === btn
+          item.classList.toggle('is-active', on)
+          item.setAttribute('aria-pressed', String(on))
+        })
+        if (platText) platText.textContent = PLAT_TEXT[key]
+      })
+    })
+  })
+</script>

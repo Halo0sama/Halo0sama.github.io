@@ -1,0 +1,1108 @@
+---
+import type { Project } from '../../data/projects'
+
+interface Props {
+  p: Project
+}
+
+const { p } = Astro.props
+---
+
+<section
+  class="container bespoke-stage playlist-stage"
+  data-showcase={p.id}
+  aria-label="云歌单交互演示：跨歌单重复曲目雷达与两阶段安全移动"
+>
+  <header class="stage-head">
+    <div class="stage-title-group">
+      <span class="stage-kicker">INTERACTIVE STAGE · ZERO-LOSS PROTOCOL</span>
+      <h2>重复曲目雷达与两阶段安全移动</h2>
+    </div>
+    <div class="stage-badges">
+      <span class="locks-pill" data-locks-pill>
+        <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true">
+          <rect
+            x="4.5"
+            y="8.8"
+            width="11"
+            height="8"
+            rx="2"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+          ></rect>
+          <path
+            d="M7 8.8V6.3a3 3 0 0 1 6 0v2.5"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+          ></path>
+        </svg>
+        <span data-locks-text>Web Locks 串行保护</span>
+      </span>
+      <span class="world-pill">ISOLATED + MAIN 双世界</span>
+    </div>
+  </header>
+
+  <div class="rose-studio">
+    <!-- Left: Dark-Rose Music Library & Duplicate Radar -->
+    <div class="library-pane">
+      <div class="lib-head">
+        <div class="lib-brand">
+          <svg
+            class="vinyl-disc"
+            data-vinyl
+            viewBox="0 0 28 28"
+            width="26"
+            height="26"
+            aria-hidden="true"
+          >
+            <circle
+              cx="14"
+              cy="14"
+              r="12.5"
+              fill="#291421"
+              stroke="#ffa4ac"
+              stroke-width="1.5"
+            ></circle>
+            <circle
+              cx="14"
+              cy="14"
+              r="8.5"
+              fill="none"
+              stroke="#f397ad"
+              stroke-width="0.9"
+              stroke-dasharray="5 4"
+              opacity="0.7"
+            ></circle>
+            <circle cx="14" cy="14" r="4.2" fill="#e14d6f"></circle>
+            <circle cx="14" cy="14" r="1.4" fill="#180d15"></circle>
+          </svg>
+          <div>
+            <div class="lib-title">曲库重复雷达</div>
+            <div class="lib-sub" data-radar-summary>
+              云端自建 / 收藏 / 本机 · 发现 3 首跨单重复
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="dupe-toggle" data-dupe-toggle aria-pressed="false">
+          <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true">
+            <circle
+              cx="10"
+              cy="10"
+              r="7.5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              opacity="0.55"
+            ></circle>
+            <circle
+              cx="10"
+              cy="10"
+              r="3.5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+            ></circle>
+            <path
+              d="M10 10 15.2 4.8"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+            ></path>
+          </svg>
+          筛选重复项
+          <span class="toggle-badge">3</span>
+        </button>
+      </div>
+
+      <div class="track-list" data-track-list>
+        <div class="track-row is-dupe" data-dupe="true" data-track-id="194281">
+          <span class="track-eq" aria-hidden="true">
+            <i></i>
+            <i></i>
+            <i></i>
+          </span>
+          <div class="track-info">
+            <div class="track-name">夜航星 (Night Voyager)</div>
+            <div class="track-lists">
+              <span class="pl-chip src-chip" data-src-chip>
+                深夜循环
+              </span>
+              <span class="pl-chip">通勤清单</span>
+              <span class="pl-chip target-chip" data-target-chip hidden>
+                精选归档
+              </span>
+            </div>
+          </div>
+          <span class="dupe-pill" data-track-badge>
+            ×2 重复
+          </span>
+        </div>
+
+        <div class="track-row" data-dupe="false" data-track-id="205190">
+          <span class="track-dot" aria-hidden="true"></span>
+          <div class="track-info">
+            <div class="track-name">雨后电车 · Lo-Fi Tape</div>
+            <div class="track-lists">
+              <span class="pl-chip">工作背景</span>
+            </div>
+          </div>
+          <span class="uniq-pill">唯一</span>
+        </div>
+
+        <div class="track-row is-dupe" data-dupe="true" data-track-id="381044">
+          <span class="track-eq" aria-hidden="true">
+            <i></i>
+            <i></i>
+            <i></i>
+          </span>
+          <div class="track-info">
+            <div class="track-name">Plastic Love (Live 1984)</div>
+            <div class="track-lists">
+              <span class="pl-chip src-chip" data-src-chip>
+                深夜循环
+              </span>
+              <span class="pl-chip">收藏歌单</span>
+              <span class="pl-chip">本机隔离</span>
+              <span class="pl-chip target-chip" data-target-chip hidden>
+                精选归档
+              </span>
+            </div>
+          </div>
+          <span class="dupe-pill" data-track-badge>
+            ×3 重复
+          </span>
+        </div>
+
+        <div class="track-row" data-dupe="false" data-track-id="419205">
+          <span class="track-dot" aria-hidden="true"></span>
+          <div class="track-info">
+            <div class="track-name">白昼梦游 · Acoustic</div>
+            <div class="track-lists">
+              <span class="pl-chip">本机隔离</span>
+            </div>
+          </div>
+          <span class="uniq-pill">唯一</span>
+        </div>
+
+        <div class="track-row is-dupe" data-dupe="true" data-track-id="552718">
+          <span class="track-eq" aria-hidden="true">
+            <i></i>
+            <i></i>
+            <i></i>
+          </span>
+          <div class="track-info">
+            <div class="track-name">City of Stars (Piano Ver.)</div>
+            <div class="track-lists">
+              <span class="pl-chip src-chip" data-src-chip>
+                深夜循环
+              </span>
+              <span class="pl-chip">工作背景</span>
+              <span class="pl-chip target-chip" data-target-chip hidden>
+                精选归档
+              </span>
+            </div>
+          </div>
+          <span class="dupe-pill" data-track-badge>
+            ×2 重复
+          </span>
+        </div>
+
+        <div class="track-row" data-dupe="false" data-track-id="608912">
+          <span class="track-dot" aria-hidden="true"></span>
+          <div class="track-info">
+            <div class="track-name">霓虹信号 · Synthwave</div>
+            <div class="track-lists">
+              <span class="pl-chip">通勤清单</span>
+            </div>
+          </div>
+          <span class="uniq-pill">唯一</span>
+        </div>
+      </div>
+
+      <div class="lib-foot">
+        <span>按曲目 ID 全局去重</span>
+        <span>禁止跨云端/本机直接 move</span>
+      </div>
+    </div>
+
+    <!-- Right: Two-Phase Safe-Move Visualizer -->
+    <div class="protocol-pane">
+      <div class="route-card">
+        <div class="route-node">
+          <span class="node-label">源歌单</span>
+          <strong class="node-name">深夜循环</strong>
+          <span class="node-count" data-src-count>
+            3 首待搬运
+          </span>
+        </div>
+
+        <div class="route-arrow" data-route-arrow aria-hidden="true">
+          <span class="arrow-track">
+            <span class="arrow-pulse"></span>
+          </span>
+          <svg viewBox="0 0 20 20" width="16" height="16">
+            <path
+              d="M5 10h10M11 6l4 4-4 4"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            ></path>
+          </svg>
+        </div>
+
+        <div class="route-node is-target">
+          <span class="node-label">目标歌单</span>
+          <strong class="node-name">精选归档</strong>
+          <span class="node-count" data-dst-count>
+            12 首已收录
+          </span>
+        </div>
+      </div>
+
+      <ol class="phase-steps" aria-label="两阶段安全移动协议">
+        <li class="phase-step" data-step="1">
+          <span class="step-num">①</span>
+          <div class="step-body">
+            <div class="step-title">写入目标歌单</div>
+            <div class="step-meta">MAIN 世界原生提交 · 单批 ≤50 首</div>
+          </div>
+          <span class="step-status" data-step-status="1">
+            待命
+          </span>
+        </li>
+
+        <li class="phase-step" data-step="2">
+          <span class="step-num">②</span>
+          <div class="step-body">
+            <div class="step-title">重新拉取逐首复核</div>
+            <div class="step-meta">校验目标 ID · 未确认保留源端</div>
+          </div>
+          <span class="step-status" data-step-status="2">
+            待命
+          </span>
+        </li>
+
+        <li class="phase-step" data-step="3">
+          <span class="step-num">③</span>
+          <div class="step-body">
+            <div class="step-title">确认收录后移除源端</div>
+            <div class="step-meta">3/3 ID 匹配后删源 · 零丢歌</div>
+          </div>
+          <span class="step-status" data-step-status="3">
+            待命
+          </span>
+        </li>
+      </ol>
+
+      <div class="verify-meter" aria-live="polite">
+        <div class="meter-row">
+          <span data-meter-label>防丢歌核验：等待触发</span>
+          <span class="meter-val" data-meter-val>
+            0 / 3
+          </span>
+        </div>
+        <div class="meter-bar">
+          <span class="meter-fill" data-meter-fill></span>
+        </div>
+      </div>
+
+      <div class="proto-actions">
+        <button type="button" class="move-btn" data-move-btn>
+          <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true">
+            <path
+              d="M5 10h10M11 6l4 4-4 4"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            ></path>
+          </svg>
+          <span data-move-label>执行安全移动</span>
+        </button>
+        <span class="guard-note">COPY_UNCONFIRMED 保护</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .playlist-stage {
+    padding: 36px 0 12px;
+  }
+  .stage-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px 16px;
+    margin-bottom: 18px;
+  }
+  .stage-title-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+  .stage-kicker {
+    font-family: var(--pixel);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    color: var(--body-accent);
+  }
+  .stage-head h2 {
+    font-size: clamp(20px, 2.6vw, 26px);
+    line-height: 1.25;
+    color: var(--ink);
+  }
+  .stage-badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .locks-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #881337;
+    background: #ffe4ea;
+    border: 1px solid #f48ca3;
+    transition:
+      background 0.2s ease,
+      color 0.2s ease,
+      border-color 0.2s ease;
+  }
+  :global([data-theme='dark']) .locks-pill {
+    color: #ffc2ce;
+    background: #361425;
+    border-color: #853654;
+  }
+  .locks-pill.is-locked {
+    color: #fff;
+    background: #be123c;
+    border-color: #fb7185;
+  }
+  .world-pill {
+    font-family: var(--pixel);
+    font-size: 12px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    color: var(--muted);
+    background: var(--card);
+    border: 1px solid var(--line);
+  }
+
+  /* Dark-rose music studio container */
+  .rose-studio {
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.96fr);
+    gap: 16px;
+    padding: 16px;
+    border-radius: 18px;
+    background:
+      radial-gradient(ellipse at 18% 0%, rgba(244, 114, 160, 0.18), transparent 55%),
+      radial-gradient(ellipse at 88% 100%, rgba(190, 24, 93, 0.16), transparent 55%), #1a0f18;
+    border: 1.5px solid #4d253b;
+    color: #fceef3;
+    box-shadow: 0 14px 36px -20px rgba(26, 15, 24, 0.72);
+  }
+  :global([data-theme='dark']) .rose-studio {
+    background:
+      radial-gradient(ellipse at 18% 0%, rgba(255, 164, 172, 0.14), transparent 55%),
+      radial-gradient(ellipse at 88% 100%, rgba(225, 77, 111, 0.14), transparent 55%), #150c14;
+    border-color: #5b2e47;
+  }
+
+  .library-pane,
+  .protocol-pane {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px;
+    border-radius: 14px;
+    background: rgba(34, 18, 30, 0.88);
+    border: 1px solid #4c273b;
+  }
+
+  .lib-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .lib-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .vinyl-disc.is-spinning {
+    animation: pl-spin 2.2s linear infinite;
+  }
+  @keyframes pl-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  .lib-title {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #fff5f8;
+  }
+  .lib-sub {
+    font-size: 11.5px;
+    color: #e6b8c8;
+  }
+
+  .dupe-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 11px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #ffd4de;
+    background: #36192a;
+    border: 1.5px solid #7d3a58;
+    transition:
+      background 0.18s ease,
+      color 0.18s ease,
+      border-color 0.18s ease,
+      transform 0.14s ease;
+  }
+  .dupe-toggle:hover {
+    border-color: #ffa4ac;
+    color: #ffffff;
+  }
+  .dupe-toggle[aria-pressed='true'] {
+    background: #f47292;
+    color: #1f0a14;
+    border-color: #ffb8c6;
+  }
+  .dupe-toggle:focus-visible,
+  .move-btn:focus-visible {
+    outline: 2px solid #ffe361;
+    outline-offset: 2px;
+  }
+  .toggle-badge {
+    font-family: var(--pixel);
+    font-size: 11px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(20, 8, 15, 0.45);
+    color: #fff;
+  }
+  .dupe-toggle[aria-pressed='true'] .toggle-badge {
+    background: #1f0a14;
+    color: #ffc2ce;
+  }
+
+  .track-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    flex: 1;
+  }
+  .track-row {
+    display: grid;
+    grid-template-columns: 18px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: rgba(24, 12, 21, 0.72);
+    border: 1px solid #3c1e2f;
+    transition:
+      opacity 0.22s ease,
+      border-color 0.2s ease,
+      background 0.2s ease;
+  }
+  .track-row.is-dupe {
+    border-color: #7b3554;
+    background: rgba(68, 24, 44, 0.48);
+  }
+  .track-row.is-hidden-unique {
+    display: none;
+  }
+  .track-row.is-moved {
+    border-color: #2f856b;
+    background: rgba(18, 56, 46, 0.45);
+  }
+
+  .track-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #7c5267;
+    justify-self: center;
+  }
+  .track-eq {
+    display: inline-flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 2px;
+    height: 14px;
+  }
+  .track-eq i {
+    display: block;
+    width: 3px;
+    border-radius: 2px;
+    background: #ffa4ac;
+  }
+  .track-eq i:nth-child(1) {
+    height: 7px;
+  }
+  .track-eq i:nth-child(2) {
+    height: 13px;
+  }
+  .track-eq i:nth-child(3) {
+    height: 9px;
+  }
+
+  .track-info {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .track-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: #fff5f8;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .track-lists {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .pl-chip {
+    font-size: 10.5px;
+    padding: 2px 6px;
+    border-radius: 5px;
+    color: #eecad7;
+    background: #351b2a;
+    border: 1px solid #592e46;
+  }
+  .pl-chip.is-removed {
+    text-decoration: line-through;
+    opacity: 0.45;
+  }
+  .pl-chip.target-chip {
+    color: #98f5d5;
+    background: #123b30;
+    border-color: #2f856b;
+  }
+  .pl-chip[hidden] {
+    display: none;
+  }
+
+  .dupe-pill,
+  .uniq-pill {
+    font-family: var(--pixel);
+    font-size: 11px;
+    padding: 3px 7px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+  .dupe-pill {
+    color: #230812;
+    background: #ffa4ac;
+    font-weight: 700;
+  }
+  .dupe-pill.is-safe {
+    color: #0b2e24;
+    background: #7ee8c4;
+  }
+  .uniq-pill {
+    color: #d8aec0;
+    background: #2c1724;
+  }
+
+  .lib-foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 6px;
+    border-top: 1px dashed #4a263a;
+    font-size: 11px;
+    color: #dfb6c6;
+  }
+
+  /* Right protocol pane */
+  .route-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 10px;
+    padding: 11px 12px;
+    border-radius: 12px;
+    background: #271321;
+    border: 1px solid #552b42;
+  }
+  .route-node {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .route-node.is-target {
+    text-align: right;
+  }
+  .node-label {
+    font-size: 10.5px;
+    color: #e1b2c4;
+  }
+  .node-name {
+    font-size: 13.5px;
+    color: #fff6f9;
+  }
+  .node-count {
+    font-family: var(--pixel);
+    font-size: 11.5px;
+    color: #ffa4ac;
+  }
+  .route-node.is-target .node-count {
+    color: #8bf0cc;
+  }
+  .route-arrow {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    color: #ffa4ac;
+  }
+  .arrow-track {
+    position: relative;
+    width: 30px;
+    height: 3px;
+    border-radius: 999px;
+    background: #552b42;
+    overflow: hidden;
+  }
+  .arrow-pulse {
+    position: absolute;
+    inset: 0;
+    width: 55%;
+    background: #ffa4ac;
+    border-radius: 999px;
+    transform: translateX(-100%);
+  }
+  .route-arrow.is-flowing .arrow-pulse {
+    animation: pl-flow 0.85s ease-in-out infinite;
+  }
+  @keyframes pl-flow {
+    to {
+      transform: translateX(200%);
+    }
+  }
+
+  .phase-steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    flex: 1;
+  }
+  .phase-step {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 11px;
+    border-radius: 11px;
+    background: #23111e;
+    border: 1.5px solid #442336;
+    transition:
+      border-color 0.2s ease,
+      background 0.2s ease;
+  }
+  .phase-step.is-active {
+    border-color: #ffa4ac;
+    background: #38182b;
+  }
+  .phase-step.is-done {
+    border-color: #36a382;
+    background: #133129;
+  }
+  .step-num {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    font-size: 14px;
+    font-weight: 700;
+    color: #ffd0dc;
+    background: #3a1c2e;
+  }
+  .phase-step.is-active .step-num {
+    background: #ffa4ac;
+    color: #210914;
+  }
+  .phase-step.is-done .step-num {
+    background: #6ee7b7;
+    color: #0b2a20;
+  }
+  .step-body {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .step-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #fff4f7;
+  }
+  .step-meta {
+    font-size: 11.5px;
+    color: #e2b6c7;
+  }
+  .step-status {
+    font-family: var(--pixel);
+    font-size: 11px;
+    padding: 3px 7px;
+    border-radius: 6px;
+    color: #dfb4c6;
+    background: #311927;
+    white-space: nowrap;
+  }
+  .phase-step.is-active .step-status {
+    color: #230812;
+    background: #ffd166;
+  }
+  .phase-step.is-done .step-status {
+    color: #0b2e24;
+    background: #7ee8c4;
+  }
+
+  .verify-meter {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: #23111e;
+    border: 1px solid #442336;
+  }
+  .meter-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+    color: #f3d0dc;
+  }
+  .meter-val {
+    font-family: var(--pixel);
+    color: #ffa4ac;
+  }
+  .meter-bar {
+    height: 7px;
+    border-radius: 999px;
+    background: #3d1f30;
+    overflow: hidden;
+  }
+  .meter-fill {
+    display: block;
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #f47292, #7ee8c4);
+    transition: width 0.35s ease;
+  }
+
+  .proto-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .move-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #200914;
+    background: #ffa4ac;
+    transition:
+      transform 0.14s ease,
+      background 0.16s ease,
+      opacity 0.16s ease;
+  }
+  .move-btn:hover {
+    background: #ffc0c7;
+    transform: translateY(-1px);
+  }
+  .move-btn:disabled {
+    opacity: 0.7;
+    cursor: wait;
+    transform: none;
+  }
+  .move-btn.is-done {
+    background: #7ee8c4;
+    color: #0b2d23;
+  }
+  .guard-note {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    color: #e6b8c8;
+  }
+
+  @media (max-width: 860px) {
+    .rose-studio {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 480px) {
+    .rose-studio {
+      padding: 11px;
+    }
+    .library-pane,
+    .protocol-pane {
+      padding: 11px;
+    }
+    .route-card {
+      gap: 6px;
+      padding: 9px;
+    }
+    .arrow-track {
+      width: 18px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .vinyl-disc.is-spinning,
+    .route-arrow.is-flowing .arrow-pulse {
+      animation: none !important;
+    }
+    .meter-fill,
+    .phase-step,
+    .track-row,
+    .dupe-toggle,
+    .move-btn {
+      transition: none !important;
+    }
+  }
+</style>
+
+<script>
+  const stages = document.querySelectorAll<HTMLElement>('[data-showcase="playlist"]')
+
+  stages.forEach((stage) => {
+    const dupeToggle = stage.querySelector<HTMLButtonElement>('[data-dupe-toggle]')
+    const radarSummary = stage.querySelector<HTMLElement>('[data-radar-summary]')
+    const tracks = Array.from(stage.querySelectorAll<HTMLElement>('.track-row'))
+    const dupeTracks = tracks.filter((row) => row.dataset.dupe === 'true')
+
+    const locksPill = stage.querySelector<HTMLElement>('[data-locks-pill]')
+    const locksText = stage.querySelector<HTMLElement>('[data-locks-text]')
+    const vinyl = stage.querySelector<HTMLElement>('[data-vinyl]')
+    const routeArrow = stage.querySelector<HTMLElement>('[data-route-arrow]')
+    const srcCount = stage.querySelector<HTMLElement>('[data-src-count]')
+    const dstCount = stage.querySelector<HTMLElement>('[data-dst-count]')
+
+    const stepEls = [1, 2, 3].map((n) => stage.querySelector<HTMLElement>(`[data-step="${n}"]`))
+    const statusEls = [1, 2, 3].map((n) =>
+      stage.querySelector<HTMLElement>(`[data-step-status="${n}"]`),
+    )
+
+    const meterLabel = stage.querySelector<HTMLElement>('[data-meter-label]')
+    const meterVal = stage.querySelector<HTMLElement>('[data-meter-val]')
+    const meterFill = stage.querySelector<HTMLElement>('[data-meter-fill]')
+    const moveBtn = stage.querySelector<HTMLButtonElement>('[data-move-btn]')
+    const moveLabel = stage.querySelector<HTMLElement>('[data-move-label]')
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    let filterDupes = false
+    let phaseState: 'idle' | 'running' | 'done' = 'idle'
+    let timers: number[] = []
+
+    const clearTimers = () => {
+      timers.forEach((id) => window.clearTimeout(id))
+      timers = []
+    }
+
+    const applyDupeFilter = (onlyDupes: boolean) => {
+      filterDupes = onlyDupes
+      dupeToggle?.setAttribute('aria-pressed', String(onlyDupes))
+      tracks.forEach((row) => {
+        const isUnique = row.dataset.dupe !== 'true'
+        row.classList.toggle('is-hidden-unique', onlyDupes && isUnique)
+      })
+      if (radarSummary) {
+        radarSummary.textContent = onlyDupes
+          ? '已隔离 3 首跨歌单重复曲目（按 ID 去重）'
+          : '云端自建 / 收藏 / 本机 · 发现 3 首跨单重复'
+      }
+    }
+
+    const setStep = (idx: number, state: 'idle' | 'active' | 'done', text: string) => {
+      const el = stepEls[idx]
+      const st = statusEls[idx]
+      if (!el || !st) return
+      el.classList.toggle('is-active', state === 'active')
+      el.classList.toggle('is-done', state === 'done')
+      st.textContent = text
+    }
+
+    const resetMove = () => {
+      clearTimers()
+      phaseState = 'idle'
+      locksPill?.classList.remove('is-locked')
+      if (locksText) locksText.textContent = 'Web Locks 串行保护'
+      vinyl?.classList.remove('is-spinning')
+      routeArrow?.classList.remove('is-flowing')
+
+      if (srcCount) srcCount.textContent = '3 首待搬运'
+      if (dstCount) dstCount.textContent = '12 首已收录'
+      if (meterLabel) meterLabel.textContent = '防丢歌核验：等待触发'
+      if (meterVal) meterVal.textContent = '0 / 3'
+      if (meterFill) meterFill.style.width = '0%'
+
+      setStep(0, 'idle', '待命')
+      setStep(1, 'idle', '待命')
+      setStep(2, 'idle', '待命')
+
+      dupeTracks.forEach((row, idx) => {
+        row.classList.remove('is-moved')
+        const srcChip = row.querySelector<HTMLElement>('[data-src-chip]')
+        const dstChip = row.querySelector<HTMLElement>('[data-target-chip]')
+        const badge = row.querySelector<HTMLElement>('[data-track-badge]')
+        srcChip?.classList.remove('is-removed')
+        if (dstChip) dstChip.hidden = true
+        if (badge) {
+          badge.classList.remove('is-safe')
+          badge.textContent = idx === 1 ? '×3 重复' : '×2 重复'
+        }
+      })
+
+      if (moveBtn) {
+        moveBtn.disabled = false
+        moveBtn.classList.remove('is-done')
+      }
+      if (moveLabel) moveLabel.textContent = '执行安全移动'
+    }
+
+    const completeMove = () => {
+      phaseState = 'done'
+      locksPill?.classList.remove('is-locked')
+      if (locksText) locksText.textContent = 'Web Locks 已释放'
+      vinyl?.classList.remove('is-spinning')
+      routeArrow?.classList.remove('is-flowing')
+
+      setStep(0, 'done', '已写入')
+      setStep(1, 'done', '3/3 核验')
+      setStep(2, 'done', '已移源')
+
+      if (srcCount) srcCount.textContent = '0 首剩余'
+      if (dstCount) dstCount.textContent = '15 首已收录'
+      if (meterLabel) meterLabel.textContent = '安全移动完成 · 0 首丢失'
+      if (meterVal) meterVal.textContent = '3 / 3'
+      if (meterFill) meterFill.style.width = '100%'
+
+      dupeTracks.forEach((row) => {
+        row.classList.add('is-moved')
+        row.querySelector<HTMLElement>('[data-src-chip]')?.classList.add('is-removed')
+        const dstChip = row.querySelector<HTMLElement>('[data-target-chip]')
+        if (dstChip) dstChip.hidden = false
+        const badge = row.querySelector<HTMLElement>('[data-track-badge]')
+        if (badge) {
+          badge.classList.add('is-safe')
+          badge.textContent = '已安全移入'
+        }
+      })
+
+      if (moveBtn) {
+        moveBtn.disabled = false
+        moveBtn.classList.add('is-done')
+      }
+      if (moveLabel) moveLabel.textContent = '重置安全移动演示'
+    }
+
+    const runSafeMove = () => {
+      if (phaseState === 'running') return
+      if (phaseState === 'done') {
+        resetMove()
+        return
+      }
+
+      if (reducedMotion) {
+        completeMove()
+        return
+      }
+
+      phaseState = 'running'
+      if (moveBtn) moveBtn.disabled = true
+      if (moveLabel) moveLabel.textContent = '串行移动执行中...'
+      locksPill?.classList.add('is-locked')
+      if (locksText) locksText.textContent = 'navigator.locks 锁定中'
+      vinyl?.classList.add('is-spinning')
+      routeArrow?.classList.add('is-flowing')
+
+      // Phase 1: Write target
+      setStep(0, 'active', '写入中')
+      if (meterLabel) meterLabel.textContent = '① MAIN 世界写入目标歌单...'
+      if (meterVal) meterVal.textContent = '1 / 3'
+      if (meterFill) meterFill.style.width = '34%'
+
+      timers.push(
+        window.setTimeout(() => {
+          setStep(0, 'done', '已写入')
+          setStep(1, 'active', '复核中')
+          if (dstCount) dstCount.textContent = '15 首待复核'
+          if (meterLabel) meterLabel.textContent = '② 重新拉取目标歌单逐首核验 ID...'
+          if (meterVal) meterVal.textContent = '2 / 3'
+          if (meterFill) meterFill.style.width = '72%'
+
+          dupeTracks.forEach((row) => {
+            const dstChip = row.querySelector<HTMLElement>('[data-target-chip]')
+            if (dstChip) dstChip.hidden = false
+          })
+        }, 720),
+      )
+
+      // Phase 3: Verified -> Remove source
+      timers.push(
+        window.setTimeout(() => {
+          setStep(1, 'done', '3/3 核验')
+          setStep(2, 'active', '移除源端')
+          if (meterLabel) meterLabel.textContent = '③ 目标 100% 确认，正在安全移除源端...'
+          if (meterVal) meterVal.textContent = '3 / 3'
+          if (meterFill) meterFill.style.width = '92%'
+        }, 1520),
+      )
+
+      timers.push(
+        window.setTimeout(() => {
+          completeMove()
+        }, 2200),
+      )
+    }
+
+    dupeToggle?.addEventListener('click', () => applyDupeFilter(!filterDupes))
+    moveBtn?.addEventListener('click', runSafeMove)
+  })
+</script>

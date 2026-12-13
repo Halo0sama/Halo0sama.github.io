@@ -1,0 +1,1083 @@
+---
+import type { Project } from '../../data/projects'
+
+interface Props {
+  p: Project
+}
+
+const { p } = Astro.props
+---
+
+<section
+  class="container bespoke-stage"
+  data-showcase="levitation"
+  data-accent={p.accent}
+  aria-label={`${p.title} 40 kHz 超声驻波悬浮实时仿真`}
+>
+  <div class="lev-shell" data-emitter="on">
+    <div class="lev-topbar">
+      <div class="lev-brand">
+        <span class="lev-led" aria-hidden="true"></span>
+        <span class="lev-title">40 kHz STANDING WAVE · PRO-WAVE 400ST160 ×2</span>
+      </div>
+
+      <button type="button" class="stby-btn is-on" data-stby-btn aria-pressed="true">
+        <span class="stby-dot" aria-hidden="true"></span>
+        <span data-stby-label>EMITTER ON · 40 kHz</span>
+      </button>
+    </div>
+
+    <div class="lev-deck">
+      <div class="chamber-stage">
+        <canvas
+          class="lev-canvas"
+          data-lev-canvas
+          width="680"
+          height="500"
+          aria-label="上下对置 400ST160 超声探头、40 kHz 驻波声压场与 1.5 mm EPS 悬浮小球交互仿真画布"
+        ></canvas>
+      </div>
+
+      <div class="lev-controls">
+        <div class="slider-card">
+          <div class="slider-head">
+            <label class="slider-label" for={`lev-phase-${p.id}`}>
+              相位偏移滑杆
+            </label>
+            <output class="slider-readout" for={`lev-phase-${p.id}`} data-target-um>
+              +0 µm
+            </output>
+          </div>
+
+          <div class="range-wrap">
+            <input
+              id={`lev-phase-${p.id}`}
+              class="phase-slider"
+              data-phase-slider
+              type="range"
+              min="-1000"
+              max="1000"
+              step="10"
+              value="0"
+              aria-label="驻波相位偏移（微米）"
+            />
+            <div class="range-ticks" aria-hidden="true">
+              <span>-1000 µm</span>
+              <span>0 µm</span>
+              <span>+1000 µm</span>
+            </div>
+          </div>
+
+          <div class="quick-row" role="group" aria-label="快捷位移预设">
+            <button type="button" class="quick-btn" data-jump="-1000">
+              -1000 µm
+            </button>
+            <button type="button" class="quick-btn" data-jump="0">
+              归中 0 µm
+            </button>
+            <button type="button" class="quick-btn" data-jump="1000">
+              +1000 µm
+            </button>
+          </div>
+        </div>
+
+        <button type="button" class="pulse-btn" data-pulse-btn aria-pressed="false">
+          <span class="pulse-ring" aria-hidden="true"></span>
+          <span data-pulse-label>pulse 往返测试</span>
+          <span class="pulse-sub">±1000 µm 限速移相</span>
+        </button>
+
+        <div class="pwm-grid" aria-label="RP2040 硬件 PWM 实时遥测">
+          <div class="pwm-cell">
+            <span class="pwm-k">RP2040 相位计</span>
+            <span class="pwm-v" data-pwm-cnt>
+              +0 / 800 cnt
+            </span>
+          </div>
+          <div class="pwm-cell">
+            <span class="pwm-k">相对相移 Δφ</span>
+            <span class="pwm-v" data-phase-deg>
+              0.0°
+            </span>
+          </div>
+          <div class="pwm-cell">
+            <span class="pwm-k">EPS 实测珠位</span>
+            <span class="pwm-v" data-bead-z>
+              12.50 mm
+            </span>
+          </div>
+          <div class="pwm-cell">
+            <span class="pwm-k">H 桥双极载波</span>
+            <span class="pwm-v" data-carrier-state>
+              40.00 kHz · 10 Vpp
+            </span>
+          </div>
+        </div>
+
+        <div class="hw-chips" aria-label="声学样机参数">
+          <span class="hw-chip">腔距 25.0 mm</span>
+          <span class="hw-chip">λ/2 ≈ 4.29 mm</span>
+          <span class="hw-chip">EPS Ø1.5 mm</span>
+          <span class="hw-chip">4 cnt / 5 ms 限速</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const levStages = document.querySelectorAll<HTMLElement>('[data-showcase="levitation"]')
+
+  // Physical constants matching RP2040 firmware (128 MHz / 4 / 800 = 40.00 kHz)
+  const CAVITY_MM = 25.0
+  const HALF_LAMBDA_UM = 4287.5 // c = 343 m/s @ 40 kHz => lambda = 8.575 mm, node pitch = 4.2875 mm
+  const PWM_WRAP = 800
+  const MAX_SLEW_UM_PER_SEC = (4 / 0.005) * (HALF_LAMBDA_UM / PWM_WRAP) // ~4287.5 um/s max hardware step rate (we damp smoothly below this)
+
+  levStages.forEach((stage) => {
+    const shell = stage.querySelector<HTMLElement>('.lev-shell')
+    const canvas = stage.querySelector<HTMLCanvasElement>('[data-lev-canvas]')
+    const slider = stage.querySelector<HTMLInputElement>('[data-phase-slider]')
+    const targetOut = stage.querySelector<HTMLElement>('[data-target-um]')
+    const jumpBtns = stage.querySelectorAll<HTMLButtonElement>('[data-jump]')
+    const pulseBtn = stage.querySelector<HTMLButtonElement>('[data-pulse-btn]')
+    const pulseLabel = stage.querySelector<HTMLElement>('[data-pulse-label]')
+    const stbyBtn = stage.querySelector<HTMLButtonElement>('[data-stby-btn]')
+    const stbyLabel = stage.querySelector<HTMLElement>('[data-stby-label]')
+    const pwmCntEl = stage.querySelector<HTMLElement>('[data-pwm-cnt]')
+    const phaseDegEl = stage.querySelector<HTMLElement>('[data-phase-deg]')
+    const beadZEl = stage.querySelector<HTMLElement>('[data-bead-z]')
+    const carrierEl = stage.querySelector<HTMLElement>('[data-carrier-state]')
+
+    if (!shell || !canvas || !slider) return
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    let emitterOn = true
+    let pulseActive = false
+    let pulseTime = 0
+    let targetUm = 0
+    let nodeUm = 0 // Slew-limited standing-wave node displacement
+    let beadUm = 0 // Physical EPS bead displacement relative to cavity center (12.5 mm)
+    let beadVel = 0 // um/s
+    let simTime = 0
+    let lastTs = performance.now()
+    let lastTeleTs = 0
+    let rafId = 0
+
+    const formatSigned = (val: number, suffix: string, digits = 0): string => {
+      const sign = val > 0 ? '+' : val < 0 ? '−' : ''
+      return `${sign}${Math.abs(val).toFixed(digits)}${suffix}`
+    }
+
+    const updateTelemetry = () => {
+      const phaseCounts = Math.round((nodeUm / HALF_LAMBDA_UM) * PWM_WRAP)
+      const phaseDeg = (nodeUm / HALF_LAMBDA_UM) * 360
+      const absZMm = CAVITY_MM * 0.5 + beadUm / 1000
+
+      if (targetOut) targetOut.textContent = formatSigned(Math.round(targetUm), ' µm')
+      if (pwmCntEl) {
+        pwmCntEl.textContent = emitterOn
+          ? `${formatSigned(phaseCounts, '')} / ${PWM_WRAP} cnt`
+          : '0 / 800 cnt'
+      }
+      if (phaseDegEl) {
+        phaseDegEl.textContent = emitterOn ? formatSigned(phaseDeg, '°', 1) : 'STBY'
+      }
+      if (beadZEl) {
+        beadZEl.textContent = `${Math.max(0.75, Math.min(CAVITY_MM - 0.75, absZMm)).toFixed(2)} mm`
+      }
+      if (carrierEl) {
+        carrierEl.textContent = emitterOn ? '40.00 kHz · 10 Vpp' : 'STBY · 0 Vpp'
+      }
+    }
+
+    const setPulse = (on: boolean) => {
+      pulseActive = on
+      pulseBtn?.classList.toggle('is-active', on)
+      pulseBtn?.setAttribute('aria-pressed', on ? 'true' : 'false')
+      if (pulseLabel) pulseLabel.textContent = on ? '停止 pulse 往返' : 'pulse 往返测试'
+      if (on && !emitterOn) setEmitter(true)
+      if (on && !rafId) {
+        lastTs = performance.now()
+        rafId = requestAnimationFrame(tick)
+      }
+    }
+
+    const setEmitter = (on: boolean) => {
+      emitterOn = on
+      shell.dataset.emitter = on ? 'on' : 'off'
+      stbyBtn?.classList.toggle('is-on', on)
+      stbyBtn?.setAttribute('aria-pressed', on ? 'true' : 'false')
+      if (stbyLabel) stbyLabel.textContent = on ? 'EMITTER ON · 40 kHz' : 'STBY 待机 · 0 Vpp'
+      if (!on && pulseActive) setPulse(false)
+      if (reducedMotion) {
+        nodeUm = targetUm
+        beadUm = on ? targetUm : -11750
+        beadVel = 0
+        renderFrame()
+        updateTelemetry()
+      }
+    }
+
+    slider.addEventListener('input', () => {
+      if (pulseActive) setPulse(false)
+      targetUm = Number(slider.value)
+      if (reducedMotion) {
+        nodeUm = targetUm
+        if (emitterOn) beadUm = targetUm
+        renderFrame()
+      }
+      updateTelemetry()
+    })
+
+    jumpBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (pulseActive) setPulse(false)
+        targetUm = Number(btn.dataset.jump ?? '0')
+        slider.value = String(targetUm)
+        if (reducedMotion) {
+          nodeUm = targetUm
+          if (emitterOn) beadUm = targetUm
+          renderFrame()
+        }
+        updateTelemetry()
+      })
+    })
+
+    pulseBtn?.addEventListener('click', () => {
+      setPulse(!pulseActive)
+    })
+
+    stbyBtn?.addEventListener('click', () => {
+      setEmitter(!emitterOn)
+    })
+
+    const resizeCanvas = () => {
+      const rect = canvas.getBoundingClientRect()
+      if (rect.width < 10 || rect.height < 10) return
+      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      const w = Math.round(rect.width * dpr)
+      const h = Math.round(rect.height * dpr)
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w
+        canvas.height = h
+      }
+    }
+
+    const stepPhysics = (dt: number) => {
+      if (pulseActive && emitterOn) {
+        pulseTime += dt
+        targetUm = Math.round(Math.sin(pulseTime * 1.45) * 1000)
+        slider.value = String(targetUm)
+      }
+
+      // Authentic RP2040 slew-rate limited phase advance/retard
+      const maxStep = Math.min(MAX_SLEW_UM_PER_SEC, 2200) * dt
+      const diff = targetUm - nodeUm
+      if (Math.abs(diff) <= maxStep) {
+        nodeUm = targetUm
+      } else {
+        nodeUm += Math.sign(diff) * maxStep
+      }
+
+      // Physical EPS bead dynamics: trapped in Gor'kov acoustic potential well vs gravity when STBY
+      const floorUm = -(CAVITY_MM * 0.5 - 0.85) * 1000 // Resting on bottom transducer mesh
+      if (emitterOn) {
+        // Acoustic restoring spring + air drag damping
+        const stiffness = 135 // rad^2/s^2
+        const damping = 16.5
+        const accel = stiffness * (nodeUm - beadUm) - damping * beadVel
+        beadVel += accel * dt
+        beadUm += beadVel * dt
+      } else {
+        // Gravity fall onto lower transducer mesh
+        const gravityUm = -42000 // scaled pleasant visual fall acceleration
+        beadVel += gravityUm * dt
+        beadUm += beadVel * dt
+        if (beadUm < floorUm) {
+          beadUm = floorUm
+          beadVel = Math.abs(beadVel) > 650 ? -beadVel * 0.28 : 0
+        }
+      }
+    }
+
+    const renderFrame = () => {
+      resizeCanvas()
+      const w = canvas.width
+      const h = canvas.height
+      if (w < 10 || h < 10) return
+
+      const dpr = w / (canvas.getBoundingClientRect().width || 600)
+      ctx.clearRect(0, 0, w, h)
+
+      // 1. Deep laboratory blueprint cavity background
+      const bg = ctx.createLinearGradient(0, 0, 0, h)
+      bg.addColorStop(0, '#07111a')
+      bg.addColorStop(0.5, '#0b1a26')
+      bg.addColorStop(1, '#07111a')
+      ctx.fillStyle = bg
+      ctx.fillRect(0, 0, w, h)
+
+      // Subtle precision engineering grid
+      const gridStep = 24 * dpr
+      ctx.strokeStyle = 'rgba(116, 200, 226, 0.065)'
+      ctx.lineWidth = Math.max(1, 0.75 * dpr)
+      ctx.beginPath()
+      for (let gx = gridStep; gx < w; gx += gridStep) {
+        ctx.moveTo(gx, 0)
+        ctx.lineTo(gx, h)
+      }
+      for (let gy = gridStep; gy < h; gy += gridStep) {
+        ctx.moveTo(0, gy)
+        ctx.lineTo(w, gy)
+      }
+      ctx.stroke()
+
+      // Chamber layout geometry
+      const cx = w * 0.46
+      const topTransBot = h * 0.175
+      const botTransTop = h * 0.825
+      const cavityH = botTransTop - topTransBot
+      const pxPerMm = cavityH / CAVITY_MM
+      const pxPerUm = pxPerMm / 1000
+      const transW = Math.min(w * 0.29, 168 * dpr)
+      const transH = h * 0.115
+      const railOffset = Math.min(w * 0.34, transW * 1.15)
+
+      // Convert physical z (mm from bottom transducer face, 0..25) to canvas Y
+      const zMmToY = (zMm: number) => botTransTop - zMm * pxPerMm
+
+      // 2. Vertical FreeCAD-style guide rails
+      const drawRail = (rx: number) => {
+        const rw = 7 * dpr
+        const railGrad = ctx.createLinearGradient(rx - rw * 0.5, 0, rx + rw * 0.5, 0)
+        railGrad.addColorStop(0, '#1e3242')
+        railGrad.addColorStop(0.45, '#46687f')
+        railGrad.addColorStop(1, '#142330')
+        ctx.fillStyle = railGrad
+        ctx.fillRect(rx - rw * 0.5, h * 0.05, rw, h * 0.9)
+      }
+      drawRail(cx - railOffset)
+      drawRail(cx + railOffset)
+
+      // 3. Left millimeter caliper scale (0 .. 25 mm)
+      const rulerX = Math.max(16 * dpr, cx - railOffset - 26 * dpr)
+      ctx.strokeStyle = 'rgba(148, 214, 234, 0.34)'
+      ctx.lineWidth = Math.max(1, 1 * dpr)
+      ctx.beginPath()
+      ctx.moveTo(rulerX, topTransBot)
+      ctx.lineTo(rulerX, botTransTop)
+      ctx.stroke()
+
+      ctx.font = `600 ${Math.round(9.5 * dpr)}px ui-monospace, SFMono-Regular, Menlo, monospace`
+      ctx.fillStyle = 'rgba(168, 224, 240, 0.72)'
+      ctx.textAlign = 'right'
+      ctx.textBaseline = 'middle'
+
+      for (let mm = 0; mm <= 25; mm += 5) {
+        const y = zMmToY(mm)
+        ctx.beginPath()
+        ctx.moveTo(rulerX - 5 * dpr, y)
+        ctx.lineTo(rulerX + 4 * dpr, y)
+        ctx.stroke()
+        if (rulerX > 36 * dpr) {
+          ctx.fillText(`${mm}`, rulerX - 8 * dpr, y)
+        }
+      }
+
+      // 4. Live 40 kHz Standing-Wave Acoustic Pressure Field
+      const k = Math.PI / (HALF_LAMBDA_UM / 1000) // rad per mm (node every 4.2875 mm)
+      const nodeShiftMm = nodeUm / 1000
+      const fieldHalfW = transW * 0.54
+      const carrierBreath = reducedMotion ? 0.85 : 0.72 + 0.28 * Math.abs(Math.sin(simTime * 11.5))
+
+      if (emitterOn) {
+        // Volumetric standing-wave pressure antinodes & nodes
+        const slices = 76
+        const sliceH = cavityH / slices
+
+        for (let s = 0; s < slices; s++) {
+          const yMid = topTransBot + (s + 0.5) * sliceH
+          const zMm = (botTransTop - yMid) / pxPerMm
+          // Pressure amplitude P(z): zero at central node z = 12.5 + nodeShiftMm
+          const pressure = Math.abs(Math.sin(k * (zMm - (CAVITY_MM * 0.5 + nodeShiftMm))))
+          const intensity = Math.pow(pressure, 1.55) * carrierBreath
+
+          if (intensity > 0.04) {
+            const bandW = fieldHalfW * (0.76 + 0.36 * pressure)
+            const grad = ctx.createLinearGradient(cx - bandW, yMid, cx + bandW, yMid)
+            grad.addColorStop(0, 'rgba(20, 184, 166, 0)')
+            grad.addColorStop(0.24, `rgba(34, 211, 238, ${(intensity * 0.26).toFixed(3)})`)
+            grad.addColorStop(0.5, `rgba(125, 249, 255, ${(intensity * 0.44).toFixed(3)})`)
+            grad.addColorStop(0.76, `rgba(34, 211, 238, ${(intensity * 0.26).toFixed(3)})`)
+            grad.addColorStop(1, 'rgba(20, 184, 166, 0)')
+            ctx.fillStyle = grad
+            ctx.fillRect(cx - bandW, yMid - sliceH * 0.65, bandW * 2, sliceH * 1.35)
+          }
+        }
+
+        // Subtle counter-propagating 40 kHz wavefront arcs from top & bottom transducers
+        if (!reducedMotion) {
+          ctx.save()
+          ctx.beginPath()
+          ctx.rect(cx - fieldHalfW * 1.1, topTransBot, fieldHalfW * 2.2, cavityH)
+          ctx.clip()
+          const waveSpacing = (HALF_LAMBDA_UM / 1000) * pxPerMm * 2
+          const travel = (simTime * 54 * dpr) % waveSpacing
+          ctx.strokeStyle = 'rgba(130, 238, 255, 0.16)'
+          ctx.lineWidth = Math.max(1, 1 * dpr)
+          for (let offset = -waveSpacing; offset < cavityH + waveSpacing; offset += waveSpacing) {
+            // Downward wave from TOP transducer
+            const yDown = topTransBot + offset + travel
+            ctx.beginPath()
+            ctx.ellipse(cx, yDown, fieldHalfW * 0.85, 5.5 * dpr, 0, 0, Math.PI)
+            ctx.stroke()
+
+            // Upward wave from BOTTOM transducer (phase-shifted by nodeUm)
+            const yUp = botTransTop - offset - travel - nodeUm * pxPerUm * 2
+            ctx.beginPath()
+            ctx.ellipse(cx, yUp, fieldHalfW * 0.85, 5.5 * dpr, 0, Math.PI, Math.PI * 2)
+            ctx.stroke()
+          }
+          ctx.restore()
+        }
+
+        // Mark pressure node planes (calm trapping zones)
+        const baseNodeMm = CAVITY_MM * 0.5 + nodeShiftMm
+        for (let n = -3; n <= 3; n++) {
+          const zNode = baseNodeMm + n * (HALF_LAMBDA_UM / 1000)
+          if (zNode < 1.2 || zNode > CAVITY_MM - 1.2) continue
+          const yNode = zMmToY(zNode)
+          const isTrap = n === 0
+          ctx.strokeStyle = isTrap ? 'rgba(142, 255, 221, 0.62)' : 'rgba(125, 211, 252, 0.24)'
+          ctx.lineWidth = isTrap ? 1.3 * dpr : 0.9 * dpr
+          ctx.setLineDash([4 * dpr, 4 * dpr])
+          ctx.beginPath()
+          ctx.moveTo(cx - fieldHalfW * 0.92, yNode)
+          ctx.lineTo(cx + fieldHalfW * 0.92, yNode)
+          ctx.stroke()
+          ctx.setLineDash([])
+        }
+      }
+
+      // 5. Right-side live |P(z)| Acoustic Pressure Envelope Oscilloscope Curve
+      const scopeX = Math.min(w - 22 * dpr, cx + railOffset + 22 * dpr)
+      const scopeW = Math.max(24 * dpr, Math.min(54 * dpr, w - scopeX - 12 * dpr))
+      if (scopeW > 18 * dpr) {
+        ctx.strokeStyle = 'rgba(148, 214, 234, 0.22)'
+        ctx.lineWidth = 1 * dpr
+        ctx.beginPath()
+        ctx.moveTo(scopeX, topTransBot)
+        ctx.lineTo(scopeX, botTransTop)
+        ctx.stroke()
+
+        ctx.beginPath()
+        for (let i = 0; i <= 90; i++) {
+          const frac = i / 90
+          const y = topTransBot + frac * cavityH
+          const zMm = (botTransTop - y) / pxPerMm
+          const amp = emitterOn
+            ? Math.abs(Math.sin(k * (zMm - (CAVITY_MM * 0.5 + nodeShiftMm)))) *
+              (0.82 + 0.18 * carrierBreath)
+            : 0
+          const x = scopeX + amp * scopeW
+          if (i === 0) ctx.moveTo(x, y)
+          else ctx.lineTo(x, y)
+        }
+        ctx.strokeStyle = emitterOn ? '#5ce8f5' : 'rgba(148, 163, 184, 0.35)'
+        ctx.lineWidth = 1.6 * dpr
+        ctx.stroke()
+
+        ctx.font = `700 ${Math.round(9 * dpr)}px ui-monospace, SFMono-Regular, Menlo, monospace`
+        ctx.fillStyle = 'rgba(168, 224, 240, 0.72)'
+        ctx.textAlign = 'left'
+        ctx.fillText('|P(z)|', scopeX, topTransBot - 11 * dpr)
+      }
+
+      // 6. Upper & Lower Opposing Pro-Wave 400ST160 Transducers
+      const drawTransducer = (isTop: boolean) => {
+        const yFace = isTop ? topTransBot : botTransTop
+        const yBody = isTop ? yFace - transH : yFace
+        const left = cx - transW * 0.5
+
+        // PETG clamp arms connecting transducer to vertical guide rails
+        const clampY = isTop ? yBody + transH * 0.32 : yBody + transH * 0.34
+        const clampH = transH * 0.36
+        ctx.fillStyle = '#1b2c3a'
+        ctx.strokeStyle = 'rgba(148, 214, 234, 0.28)'
+        ctx.lineWidth = 1 * dpr
+        ctx.fillRect(cx - railOffset - 5 * dpr, clampY, railOffset * 2 + 10 * dpr, clampH)
+        ctx.strokeRect(cx - railOffset - 5 * dpr, clampY, railOffset * 2 + 10 * dpr, clampH)
+
+        // Brushed aluminum 400ST160 transducer housing
+        const bodyGrad = ctx.createLinearGradient(left, 0, left + transW, 0)
+        bodyGrad.addColorStop(0, '#3a4a58')
+        bodyGrad.addColorStop(0.22, '#9ab2c4')
+        bodyGrad.addColorStop(0.45, '#597184')
+        bodyGrad.addColorStop(0.75, '#7c96a9')
+        bodyGrad.addColorStop(1, '#2a3743')
+        ctx.fillStyle = bodyGrad
+        ctx.beginPath()
+        ctx.roundRect(left, yBody, transW, transH, 6 * dpr)
+        ctx.fill()
+        ctx.strokeStyle = 'rgba(220, 242, 255, 0.36)'
+        ctx.lineWidth = 1.1 * dpr
+        ctx.stroke()
+
+        // Fine acoustic mesh emitter lip facing cavity
+        const lipH = 6.5 * dpr
+        const lipY = isTop ? yFace - lipH : yFace
+        ctx.fillStyle = emitterOn ? '#123d4d' : '#18222c'
+        ctx.fillRect(left + 8 * dpr, lipY, transW - 16 * dpr, lipH)
+        ctx.strokeStyle = emitterOn ? '#67e8f9' : 'rgba(148, 163, 184, 0.4)'
+        ctx.lineWidth = 1.4 * dpr
+        ctx.beginPath()
+        ctx.moveTo(left + 8 * dpr, yFace)
+        ctx.lineTo(left + transW - 8 * dpr, yFace)
+        ctx.stroke()
+
+        // Crisp engineering label
+        ctx.font = `700 ${Math.round(9.5 * dpr)}px ui-monospace, SFMono-Regular, Menlo, monospace`
+        ctx.fillStyle = '#091520'
+        ctx.textAlign = 'center'
+        ctx.textBaseline = 'middle'
+        ctx.fillText(isTop ? '400ST160 · TOP 0°' : '400ST160 · BOT Δφ', cx, yBody + transH * 0.5)
+      }
+
+      drawTransducer(true)
+      drawTransducer(false)
+
+      // 7. Floating 1.5 mm EPS Foam Bead + Target Reticle
+      const microFloat = emitterOn && !reducedMotion ? Math.sin(simTime * 5.2) * 0.9 * dpr : 0
+      const beadY = zMmToY(CAVITY_MM * 0.5 + beadUm / 1000) + microFloat
+      const beadR = Math.max(6.5 * dpr, 1.05 * pxPerMm) // Visually legible scale of 1.5 mm EPS sphere
+
+      // Acoustic trapping halo around bead when levitating
+      if (emitterOn) {
+        const trapGlow = ctx.createRadialGradient(cx, beadY, beadR * 0.5, cx, beadY, beadR * 3.1)
+        trapGlow.addColorStop(0, 'rgba(142, 255, 221, 0.42)')
+        trapGlow.addColorStop(0.55, 'rgba(34, 211, 238, 0.14)')
+        trapGlow.addColorStop(1, 'rgba(34, 211, 238, 0)')
+        ctx.fillStyle = trapGlow
+        ctx.beginPath()
+        ctx.arc(cx, beadY, beadR * 3.1, 0, Math.PI * 2)
+        ctx.fill()
+      }
+
+      // Precision reticle brackets tracking EPS bead
+      const retR = beadR * 1.65
+      ctx.strokeStyle = emitterOn ? 'rgba(142, 255, 221, 0.85)' : 'rgba(148, 163, 184, 0.45)'
+      ctx.lineWidth = 1.2 * dpr
+      ctx.beginPath()
+      ctx.arc(cx, beadY, retR, -0.38, 0.38)
+      ctx.stroke()
+      ctx.beginPath()
+      ctx.arc(cx, beadY, retR, Math.PI - 0.38, Math.PI + 0.38)
+      ctx.stroke()
+
+      // Matte-white 1.5 mm EPS expanded polystyrene sphere
+      const sphereGrad = ctx.createRadialGradient(
+        cx - beadR * 0.34,
+        beadY - beadR * 0.34,
+        beadR * 0.12,
+        cx,
+        beadY,
+        beadR,
+      )
+      sphereGrad.addColorStop(0, '#ffffff')
+      sphereGrad.addColorStop(0.58, '#e8f1f7')
+      sphereGrad.addColorStop(0.86, '#a9c5d6')
+      sphereGrad.addColorStop(1, emitterOn ? '#4eaec4' : '#586978')
+      ctx.fillStyle = sphereGrad
+      ctx.beginPath()
+      ctx.arc(cx, beadY, beadR, 0, Math.PI * 2)
+      ctx.fill()
+
+      // Inline displacement tag beside bead
+      ctx.font = `700 ${Math.round(10 * dpr)}px ui-monospace, SFMono-Regular, Menlo, monospace`
+      ctx.fillStyle = emitterOn ? '#a7fff0' : '#cbd5e1'
+      ctx.textAlign = 'left'
+      ctx.textBaseline = 'middle'
+      const tagX = cx + retR + 8 * dpr
+      const beadLabel = emitterOn ? `EPS ${formatSigned(Math.round(beadUm), 'µm')}` : 'EPS REST'
+      ctx.fillText(beadLabel, tagX, beadY)
+    }
+
+    const tick = (ts: number) => {
+      const dt = Math.min(0.05, Math.max(0.004, (ts - lastTs) / 1000))
+      lastTs = ts
+      simTime += dt
+
+      stepPhysics(dt)
+      renderFrame()
+
+      if (ts - lastTeleTs > 60) {
+        lastTeleTs = ts
+        updateTelemetry()
+      }
+
+      if (!reducedMotion || pulseActive) {
+        rafId = requestAnimationFrame(tick)
+      } else {
+        rafId = 0
+      }
+    }
+
+    const ro = new ResizeObserver(() => renderFrame())
+    ro.observe(canvas)
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        const visible = entries[0]?.isIntersecting ?? true
+        if (visible && (!reducedMotion || pulseActive) && !rafId) {
+          lastTs = performance.now()
+          rafId = requestAnimationFrame(tick)
+        } else if (!visible && rafId) {
+          cancelAnimationFrame(rafId)
+          rafId = 0
+        }
+      },
+      { threshold: 0.05 },
+    )
+    io.observe(stage)
+
+    updateTelemetry()
+    if (reducedMotion) {
+      renderFrame()
+    } else {
+      rafId = requestAnimationFrame(tick)
+    }
+  })
+</script>
+
+<style>
+  .bespoke-stage {
+    margin-block: clamp(26px, 4vw, 44px);
+    max-width: 100%;
+  }
+
+  .lev-shell {
+    border-radius: 22px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    box-shadow: 0 14px 36px color-mix(in srgb, var(--shadow) 42%, transparent);
+    overflow: hidden;
+    max-width: 100%;
+  }
+
+  :global([data-theme='dark']) .lev-shell {
+    box-shadow: 0 18px 46px rgba(3, 8, 20, 0.56);
+  }
+
+  .lev-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 14px;
+    padding: 13px 18px;
+    border-bottom: 1px solid var(--line);
+    background: var(--card);
+  }
+
+  .lev-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .lev-led {
+    width: 9px;
+    height: 9px;
+    border-radius: 999px;
+    background: #14b8a6;
+    box-shadow: 0 0 10px rgba(20, 184, 166, 0.65);
+    flex-shrink: 0;
+  }
+
+  .lev-shell[data-emitter='off'] .lev-led {
+    background: #94a3b8;
+    box-shadow: none;
+  }
+
+  .lev-title {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+
+  .stby-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: color-mix(in srgb, var(--page) 74%, var(--card));
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    transition:
+      background-color 150ms ease,
+      border-color 150ms ease,
+      transform 120ms ease;
+  }
+
+  .stby-btn:hover {
+    border-color: var(--border);
+  }
+
+  .stby-btn:active {
+    transform: scale(0.97);
+  }
+
+  .stby-btn.is-on {
+    background: #0f4c5c;
+    color: #f0fdfa;
+    border-color: #0f4c5c;
+  }
+
+  :global([data-theme='dark']) .stby-btn.is-on {
+    background: #14b8a6;
+    color: #041d24;
+    border-color: #14b8a6;
+  }
+
+  .stby-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: currentColor;
+  }
+
+  .lev-deck {
+    display: grid;
+    grid-template-columns: minmax(0, 1.22fr) minmax(0, 0.88fr);
+    min-width: 0;
+  }
+
+  .chamber-stage {
+    position: relative;
+    background: #07111a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(10px, 1.8vw, 18px);
+    min-width: 0;
+  }
+
+  .lev-canvas {
+    width: 100%;
+    aspect-ratio: 680 / 500;
+    max-height: 460px;
+    display: block;
+    border-radius: 14px;
+    border: 1px solid rgba(125, 211, 252, 0.16);
+    background: #07111a;
+  }
+
+  /* Control & RP2040 Telemetry Column */
+  .lev-controls {
+    padding: clamp(18px, 3vw, 26px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 14px;
+    border-left: 1px solid var(--line);
+    background: var(--card);
+    min-width: 0;
+  }
+
+  .slider-card {
+    padding: 14px 15px;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    background: color-mix(in srgb, var(--page) 70%, var(--card));
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .slider-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .slider-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .slider-readout {
+    font-size: 18px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: #0e6473;
+  }
+
+  :global([data-theme='dark']) .slider-readout {
+    color: #5eead4;
+  }
+
+  .range-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .phase-slider {
+    width: 100%;
+    height: 8px;
+    margin: 4px 0;
+    border-radius: 999px;
+    appearance: none;
+    -webkit-appearance: none;
+    background: linear-gradient(90deg, #1b6b7d 0%, #0ea5a4 50%, #1b6b7d 100%);
+    cursor: pointer;
+  }
+
+  .phase-slider::-webkit-slider-thumb {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 999px;
+    background: #ffffff;
+    border: 2.5px solid #0f5f70;
+    box-shadow: 0 2px 8px rgba(8, 30, 48, 0.32);
+    cursor: grab;
+  }
+
+  .phase-slider::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+    border-radius: 999px;
+    background: #ffffff;
+    border: 2.5px solid #0f5f70;
+    box-shadow: 0 2px 8px rgba(8, 30, 48, 0.32);
+    cursor: grab;
+  }
+
+  :global([data-theme='dark']) .phase-slider::-webkit-slider-thumb,
+  :global([data-theme='dark']) .phase-slider::-moz-range-thumb {
+    background: #f0fdfa;
+    border-color: #14b8a6;
+  }
+
+  .range-ticks {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+  }
+
+  .quick-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .quick-btn {
+    padding: 6px 8px;
+    border-radius: 9px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    transition:
+      border-color 140ms ease,
+      background-color 140ms ease,
+      transform 110ms ease;
+  }
+
+  .quick-btn:hover {
+    border-color: var(--border);
+  }
+
+  .quick-btn:active {
+    transform: scale(0.97);
+  }
+
+  .pulse-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 15px;
+    border-radius: 13px;
+    border: 1px solid #0e5a6b;
+    background: #0e5a6b;
+    color: #f3feff;
+    font-size: 14px;
+    font-weight: 750;
+    transition:
+      background-color 150ms ease,
+      border-color 150ms ease,
+      transform 120ms ease,
+      box-shadow 180ms ease;
+  }
+
+  .pulse-btn:hover {
+    background: #0b4a59;
+    border-color: #0b4a59;
+  }
+
+  .pulse-btn:active {
+    transform: scale(0.99);
+  }
+
+  .pulse-btn.is-active {
+    background: #14274b;
+    border-color: #14b8a6;
+    color: #ecfeff;
+    box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.25);
+  }
+
+  :global([data-theme='dark']) .pulse-btn {
+    background: #14b8a6;
+    border-color: #14b8a6;
+    color: #041d24;
+  }
+
+  :global([data-theme='dark']) .pulse-btn:hover {
+    background: #2dd4bf;
+    border-color: #2dd4bf;
+  }
+
+  :global([data-theme='dark']) .pulse-btn.is-active {
+    background: #0f2938;
+    border-color: #5eead4;
+    color: #f0fdfa;
+  }
+
+  .pulse-ring {
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    background: currentColor;
+    flex-shrink: 0;
+  }
+
+  .pulse-btn.is-active .pulse-ring {
+    animation: pulseBeacon 1.1s ease-in-out infinite;
+  }
+
+  @keyframes pulseBeacon {
+    0%,
+    100% {
+      transform: scale(0.92);
+      opacity: 0.7;
+    }
+    50% {
+      transform: scale(1.25);
+      opacity: 1;
+    }
+  }
+
+  .pulse-sub {
+    margin-left: auto;
+    font-size: 11px;
+    font-weight: 650;
+    opacity: 0.85;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pwm-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .pwm-cell {
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: color-mix(in srgb, var(--page) 68%, var(--card));
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+  }
+
+  .pwm-k {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .pwm-v {
+    font-size: 13px;
+    font-weight: 750;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .hw-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .hw-chip {
+    padding: 4px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: color-mix(in srgb, var(--page) 60%, var(--card));
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  @media (max-width: 860px) {
+    .lev-deck {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .lev-controls {
+      border-left: none;
+      border-top: 1px solid var(--line);
+    }
+  }
+
+  @media (max-width: 520px) {
+    .lev-topbar {
+      padding: 11px 12px;
+    }
+
+    .lev-controls {
+      padding: 15px 12px;
+    }
+
+    .quick-btn {
+      font-size: 11px;
+      padding: 6px 4px;
+    }
+
+    .pulse-sub {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pulse-btn.is-active .pulse-ring {
+      animation: none;
+    }
+  }
+</style>

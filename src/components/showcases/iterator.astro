@@ -1,0 +1,892 @@
+---
+import type { Project } from '../../data/projects'
+
+interface Props {
+  p: Project
+}
+
+const { p } = Astro.props
+
+const zones = [
+  {
+    id: 'spires',
+    name: '平流层通讯尖塔',
+    range: 'Y = +2,400 .. +3,968',
+    span: '1,568m',
+    photo: 'metropolis',
+    bandY: 22,
+    bandH: 74,
+    accent: '#7ce8d8',
+    chips: ['双通讯主桅', '平流层信标环', '高空钢索阵'],
+  },
+  {
+    id: 'metropolis',
+    name: '远古都市 · 132 塔',
+    range: 'Y = +1,456 .. +2,928',
+    span: '1,472m',
+    photo: 'braids',
+    bandY: 96,
+    bandH: 52,
+    accent: '#f5cf6b',
+    chips: ['132 座四类高塔', '发辫之屋', '28 面业力霓虹屏'],
+  },
+  {
+    id: 'can',
+    name: '罐体与西侧高墙',
+    range: 'Y = -1,168 .. +1,456',
+    span: '2,624m',
+    photo: 'broadside',
+    bandY: 148,
+    bandH: 112,
+    accent: '#7ce8d8',
+    chips: ['装甲神经罐体', '西墙攀登廊道', '外挑通讯悬臂'],
+  },
+  {
+    id: 'underhang',
+    name: '悬垂体与腐化菌',
+    range: 'Y = -1,736 .. -1,168',
+    span: '568m',
+    photo: 'broadside',
+    bandY: 260,
+    bandH: 34,
+    accent: '#c084fc',
+    chips: ['罐底悬垂廊道', '东南腐化菌落', '高危散热管线'],
+  },
+  {
+    id: 'legs',
+    name: '八根擎天巨腿',
+    range: 'Y = -3,480 .. -1,168',
+    span: '2,312m',
+    photo: 'broadside',
+    bandY: 294,
+    bandH: 90,
+    accent: '#86d6cb',
+    chips: ['8 根巨型支腿', '跨腿空腹桁架', '悬链拉索'],
+  },
+  {
+    id: 'sea',
+    name: '深渊冷却海',
+    range: 'Y = -4,032 .. -3,480',
+    span: '552m',
+    photo: 'broadside',
+    bandY: 384,
+    bandH: 42,
+    accent: '#60a5fa',
+    chips: ['深渊海床基座', '环形防波堤', 'Y = -4032 锚点'],
+  },
+] as const
+
+const defaultZone = zones[1]
+---
+
+<section
+  class="container bespoke-stage iterator-stage"
+  data-showcase="iterator"
+  aria-label={`${p.title}（${p.alias}）8,001 格垂直剖面与光线步进画廊`}
+>
+  <div class="stage-grid">
+    <!-- Left: Interactive 6-Zone Vertical Stratigraphy Explorer -->
+    <div class="strat-panel">
+      <div class="panel-head">
+        <span class="kicker">VERTICAL STRATIGRAPHY · 8,001 BLOCKS</span>
+        <span class="alt-pill" data-active-range>
+          {defaultZone.range}
+        </span>
+      </div>
+
+      <div class="strat-body">
+        <div class="tower-canvas">
+          <svg
+            class="tower-svg"
+            viewBox="0 0 220 440"
+            role="img"
+            aria-label="五块卵石 8,001 格六层垂直结构剖面图"
+          >
+            <defs>
+              <linearGradient id="iter-sky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#172438" />
+                <stop offset="35%" stop-color="#223045" />
+                <stop offset="72%" stop-color="#182231" />
+                <stop offset="100%" stop-color="#0b1422" />
+              </linearGradient>
+              <linearGradient id="iter-sea" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#1a4068" stop-opacity="0.72" />
+                <stop offset="100%" stop-color="#0b1d35" stop-opacity="0.96" />
+              </linearGradient>
+            </defs>
+
+            <rect x="0" y="0" width="220" height="440" rx="8" fill="url(#iter-sky)" />
+
+            <!-- Subtle vertical architectural drafting grid -->
+            <g stroke="#8fb4d8" stroke-opacity="0.1" stroke-width="0.7">
+              <line x1="56" y1="16" x2="56" y2="426" />
+              <line x1="118" y1="16" x2="118" y2="426" />
+              <line x1="180" y1="16" x2="180" y2="426" />
+              <line x1="48" y1="96" x2="212" y2="96" stroke-dasharray="2 3" />
+              <line x1="48" y1="148" x2="212" y2="148" stroke-dasharray="2 3" />
+              <line x1="48" y1="260" x2="212" y2="260" stroke-dasharray="2 3" />
+              <line x1="48" y1="294" x2="212" y2="294" stroke-dasharray="2 3" />
+              <line x1="48" y1="384" x2="212" y2="384" stroke-dasharray="2 3" />
+            </g>
+
+            <!-- Altitude Ruler -->
+            <g fill="#9bb4d0" font-family="monospace" font-size="8.5">
+              <text x="8" y="29">
+                +3968
+              </text>
+              <text x="8" y="100">
+                +2928
+              </text>
+              <text x="8" y="152">
+                +1456
+              </text>
+              <text x="8" y="264">
+                -1168
+              </text>
+              <text x="8" y="388">
+                -3480
+              </text>
+              <text x="8" y="425">
+                -4032
+              </text>
+            </g>
+            <line x1="44" y1="22" x2="44" y2="426" stroke="#6280a4" stroke-width="1" />
+
+            <!-- Zone 6: Abyssal Cooling Sea -->
+            <rect x="48" y="384" width="164" height="42" fill="url(#iter-sea)" />
+            <path
+              d="M48 392 Q86 388 124 393 T212 391"
+              fill="none"
+              stroke="#60a5fa"
+              stroke-opacity="0.45"
+              stroke-width="1.2"
+            />
+            <polygon points="62,384 198,384 208,426 52,426" fill="#233042" opacity="0.65" />
+
+            <!-- Zone 5: Eight Towering Legs & Cross-Trusses -->
+            <g fill="#374151" stroke="#64748b" stroke-width="0.8">
+              <!-- Back legs -->
+              <polygon points="89,264 96,264 99,386 86,386" fill="#273140" />
+              <polygon points="154,264 161,264 164,386 151,386" fill="#273140" />
+              <!-- Four front monumental legs -->
+              <polygon points="73,262 84,262 89,392 67,392" />
+              <polygon points="105,262 116,262 120,392 101,392" />
+              <polygon points="136,262 147,262 151,392 132,392" />
+              <polygon points="168,262 179,262 185,392 163,392" />
+            </g>
+            <!-- Cross trusses & diagonal braces -->
+            <g stroke="#7ce8d8" stroke-opacity="0.48" stroke-width="1">
+              <line x1="74" y1="304" x2="178" y2="304" />
+              <line x1="72" y1="336" x2="180" y2="336" />
+              <line x1="70" y1="366" x2="182" y2="366" />
+            </g>
+            <g stroke="#94a3b8" stroke-opacity="0.4" stroke-width="0.9">
+              <line x1="78" y1="304" x2="110" y2="336" />
+              <line x1="110" y1="304" x2="142" y2="336" />
+              <line x1="142" y1="304" x2="174" y2="336" />
+              <line x1="56" y1="388" x2="73" y2="336" />
+              <line x1="196" y1="388" x2="179" y2="336" />
+            </g>
+
+            <!-- Zone 4: Underhang & SE Rot Cluster -->
+            <g>
+              <rect
+                x="68"
+                y="258"
+                width="116"
+                height="12"
+                fill="#2c3545"
+                stroke="#55657d"
+                stroke-width="0.8"
+              />
+              <path
+                d="M78 270 L78 282 M96 270 L96 286 M118 270 L118 280 M142 270 L142 284"
+                stroke="#64748b"
+                stroke-width="1.4"
+              />
+              <!-- Glowing cyan underhang nodes -->
+              <circle cx="96" cy="276" r="2.2" fill="#7ce8d8" />
+              <circle cx="126" cy="275" r="2.5" fill="#7ce8d8" />
+              <!-- Violet Rot cysts on SE underside -->
+              <g fill="#a855f7" opacity="0.92">
+                <circle cx="163" cy="272" r="5" />
+                <circle cx="171" cy="276" r="6.2" />
+                <circle cx="156" cy="277" r="3.6" />
+                <circle cx="168" cy="283" r="3.4" fill="#c084fc" />
+              </g>
+              <circle cx="171" cy="276" r="2" fill="#e9d5ff" />
+            </g>
+
+            <!-- Zone 3: Armored Can & West Wall -->
+            <g>
+              <path
+                d="M64 150 L188 150 L188 248 L180 260 L72 260 L64 248 Z"
+                fill="#444d5c"
+                stroke="#8595ad"
+                stroke-width="1.2"
+              />
+              <!-- Horizontal structural armor bands -->
+              <g stroke="#29313e" stroke-width="1.2">
+                <line x1="65" y1="170" x2="187" y2="170" />
+                <line x1="65" y1="192" x2="187" y2="192" />
+                <line x1="65" y1="214" x2="187" y2="214" />
+                <line x1="65" y1="236" x2="187" y2="236" />
+              </g>
+              <!-- Glowing verdigris neural veins -->
+              <g stroke="#7ce8d8" stroke-width="1.3" stroke-opacity="0.72">
+                <line x1="88" y1="156" x2="88" y2="246" stroke-dasharray="6 4" />
+                <line x1="126" y1="156" x2="126" y2="246" stroke-dasharray="9 5" />
+                <line x1="162" y1="156" x2="162" y2="246" stroke-dasharray="5 5" />
+                <rect
+                  x="92"
+                  y="200"
+                  width="26"
+                  height="5"
+                  rx="1"
+                  fill="#7ce8d8"
+                  fill-opacity="0.55"
+                  stroke="none"
+                />
+              </g>
+              <!-- West Wall climbing gallery cantilever -->
+              <rect
+                x="57"
+                y="160"
+                width="7"
+                height="72"
+                fill="#596578"
+                stroke="#9fb1c8"
+                stroke-width="0.7"
+              />
+              <line x1="51" y1="176" x2="57" y2="176" stroke="#f5cf6b" stroke-width="1.5" />
+              <!-- Warm interior viewport slits -->
+              <g fill="#f5cf6b" opacity="0.8">
+                <rect x="74" y="220" width="10" height="2" />
+                <rect x="136" y="222" width="16" height="2" />
+                <rect x="168" y="182" width="12" height="2" />
+              </g>
+            </g>
+
+            <!-- Zone 2: Ancient Metropolis (132 Towers + House of Braids + Steam Plume) -->
+            <g>
+              <!-- Steam plume from exhaust stack -->
+              <path d="M174 106 Q190 98 208 99 Q202 108 184 109 Z" fill="#dbe7f5" opacity="0.72" />
+              <!-- Exhaust chimney -->
+              <rect
+                x="169"
+                y="106"
+                width="6"
+                height="44"
+                fill="#526074"
+                stroke="#7ce8d8"
+                stroke-width="0.6"
+              />
+              <!-- Dense 132-tower city skyline -->
+              <g fill="#606d80" stroke="#9fb0c7" stroke-width="0.5">
+                <rect x="70" y="132" width="8" height="18" />
+                <rect x="80" y="122" width="10" height="28" />
+                <rect x="92" y="116" width="11" height="34" />
+                <rect x="105" y="125" width="9" height="25" />
+                <rect x="116" y="114" width="12" height="36" />
+                <rect x="130" y="120" width="10" height="30" />
+                <rect x="150" y="118" width="11" height="32" />
+                <rect x="162" y="128" width="8" height="22" />
+                <rect x="176" y="130" width="9" height="20" />
+              </g>
+              <!-- House of Braids (Twelfth Council Pillar) with golden crown -->
+              <polygon
+                points="139,106 147,106 150,150 136,150"
+                fill="#778192"
+                stroke="#f5cf6b"
+                stroke-width="0.9"
+              />
+              <circle cx="143" cy="99" r="5.5" fill="none" stroke="#f5cf6b" stroke-width="1.5" />
+              <circle cx="143" cy="99" r="2.2" fill="#fde68a" />
+            </g>
+
+            <!-- Zone 1: Stratospheric Communication Spires -->
+            <g stroke="#b8cbe0" stroke-linecap="round">
+              <!-- West Mast -->
+              <polygon points="81,46 84,46 87,148 78,148" fill="#4f5d70" stroke-width="0.8" />
+              <line x1="82.5" y1="34" x2="82.5" y2="148" stroke-width="1.2" />
+              <!-- Central Tallest Spire -->
+              <polygon points="122,26 125,26 129,148 118,148" fill="#57677c" stroke-width="0.8" />
+              <line x1="123.5" y1="18" x2="123.5" y2="148" stroke-width="1.3" />
+              <!-- Beacon Rings -->
+              <ellipse
+                cx="123.5"
+                cy="54"
+                rx="8"
+                ry="2.2"
+                fill="none"
+                stroke="#7ce8d8"
+                stroke-width="1.2"
+              />
+              <ellipse
+                cx="123.5"
+                cy="84"
+                rx="10"
+                ry="2.6"
+                fill="none"
+                stroke="#7ce8d8"
+                stroke-width="1.2"
+              />
+              <ellipse
+                cx="82.5"
+                cy="78"
+                rx="6.5"
+                ry="2"
+                fill="none"
+                stroke="#7ce8d8"
+                stroke-width="1.1"
+              />
+              <!-- Guy wires -->
+              <line
+                x1="123.5"
+                y1="54"
+                x2="94"
+                y2="128"
+                stroke="#9fb5ce"
+                stroke-opacity="0.45"
+                stroke-width="0.7"
+              />
+              <line
+                x1="123.5"
+                y1="54"
+                x2="154"
+                y2="126"
+                stroke="#9fb5ce"
+                stroke-opacity="0.45"
+                stroke-width="0.7"
+              />
+              <circle cx="123.5" cy="18" r="2.2" fill="#7ce8d8" stroke="none" />
+              <circle cx="82.5" cy="34" r="1.8" fill="#7ce8d8" stroke="none" />
+            </g>
+
+            <!-- Interactive Hit Bands (synced via JS) -->
+            {zones.map((z) => (
+              <g
+                class:list={['svg-zone', { 'is-active': z.id === defaultZone.id }]}
+                data-svg-zone={z.id}
+              >
+                <rect
+                  class="zone-band"
+                  x="46"
+                  y={z.bandY}
+                  width="168"
+                  height={z.bandH}
+                  rx="4"
+                  style={`--z-accent:${z.accent}`}
+                />
+                <rect
+                  class="zone-rail"
+                  x="42"
+                  y={z.bandY + 2}
+                  width="4"
+                  height={z.bandH - 4}
+                  rx="2"
+                  style={`--z-accent:${z.accent}`}
+                />
+              </g>
+            ))}
+          </svg>
+        </div>
+
+        <div class="zone-list" role="tablist" aria-label="选择垂直分区">
+          {zones.map((z) => (
+            <button
+              type="button"
+              class:list={['zone-btn', { 'is-active': z.id === defaultZone.id }]}
+              role="tab"
+              aria-selected={z.id === defaultZone.id ? 'true' : 'false'}
+              data-zone-btn={z.id}
+              data-range={z.range}
+              data-span={z.span}
+              data-name={z.name}
+              data-photo={z.photo}
+              data-chips={z.chips.join('|')}
+            >
+              <span class="zone-top">
+                <strong>{z.name}</strong>
+                <em>{z.span}</em>
+              </span>
+              <span class="zone-y">{z.range}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div class="landmark-bar" aria-live="polite">
+        <div class="landmark-meta">
+          <strong data-callout-name>{defaultZone.name}</strong>
+          <span data-callout-span>{defaultZone.span}</span>
+        </div>
+        <div class="landmark-chips" data-callout-chips>
+          {defaultZone.chips.map((c) => (
+            <span class="lm-chip">{c}</span>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: 3-Photo Raymarched Architectural Gallery -->
+    <div class="gallery-col" aria-label="光线步进建筑审视图画廊">
+      <button
+        type="button"
+        class="photo-card photo-hero"
+        data-photo-card="broadside"
+        data-target-zone="can"
+        aria-pressed="false"
+      >
+        <figure>
+          <img
+            src="/previews/gallery/iterator-broadside.webp"
+            alt="五块卵石 8,001 格巨构正面全景光线步进渲染：八根擎天巨腿、装甲罐体与冠顶远古都市"
+            width="1200"
+            height="900"
+            loading="lazy"
+            decoding="async"
+          />
+          <figcaption>
+            <span class="cap-tag">BROADSIDE · Y = -4032..+3968</span>
+            <strong>正面立面全景 · 8 巨腿 / 罐体 / 冠顶都市</strong>
+          </figcaption>
+        </figure>
+      </button>
+
+      <div class="photo-sub">
+        <button
+          type="button"
+          class="photo-card"
+          data-photo-card="metropolis"
+          data-target-zone="spires"
+          aria-pressed="false"
+        >
+          <figure>
+            <img
+              src="/previews/gallery/iterator-metropolis.webp"
+              alt="罐顶远古都市鸟瞰光线步进渲染：132 座高塔、双通讯主桅与排烟巨囱"
+              width="1200"
+              height="844"
+              loading="lazy"
+              decoding="async"
+            />
+            <figcaption>
+              <span class="cap-tag">METROPOLIS · 132 TOWERS</span>
+              <strong>远古都市鸟瞰与通讯主桅</strong>
+            </figcaption>
+          </figure>
+        </button>
+
+        <button
+          type="button"
+          class="photo-card is-linked"
+          data-photo-card="braids"
+          data-target-zone="metropolis"
+          aria-pressed="true"
+        >
+          <figure>
+            <img
+              src="/previews/gallery/iterator-braids.webp"
+              alt="第十二议会柱发辫之屋金色星环塔顶、周边高塔与业力霓虹屏特写"
+              width="1200"
+              height="844"
+              loading="lazy"
+              decoding="async"
+            />
+            <figcaption>
+              <span class="cap-tag">HOUSE OF BRAIDS · 12TH PILLAR</span>
+              <strong>发辫之屋金环与业力霓虹屏</strong>
+            </figcaption>
+          </figure>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-showcase="iterator"]')
+  if (root) {
+    const zoneBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-zone-btn]'))
+    const svgZones = Array.from(root.querySelectorAll<SVGGElement>('[data-svg-zone]'))
+    const photoCards = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-photo-card]'))
+    const activeRangeEl = root.querySelector<HTMLElement>('[data-active-range]')
+    const calloutNameEl = root.querySelector<HTMLElement>('[data-callout-name]')
+    const calloutSpanEl = root.querySelector<HTMLElement>('[data-callout-span]')
+    const calloutChipsEl = root.querySelector<HTMLElement>('[data-callout-chips]')
+
+    const selectZone = (zoneId: string) => {
+      const btn = zoneBtns.find((b) => b.dataset.zoneBtn === zoneId)
+      if (!btn) return
+
+      zoneBtns.forEach((b) => {
+        const on = b === btn
+        b.classList.toggle('is-active', on)
+        b.setAttribute('aria-selected', on ? 'true' : 'false')
+      })
+
+      svgZones.forEach((g) => {
+        g.classList.toggle('is-active', g.dataset.svgZone === zoneId)
+      })
+
+      const linkedPhoto = btn.dataset.photo || 'broadside'
+      photoCards.forEach((card) => {
+        const on = card.dataset.photoCard === linkedPhoto
+        card.classList.toggle('is-linked', on)
+        card.setAttribute('aria-pressed', on ? 'true' : 'false')
+      })
+
+      if (activeRangeEl) activeRangeEl.textContent = btn.dataset.range || ''
+      if (calloutNameEl) calloutNameEl.textContent = btn.dataset.name || ''
+      if (calloutSpanEl) calloutSpanEl.textContent = btn.dataset.span || ''
+
+      if (calloutChipsEl) {
+        const chips = (btn.dataset.chips || '').split('|').filter(Boolean)
+        calloutChipsEl.textContent = ''
+        chips.forEach((label) => {
+          const span = document.createElement('span')
+          span.className = 'lm-chip'
+          span.textContent = label
+          calloutChipsEl.appendChild(span)
+        })
+      }
+    }
+
+    zoneBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (btn.dataset.zoneBtn) selectZone(btn.dataset.zoneBtn)
+      })
+    })
+
+    svgZones.forEach((g) => {
+      g.addEventListener('click', () => {
+        if (g.dataset.svgZone) selectZone(g.dataset.svgZone)
+      })
+    })
+
+    photoCards.forEach((card) => {
+      card.addEventListener('click', () => {
+        const target = card.dataset.targetZone
+        if (target) selectZone(target)
+      })
+    })
+  }
+</script>
+
+<style>
+  .iterator-stage {
+    --it-teal: #0e6f63;
+    --it-teal-soft: color-mix(in srgb, #14b8a6 14%, var(--card));
+    --it-chip-bg: color-mix(in srgb, var(--line) 34%, var(--card));
+    margin-block: clamp(24px, 4vw, 44px);
+  }
+  :global([data-theme='dark']) .iterator-stage {
+    --it-teal: #8ce5d4;
+    --it-teal-soft: color-mix(in srgb, #adebdf 16%, var(--card));
+    --it-chip-bg: color-mix(in srgb, var(--line) 48%, var(--card));
+  }
+
+  .stage-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.25fr);
+    gap: 18px;
+    align-items: stretch;
+  }
+
+  .strat-panel {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    box-shadow: 0 6px 0 var(--shadow);
+    padding: clamp(14px, 2vw, 18px);
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .kicker {
+    font-family: var(--pixel);
+    font-size: 12px;
+    letter-spacing: 0.05em;
+    color: var(--it-teal);
+  }
+
+  .alt-pill {
+    font-family: monospace;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: var(--it-teal-soft);
+    color: var(--it-teal);
+    border: 1px solid color-mix(in srgb, var(--it-teal) 45%, transparent);
+  }
+
+  .strat-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 12px;
+    align-items: stretch;
+    min-width: 0;
+  }
+
+  .tower-canvas {
+    background: #101928;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+  }
+
+  .tower-svg {
+    width: 100%;
+    max-width: 240px;
+    height: auto;
+    display: block;
+  }
+
+  .svg-zone {
+    cursor: pointer;
+  }
+
+  .zone-band {
+    fill: transparent;
+    stroke: transparent;
+    stroke-width: 1.4;
+    transition:
+      fill 0.18s ease,
+      stroke 0.18s ease;
+  }
+  .svg-zone:hover .zone-band {
+    fill: color-mix(in srgb, var(--z-accent) 12%, transparent);
+    stroke: color-mix(in srgb, var(--z-accent) 45%, transparent);
+  }
+  .svg-zone.is-active .zone-band {
+    fill: color-mix(in srgb, var(--z-accent) 20%, transparent);
+    stroke: var(--z-accent);
+  }
+
+  .zone-rail {
+    fill: transparent;
+    transition: fill 0.18s ease;
+  }
+  .svg-zone.is-active .zone-rail {
+    fill: var(--z-accent);
+  }
+
+  .zone-list {
+    display: grid;
+    gap: 6px;
+    align-content: space-between;
+    min-width: 0;
+  }
+
+  .zone-btn {
+    text-align: left;
+    padding: 8px 10px;
+    border-radius: 9px;
+    border: 1.5px solid var(--line);
+    background: color-mix(in srgb, var(--page) 60%, var(--card));
+    color: var(--ink);
+    display: grid;
+    gap: 3px;
+    min-width: 0;
+    transition:
+      border-color 0.16s ease,
+      background 0.16s ease;
+  }
+  .zone-btn:hover {
+    border-color: var(--border);
+  }
+  .zone-btn.is-active {
+    border-color: var(--it-teal);
+    background: var(--it-teal-soft);
+    box-shadow: inset 3px 0 0 var(--it-teal);
+  }
+
+  .zone-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .zone-top strong {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .zone-top em {
+    font-style: normal;
+    font-family: monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--it-teal);
+    flex: none;
+  }
+
+  .zone-y {
+    font-family: monospace;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .landmark-bar {
+    border-top: 1.5px solid var(--line);
+    padding-top: 10px;
+    display: grid;
+    gap: 8px;
+  }
+
+  .landmark-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .landmark-meta strong {
+    font-size: 14px;
+    color: var(--ink);
+  }
+
+  .landmark-meta span {
+    font-family: var(--pixel);
+    font-size: 12px;
+    color: var(--it-teal);
+  }
+
+  .landmark-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .landmark-chips :global(.lm-chip) {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--it-chip-bg);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 3px 8px;
+  }
+
+  .gallery-col {
+    display: grid;
+    grid-template-rows: auto auto;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  .photo-sub {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .photo-card {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 0 var(--shadow);
+    min-width: 0;
+    transition:
+      border-color 0.18s ease,
+      box-shadow 0.18s ease,
+      transform 0.15s ease;
+  }
+  .photo-card:hover {
+    transform: translateY(-2px);
+  }
+  .photo-card.is-linked {
+    border-color: var(--it-teal);
+    box-shadow:
+      0 0 0 2px color-mix(in srgb, var(--it-teal) 35%, transparent),
+      0 4px 0 var(--shadow);
+  }
+
+  .photo-card figure {
+    display: grid;
+    height: 100%;
+    grid-template-rows: 1fr auto;
+  }
+
+  .photo-card img {
+    width: 100%;
+    height: auto;
+    display: block;
+    object-fit: cover;
+    background: #141c28;
+  }
+
+  .photo-hero img {
+    aspect-ratio: 1200 / 900;
+    max-height: 360px;
+    object-position: 50% 42%;
+  }
+
+  .photo-sub img {
+    aspect-ratio: 1200 / 844;
+  }
+
+  .photo-card figcaption {
+    padding: 9px 12px;
+    border-top: 1px solid var(--line);
+    display: grid;
+    gap: 2px;
+  }
+
+  .cap-tag {
+    font-family: var(--pixel);
+    font-size: 11px;
+    color: var(--it-teal);
+    letter-spacing: 0.04em;
+  }
+
+  .photo-card figcaption strong {
+    font-size: 13px;
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  @media (max-width: 960px) {
+    .stage-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .photo-hero img {
+      max-height: 440px;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .strat-body {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .tower-svg {
+      max-width: 210px;
+    }
+    .photo-sub {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

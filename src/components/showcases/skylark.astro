@@ -1,0 +1,841 @@
+---
+import type { Project } from '../../data/projects'
+
+interface Props {
+  p: Project
+}
+
+const { p } = Astro.props
+
+const scopes = [
+  {
+    id: 'config',
+    label: 'AI 配置副本',
+    flow: '中枢 → 5 应用 · 加密副本',
+    policy: '独立直连 · 无单点依赖',
+    apps: ['voice', 'express', 'spark', 'notice', 'sleep'],
+    dir: 'out',
+  },
+  {
+    id: 'profile',
+    label: '六维关于我',
+    flow: '5 应用 → 中枢 · 脱敏融合',
+    policy: '指纹去噪 · 防复活遗忘',
+    apps: ['voice', 'express', 'spark', 'notice', 'sleep'],
+    dir: 'in',
+  },
+  {
+    id: 'tavern',
+    label: 'Tavern 角色卡',
+    flow: '中枢 → 4 应用 · 人设同步',
+    policy: 'V2/V3 托管 · TASK_ONLY 隔离',
+    apps: ['voice', 'express', 'spark', 'sleep'],
+    dir: 'out',
+  },
+  {
+    id: 'sleep-mute',
+    label: '入睡停麦联动',
+    flow: '眠钟 → 中枢 → 语音助理',
+    policy: 'Binder UID · 30s 租约队列',
+    apps: ['sleep', 'voice'],
+    dir: 'relay',
+  },
+] as const
+
+const apps = [
+  {
+    id: 'voice',
+    name: '语音助理',
+    icon: '/icons/voice.svg',
+    pos: 'pos-tl',
+    path: 'M 380 175 C 295 145, 225 110, 145 78',
+    revPath: 'M 145 78 C 225 110, 295 145, 380 175',
+    badgeConfig: '拉取配置副本',
+    badgeProfile: '提交本人片段',
+    badgeTavern: '加载角色与世界书',
+    badgeRelay: '执行自动停麦',
+  },
+  {
+    id: 'express',
+    name: '快递助手',
+    icon: '/icons/express.svg',
+    pos: 'pos-tr',
+    path: 'M 380 175 C 465 145, 535 110, 615 78',
+    revPath: 'M 615 78 C 535 110, 465 145, 380 175',
+    badgeConfig: '独立直连推算',
+    badgeProfile: '脱敏汇总快照',
+    badgeTavern: '同步管家语气',
+    badgeRelay: '未订阅此联动',
+  },
+  {
+    id: 'spark',
+    name: '灵感闪现',
+    icon: '/icons/spark.svg',
+    pos: 'pos-bl',
+    path: 'M 380 175 C 290 212, 220 250, 145 276',
+    revPath: 'M 145 276 C 220 250, 290 212, 380 175',
+    badgeConfig: '同步 DeepSeek',
+    badgeProfile: '贡献候选记忆',
+    badgeTavern: '任务隔离模式',
+    badgeRelay: '未订阅此联动',
+  },
+  {
+    id: 'notice',
+    name: '知序通知',
+    icon: '/icons/notice.svg',
+    pos: 'pos-bc',
+    path: 'M 380 175 C 380 228, 380 264, 380 306',
+    revPath: 'M 380 306 C 380 264, 380 228, 380 175',
+    badgeConfig: '同步分析模型',
+    badgeProfile: '通道偏好摘要',
+    badgeTavern: '纯结构化任务',
+    badgeRelay: '未订阅此联动',
+  },
+  {
+    id: 'sleep',
+    name: '眠钟',
+    icon: '/icons/sleep.svg',
+    pos: 'pos-br',
+    path: 'M 380 175 C 470 212, 540 250, 615 276',
+    revPath: 'M 615 276 C 540 250, 470 212, 380 175',
+    badgeConfig: '同步睡眠管家',
+    badgeProfile: '作息节律摘要',
+    badgeTavern: '晨晚问候人设',
+    badgeRelay: '广播入睡事件',
+  },
+] as const
+---
+
+<section
+  class="container bespoke-stage"
+  data-showcase="skylark"
+  aria-label={p.title + ' 本地 AI 中枢 Binder 拓扑交互视图'}
+>
+  <div class="hub-stage" data-scope="config">
+    <header class="hub-head">
+      <div class="hub-meta">
+        <span class="hub-kicker">BINDER / CONTENTPROVIDER v1</span>
+        <div class="telemetry-chips">
+          <span class="t-chip">AES 分槽加密</span>
+          <span class="t-chip">签名固定</span>
+          <span class="t-chip t-accent" data-policy-pill>
+            独立直连 · 无单点依赖
+          </span>
+        </div>
+      </div>
+
+      <div class="scope-bar" role="radiogroup" aria-label="中枢授权作用域">
+        {scopes.map((s, idx) => (
+          <button
+            type="button"
+            class:list={['scope-btn', { active: idx === 0 }]}
+            role="radio"
+            aria-checked={idx === 0 ? 'true' : 'false'}
+            data-scope-btn={s.id}
+            data-flow={s.flow}
+            data-policy={s.policy}
+            data-apps={s.apps.join(',')}
+            data-dir={s.dir}
+          >
+            {s.label}
+          </button>
+        ))}
+      </div>
+    </header>
+
+    <div class="constellation">
+      <svg class="topo-svg" viewBox="0 0 760 356" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <radialGradient id="skylark-hub-glow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="currentColor" stop-opacity="0.22"></stop>
+            <stop offset="100%" stop-color="currentColor" stop-opacity="0"></stop>
+          </radialGradient>
+        </defs>
+
+        <circle class="orbit-glow" cx="380" cy="175" r="142" fill="url(#skylark-hub-glow)"></circle>
+        <circle class="orbit-ring" cx="380" cy="175" r="88"></circle>
+        <circle class="orbit-ring orbit-outer" cx="380" cy="175" r="154"></circle>
+
+        {apps.map((app) => (
+          <g class="link-group active" data-link={app.id} data-flow-dir="out">
+            <path class="link-base" d={app.path} />
+            <path class="link-stream" d={app.path} />
+            <circle class="link-pulse" r="4.5">
+              <animateMotion dur="2.2s" repeatCount="indefinite" path={app.path} />
+            </circle>
+          </g>
+        ))}
+      </svg>
+
+      <div class="vault-core" aria-label="Skylark Keystore Vault 中枢核心">
+        <span class="vault-ring" aria-hidden="true"></span>
+        <div class="vault-icon">
+          <img src="/icons/skylark.svg" alt="" width="32" height="32" decoding="async" />
+        </div>
+        <strong class="vault-title">Keystore Vault</strong>
+        <span class="vault-sub">AES 分槽加密 · 签名固定</span>
+      </div>
+
+      <div class="bus-divider" aria-hidden="true">
+        <span class="bus-line"></span>
+        <span class="bus-tag" data-bus-label>
+          Binder IPC · 加密副本
+        </span>
+        <span class="bus-line"></span>
+      </div>
+
+      <div class="nodes-layer">
+        {apps.map((app) => (
+          <button
+            type="button"
+            class:list={['app-node', app.pos, 'active']}
+            data-app-node={app.id}
+            data-config={app.badgeConfig}
+            data-profile={app.badgeProfile}
+            data-tavern={app.badgeTavern}
+            data-relay={app.badgeRelay}
+            aria-pressed="false"
+          >
+            <span class="node-icon">
+              <img src={app.icon} alt="" width="32" height="32" decoding="async" />
+            </span>
+            <span class="node-copy">
+              <strong>{app.name}</strong>
+              <small data-node-status>{app.badgeConfig}</small>
+            </span>
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <footer class="hub-foot" aria-live="polite">
+      <div class="foot-cell">
+        <span class="foot-label">数据流向</span>
+        <strong data-flow-readout>中枢 → 5 应用 · 加密副本</strong>
+      </div>
+      <div class="foot-cell">
+        <span class="foot-label">隔离机制</span>
+        <strong data-policy-readout>独立直连 · 无单点依赖</strong>
+      </div>
+      <div class="foot-cell">
+        <span class="foot-label">节点检查</span>
+        <strong data-node-readout>点击任意应用查看信道</strong>
+      </div>
+    </footer>
+  </div>
+</section>
+
+<style>
+  .bespoke-stage {
+    padding-block: 36px 8px;
+  }
+  .hub-stage {
+    background: var(--card);
+    border: 2px solid var(--line);
+    border-radius: 18px;
+    box-shadow: 0 5px 0 var(--shadow);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-width: 100%;
+    overflow: hidden;
+  }
+  .hub-head {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .hub-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .hub-kicker {
+    font:
+      700 11.5px/1 ui-monospace,
+      'SFMono-Regular',
+      monospace;
+    letter-spacing: 0.08em;
+    color: var(--body-accent);
+  }
+  .telemetry-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .t-chip {
+    font-size: 11.5px;
+    font-weight: 650;
+    color: var(--muted);
+    background: var(--page);
+    border: 1px solid var(--line);
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+  .t-chip.t-accent {
+    color: var(--body-accent);
+    background: var(--body-mix);
+    border-color: color-mix(in srgb, var(--body-accent) 32%, transparent);
+  }
+
+  .scope-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .scope-btn {
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 650;
+    color: var(--muted);
+    background: var(--page);
+    border: 1.5px solid var(--line);
+    transition:
+      background-color 150ms ease,
+      color 150ms ease,
+      border-color 150ms ease,
+      transform 140ms ease;
+  }
+  .scope-btn:hover {
+    color: var(--ink);
+    border-color: var(--body-accent);
+  }
+  .scope-btn:focus-visible,
+  .app-node:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+  .scope-btn.active {
+    color: #fff;
+    background: var(--body-accent);
+    border-color: var(--body-accent);
+    box-shadow: 0 2px 0 color-mix(in srgb, var(--body-accent) 45%, #000);
+  }
+  :global([data-theme='dark']) .scope-btn.active {
+    color: #091522;
+  }
+
+  .constellation {
+    position: relative;
+    min-height: 360px;
+    border-radius: 14px;
+    border: 1.5px solid var(--line);
+    background:
+      radial-gradient(
+        circle at 50% 50%,
+        color-mix(in srgb, var(--tint) 16%, transparent),
+        transparent 62%
+      ),
+      radial-gradient(color-mix(in srgb, var(--line) 85%, transparent) 1px, transparent 1px) 0
+        0/22px 22px,
+      color-mix(in srgb, var(--page) 80%, var(--card));
+    overflow: hidden;
+  }
+  :global([data-theme='dark']) .constellation {
+    background:
+      radial-gradient(
+        circle at 50% 50%,
+        color-mix(in srgb, var(--tint) 16%, transparent),
+        transparent 62%
+      ),
+      radial-gradient(color-mix(in srgb, var(--line) 65%, transparent) 1px, transparent 1px) 0
+        0/22px 22px,
+      color-mix(in srgb, #0b1322 86%, var(--card));
+  }
+
+  .topo-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    color: var(--body-accent);
+    pointer-events: none;
+  }
+  .orbit-ring {
+    fill: none;
+    stroke: var(--line);
+    stroke-width: 1.2;
+    stroke-dasharray: 4 5;
+    opacity: 0.72;
+  }
+  .orbit-outer {
+    opacity: 0.42;
+  }
+  .link-base {
+    fill: none;
+    stroke: var(--line);
+    stroke-width: 2;
+    opacity: 0.55;
+    transition: opacity 220ms ease;
+  }
+  .link-stream {
+    fill: none;
+    stroke: var(--body-accent);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-dasharray: 8 10;
+    opacity: 0;
+    transition: opacity 220ms ease;
+    animation: skylark-flow-out 1.4s linear infinite;
+  }
+  .link-group[data-flow-dir='in'] .link-stream {
+    animation-name: skylark-flow-in;
+  }
+  .link-pulse {
+    fill: var(--body-accent);
+    opacity: 0;
+    transition: opacity 220ms ease;
+  }
+  .link-group.active .link-stream {
+    opacity: 0.92;
+  }
+  .link-group.active .link-pulse {
+    opacity: 1;
+  }
+  .link-group.focused .link-stream {
+    stroke-width: 3.4;
+  }
+  .link-group:not(.active) .link-base {
+    opacity: 0.28;
+  }
+
+  @keyframes skylark-flow-out {
+    from {
+      stroke-dashoffset: 36;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes skylark-flow-in {
+    from {
+      stroke-dashoffset: 0;
+    }
+    to {
+      stroke-dashoffset: 36;
+    }
+  }
+
+  .vault-core {
+    position: absolute;
+    left: 50%;
+    top: 49%;
+    transform: translate(-50%, -50%);
+    z-index: 3;
+    padding: 13px 16px;
+    border-radius: 16px;
+    background: var(--card);
+    border: 2px solid var(--body-accent);
+    box-shadow:
+      0 6px 20px color-mix(in srgb, var(--body-accent) 20%, transparent),
+      0 3px 0 var(--shadow);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    text-align: center;
+    min-width: 158px;
+  }
+  .vault-ring {
+    position: absolute;
+    inset: -7px;
+    border-radius: 21px;
+    border: 1.5px dashed color-mix(in srgb, var(--body-accent) 52%, transparent);
+    pointer-events: none;
+    animation: vault-breathe 3.6s ease-in-out infinite;
+  }
+  @keyframes vault-breathe {
+    0%,
+    100% {
+      opacity: 0.45;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.95;
+      transform: scale(1.03);
+    }
+  }
+  .vault-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: var(--body-mix);
+    border: 1px solid color-mix(in srgb, var(--body-accent) 35%, transparent);
+    display: grid;
+    place-items: center;
+  }
+  .vault-icon img {
+    display: block;
+    width: 32px;
+    height: 32px;
+  }
+  .vault-title {
+    font:
+      700 13.5px/1.15 ui-monospace,
+      'SFMono-Regular',
+      monospace;
+    color: var(--ink);
+  }
+  .vault-sub {
+    font-size: 11px;
+    font-weight: 650;
+    color: var(--body-accent);
+    white-space: nowrap;
+  }
+
+  .bus-divider {
+    display: none;
+  }
+
+  .nodes-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+  }
+  .app-node {
+    pointer-events: auto;
+    position: absolute;
+    transform: translate(-50%, -50%);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 13px 9px 10px;
+    border-radius: 13px;
+    background: var(--card);
+    border: 1.5px solid var(--line);
+    box-shadow: 0 3px 0 var(--shadow);
+    text-align: left;
+    max-width: 196px;
+    transition:
+      border-color 180ms ease,
+      opacity 180ms ease,
+      transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 180ms ease;
+  }
+  .app-node:hover {
+    transform: translate(-50%, calc(-50% - 2px));
+    border-color: var(--body-accent);
+  }
+  .app-node.active {
+    border-color: color-mix(in srgb, var(--body-accent) 68%, var(--line));
+    opacity: 1;
+  }
+  .app-node.selected {
+    border-color: var(--body-accent);
+    background: color-mix(in srgb, var(--body-accent) 10%, var(--card));
+    box-shadow:
+      0 0 0 3px var(--body-mix),
+      0 3px 0 var(--shadow);
+  }
+  .app-node:not(.active) {
+    opacity: 0.44;
+    border-style: dashed;
+  }
+  .node-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: var(--page);
+    border: 1px solid var(--line);
+    display: grid;
+    place-items: center;
+    flex: none;
+  }
+  .node-icon img {
+    display: block;
+    width: 32px;
+    height: 32px;
+  }
+  .node-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .node-copy strong {
+    font-size: 13px;
+    line-height: 1.2;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .node-copy small {
+    font-size: 11px;
+    line-height: 1.2;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .app-node.active .node-copy small {
+    color: var(--body-accent);
+    font-weight: 600;
+  }
+
+  .pos-tl {
+    left: 19%;
+    top: 22%;
+  }
+  .pos-tr {
+    left: 81%;
+    top: 22%;
+  }
+  .pos-bl {
+    left: 19%;
+    top: 78%;
+  }
+  .pos-bc {
+    left: 50%;
+    top: 86%;
+  }
+  .pos-br {
+    left: 81%;
+    top: 78%;
+  }
+
+  .hub-foot {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .foot-cell {
+    padding: 10px 12px;
+    border-radius: 11px;
+    background: color-mix(in srgb, var(--page) 68%, var(--card));
+    border: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+  }
+  .foot-label {
+    font:
+      700 10.5px/1 ui-monospace,
+      'SFMono-Regular',
+      monospace;
+    color: var(--muted);
+  }
+  .foot-cell strong {
+    font-size: 12.5px;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  @media (max-width: 760px) {
+    .constellation {
+      min-height: 0;
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .topo-svg {
+      display: none;
+    }
+    .vault-core {
+      position: relative;
+      left: auto;
+      top: auto;
+      transform: none;
+      width: 100%;
+      max-width: 260px;
+    }
+    .bus-divider {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+    }
+    .bus-line {
+      flex: 1;
+      height: 1.5px;
+      background: color-mix(in srgb, var(--body-accent) 45%, var(--line));
+    }
+    .bus-tag {
+      font:
+        700 11px/1 ui-monospace,
+        'SFMono-Regular',
+        monospace;
+      color: var(--body-accent);
+      background: var(--card);
+      border: 1px solid color-mix(in srgb, var(--body-accent) 40%, transparent);
+      padding: 4px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .nodes-layer {
+      position: static;
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      pointer-events: auto;
+    }
+    .app-node {
+      position: static;
+      transform: none;
+      max-width: none;
+      width: 100%;
+      padding: 8px 9px;
+      gap: 8px;
+    }
+    .app-node:hover {
+      transform: translateY(-1px);
+    }
+    .app-node:last-child {
+      grid-column: 1 / -1;
+    }
+    .hub-foot {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 480px) {
+    .hub-stage {
+      padding: 14px;
+    }
+    .nodes-layer {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .link-stream,
+    .vault-ring {
+      animation: none;
+    }
+    .link-pulse {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-showcase="skylark"]')
+  if (root) {
+    const stage = root.querySelector<HTMLElement>('.hub-stage')
+    const scopeBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-scope-btn]'))
+    const appNodes = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-app-node]'))
+    const linkGroups = Array.from(root.querySelectorAll<SVGGElement>('[data-link]'))
+    const policyPill = root.querySelector<HTMLElement>('[data-policy-pill]')
+    const flowReadout = root.querySelector<HTMLElement>('[data-flow-readout]')
+    const policyReadout = root.querySelector<HTMLElement>('[data-policy-readout]')
+    const nodeReadout = root.querySelector<HTMLElement>('[data-node-readout]')
+    const busLabel = root.querySelector<HTMLElement>('[data-bus-label]')
+
+    const pathMap: Record<string, { out: string; in: string }> = {
+      voice: {
+        out: 'M 380 175 C 295 145, 225 110, 145 78',
+        in: 'M 145 78 C 225 110, 295 145, 380 175',
+      },
+      express: {
+        out: 'M 380 175 C 465 145, 535 110, 615 78',
+        in: 'M 615 78 C 535 110, 465 145, 380 175',
+      },
+      spark: {
+        out: 'M 380 175 C 290 212, 220 250, 145 276',
+        in: 'M 145 276 C 220 250, 290 212, 380 175',
+      },
+      notice: {
+        out: 'M 380 175 C 380 228, 380 264, 380 306',
+        in: 'M 380 306 C 380 264, 380 228, 380 175',
+      },
+      sleep: {
+        out: 'M 380 175 C 470 212, 540 250, 615 276',
+        in: 'M 615 276 C 540 250, 470 212, 380 175',
+      },
+    }
+
+    let selectedApp: string | null = null
+
+    function applyScope(btn: HTMLButtonElement) {
+      const scopeId = btn.dataset.scopeBtn || 'config'
+      const activeSet = new Set((btn.dataset.apps || '').split(',').filter(Boolean))
+      const dir = btn.dataset.dir || 'out'
+
+      if (stage) stage.dataset.scope = scopeId
+      scopeBtns.forEach((b) => {
+        const active = b === btn
+        b.classList.toggle('active', active)
+        b.setAttribute('aria-checked', active ? 'true' : 'false')
+      })
+
+      if (policyPill) policyPill.textContent = btn.dataset.policy || ''
+      if (flowReadout) flowReadout.textContent = btn.dataset.flow || ''
+      if (policyReadout) policyReadout.textContent = btn.dataset.policy || ''
+      if (busLabel) busLabel.textContent = 'Binder IPC · ' + (btn.textContent?.trim() || '')
+
+      appNodes.forEach((node) => {
+        const id = node.dataset.appNode || ''
+        const isActive = activeSet.has(id)
+        node.classList.toggle('active', isActive)
+        const statusEl = node.querySelector<HTMLElement>('[data-node-status]')
+        if (statusEl) {
+          if (scopeId === 'config') statusEl.textContent = node.dataset.config || ''
+          else if (scopeId === 'profile') statusEl.textContent = node.dataset.profile || ''
+          else if (scopeId === 'tavern') statusEl.textContent = node.dataset.tavern || ''
+          else statusEl.textContent = node.dataset.relay || ''
+        }
+      })
+
+      linkGroups.forEach((g) => {
+        const id = g.dataset.link || ''
+        const isActive = activeSet.has(id)
+        g.classList.toggle('active', isActive)
+        const effectiveDir =
+          dir === 'relay' ? (id === 'sleep' ? 'in' : 'out') : dir === 'in' ? 'in' : 'out'
+        g.dataset.flowDir = effectiveDir
+        const anim = g.querySelector<SVGAnimateMotionElement>('animateMotion')
+        const paths = pathMap[id]
+        if (anim && paths) {
+          anim.setAttribute('path', effectiveDir === 'in' ? paths.in : paths.out)
+        }
+      })
+
+      if (selectedApp) {
+        const selNode = appNodes.find((n) => n.dataset.appNode === selectedApp)
+        if (selNode && nodeReadout) {
+          const name = selNode.querySelector('strong')?.textContent || ''
+          const status = selNode.querySelector('[data-node-status]')?.textContent || ''
+          nodeReadout.textContent = name + ' · ' + status
+        }
+      }
+    }
+
+    scopeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => applyScope(btn))
+    })
+
+    appNodes.forEach((node) => {
+      node.addEventListener('click', () => {
+        const id = node.dataset.appNode || ''
+        const toggleOff = selectedApp === id
+        selectedApp = toggleOff ? null : id
+
+        appNodes.forEach((n) => {
+          const isSel = n.dataset.appNode === selectedApp
+          n.classList.toggle('selected', isSel)
+          n.setAttribute('aria-pressed', isSel ? 'true' : 'false')
+        })
+        linkGroups.forEach((g) => {
+          g.classList.toggle('focused', g.dataset.link === selectedApp)
+        })
+
+        if (nodeReadout) {
+          if (!selectedApp) {
+            nodeReadout.textContent = '点击任意应用查看信道'
+          } else {
+            const name = node.querySelector('strong')?.textContent || ''
+            const status = node.querySelector('[data-node-status]')?.textContent || ''
+            nodeReadout.textContent = name + ' · ' + status
+          }
+        }
+      })
+    })
+  }
+</script>

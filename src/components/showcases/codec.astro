@@ -1,0 +1,864 @@
+---
+import type { Project } from '../../data/projects'
+
+interface Props {
+  p: Project
+}
+
+const { p } = Astro.props
+---
+
+<section
+  class="container bespoke-stage"
+  data-showcase="codec"
+  aria-label={`${p.title} 蓝牙编码守护控制台交互演示`}
+>
+  <div class="ct-deck" data-state="locked">
+    <header class="ct-header">
+      <div class="ct-head-left">
+        <span class="ct-brand">CODECTWEAKER · A2DP GUARD</span>
+        <span class="ct-status-pill" data-el="status-pill" role="status" aria-live="polite">
+          <i class="ct-status-dot" aria-hidden="true"></i>
+          <span data-el="status-text">已锁定首选编码</span>
+        </span>
+      </div>
+
+      <button type="button" class="ct-sim-btn" data-el="sim-reconnect">
+        <svg
+          viewBox="0 0 20 20"
+          width="15"
+          height="15"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <path d="M16.5 10a6.5 6.5 0 1 1-1.9-4.6" stroke-linecap="round" />
+          <path d="M16.5 3.5v3.2h-3.2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span data-el="sim-label">模拟耳机重连</span>
+      </button>
+    </header>
+
+    <!-- Headphone Preset Selector -->
+    <div class="ct-presets" role="radiogroup" aria-label="选择耳机首选编码方案">
+      <button
+        type="button"
+        class="ct-preset is-active"
+        role="radio"
+        aria-checked="true"
+        data-preset="lhdc"
+      >
+        <span class="ct-preset-name">LHDC 5.0 · 900k</span>
+        <span class="ct-preset-spec">96 kHz · 24-bit · 低延迟高码率</span>
+      </button>
+
+      <button type="button" class="ct-preset" role="radio" aria-checked="false" data-preset="ldac">
+        <span class="ct-preset-name">LDAC · 990k</span>
+        <span class="ct-preset-spec">96 kHz · 24-bit · 音质优先</span>
+      </button>
+
+      <button type="button" class="ct-preset" role="radio" aria-checked="false" data-preset="aptx">
+        <span class="ct-preset-name">aptX Adaptive</span>
+        <span class="ct-preset-spec">96 kHz · 24-bit · 动态自适应</span>
+      </button>
+    </div>
+
+    <!-- Main Diagnostic Stage -->
+    <div class="ct-grid">
+      <!-- Left: Live Telemetry & Bitrate Gauge -->
+      <div class="ct-telemetry">
+        <div class="ct-readout-top">
+          <div class="ct-codec-box">
+            <span class="ct-kicker">当前生效编码</span>
+            <div class="ct-codec-val" data-el="active-codec">
+              LHDC 5.0
+            </div>
+          </div>
+          <div class="ct-rate-box">
+            <span class="ct-kicker">实时码率</span>
+            <div class="ct-rate-val">
+              <span data-el="active-kbps">900</span>
+              <small>kbps</small>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bitrate Progress Gauge -->
+        <div class="ct-gauge-block">
+          <div class="ct-gauge-track" aria-hidden="true">
+            <div class="ct-gauge-fill" data-el="bitrate-bar" style="width: 90%"></div>
+            <span class="ct-tick" style="left: 32.8%"></span>
+            <span class="ct-tick" style="left: 66%"></span>
+            <span class="ct-tick" style="left: 90%"></span>
+          </div>
+          <div class="ct-gauge-scale" aria-hidden="true">
+            <span>0</span>
+            <span>328k SBC</span>
+            <span>660k</span>
+            <span>990k MAX</span>
+          </div>
+        </div>
+
+        <!-- Hardware Spec Readouts -->
+        <div class="ct-metrics">
+          <div class="ct-metric">
+            <span class="ct-m-label">采样率</span>
+            <strong class="ct-m-val" data-el="active-hz">
+              96.0 kHz
+            </strong>
+          </div>
+          <div class="ct-metric">
+            <span class="ct-m-label">位深</span>
+            <strong class="ct-m-val" data-el="active-bits">
+              24-bit
+            </strong>
+          </div>
+          <div class="ct-metric">
+            <span class="ct-m-label">直写优先级</span>
+            <strong class="ct-m-val" data-el="active-prio">
+              1000000
+            </strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: 3-Step Recovery Sequence -->
+      <div class="ct-sequence" aria-label="三步自动守护恢复流程">
+        <div class="ct-step" data-step="1" data-step-state="idle">
+          <div class="ct-step-num">①</div>
+          <div class="ct-step-body">
+            <div class="ct-step-title">系统重置为 SBC 328k</div>
+            <div class="ct-step-sub">ACL 回连默认回落 · 44.1 kHz / 16-bit</div>
+          </div>
+          <span class="ct-step-badge" data-step-badge="1">
+            待命
+          </span>
+        </div>
+
+        <div class="ct-step" data-step="2" data-step-state="idle">
+          <div class="ct-step-num">②</div>
+          <div class="ct-step-body">
+            <div class="ct-step-title">CDM 息屏在场唤醒</div>
+            <div class="ct-step-sub">CompanionDeviceManager 零常驻拉起 A2DP 代理</div>
+          </div>
+          <span class="ct-step-badge" data-step-badge="2">
+            待命
+          </span>
+        </div>
+
+        <div class="ct-step" data-step="3" data-step-state="done">
+          <div class="ct-step-num">③</div>
+          <div class="ct-step-body">
+            <div class="ct-step-title" data-el="step3-title">
+              直写最高优先级并读回锁定 900k
+            </div>
+            <div class="ct-step-sub">CodecConfig Priority 1000000 · 读回闭环核验</div>
+          </div>
+          <span class="ct-step-badge" data-step-badge="3">
+            已锁定
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Compact Ring-Buffer Diagnostic Line -->
+    <div class="ct-logbar" aria-live="polite">
+      <span class="ct-log-prefix">CLI RING</span>
+      <code class="ct-log-msg" data-el="log-line">
+        READBACK OK → LHDC 5.0 · 96.0 kHz / 24-bit · 900 kbps (prio=1000000)
+      </code>
+    </div>
+  </div>
+</section>
+
+<style>
+  .bespoke-stage[data-showcase='codec'] {
+    margin-block: 28px 10px;
+  }
+
+  .ct-deck {
+    --ct-accent: var(--body-accent, #3157ba);
+    --ct-accent-soft: var(--body-mix, rgba(49, 87, 186, 0.12));
+    --ct-ok: #0e8a5c;
+    --ct-ok-bg: rgba(14, 138, 92, 0.12);
+    --ct-warn: #c2410c;
+    --ct-warn-bg: rgba(194, 65, 12, 0.12);
+    --ct-mid: #b45309;
+    --ct-mid-bg: rgba(180, 83, 9, 0.12);
+    --ct-sub: color-mix(in srgb, var(--ink) 4%, var(--card));
+
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 18px;
+    box-shadow: 0 12px 30px -14px var(--shadow);
+    padding: 20px;
+    display: grid;
+    gap: 16px;
+    overflow: hidden;
+  }
+
+  :global([data-theme='dark']) .ct-deck {
+    --ct-accent: var(--body-accent, #85b7ff);
+    --ct-accent-soft: var(--body-mix, rgba(133, 183, 255, 0.16));
+    --ct-ok: #34d399;
+    --ct-ok-bg: rgba(52, 211, 153, 0.15);
+    --ct-warn: #fb7185;
+    --ct-warn-bg: rgba(251, 113, 133, 0.15);
+    --ct-mid: #fbbf24;
+    --ct-mid-bg: rgba(251, 191, 36, 0.15);
+    --ct-sub: color-mix(in srgb, #ffffff 5%, var(--card));
+  }
+
+  .ct-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 13px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .ct-head-left {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .ct-brand {
+    font-family: var(--pixel);
+    font-size: 13px;
+    letter-spacing: 0.05em;
+    color: var(--ink);
+    background: var(--ct-sub);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 5px 10px;
+  }
+
+  .ct-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 11px;
+    border-radius: 999px;
+    border: 1.5px solid var(--ct-ok);
+    background: var(--ct-ok-bg);
+    color: var(--ct-ok);
+    transition:
+      border-color 180ms ease,
+      background-color 180ms ease,
+      color 180ms ease;
+  }
+
+  .ct-deck[data-state='fallback'] .ct-status-pill {
+    border-color: var(--ct-warn);
+    background: var(--ct-warn-bg);
+    color: var(--ct-warn);
+  }
+
+  .ct-deck[data-state='waking'] .ct-status-pill {
+    border-color: var(--ct-mid);
+    background: var(--ct-mid-bg);
+    color: var(--ct-mid);
+  }
+
+  .ct-status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 8px currentColor;
+  }
+
+  .ct-sim-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 15px;
+    border-radius: 10px;
+    border: 1.5px solid var(--ct-accent);
+    background: var(--ct-accent);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+    transition:
+      transform 150ms ease,
+      filter 150ms ease;
+  }
+
+  :global([data-theme='dark']) .ct-sim-btn {
+    color: #0b1326;
+  }
+
+  .ct-sim-btn:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.06);
+  }
+
+  .ct-sim-btn:active {
+    transform: translateY(0);
+  }
+
+  /* Presets */
+  .ct-presets {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .ct-preset {
+    display: grid;
+    gap: 3px;
+    text-align: left;
+    padding: 11px 13px;
+    border-radius: 11px;
+    border: 1.5px solid var(--line);
+    background: var(--ct-sub);
+    color: var(--ink);
+    min-width: 0;
+    transition:
+      border-color 160ms ease,
+      background-color 160ms ease,
+      transform 160ms ease;
+  }
+
+  .ct-preset:hover {
+    border-color: var(--ct-accent);
+    transform: translateY(-1px);
+  }
+
+  .ct-preset.is-active {
+    border-color: var(--ct-accent);
+    background: var(--ct-accent-soft);
+    box-shadow: inset 0 0 0 1px var(--ct-accent);
+  }
+
+  .ct-preset-name {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--ink);
+  }
+
+  .ct-preset-spec {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Main Diagnostic Grid */
+  .ct-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+    gap: 14px;
+    align-items: stretch;
+  }
+
+  .ct-telemetry {
+    background: var(--ct-sub);
+    border: 1.5px solid var(--line);
+    border-radius: 13px;
+    padding: 16px;
+    display: grid;
+    gap: 16px;
+    align-content: space-between;
+    min-width: 0;
+  }
+
+  .ct-readout-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .ct-codec-box,
+  .ct-rate-box {
+    display: grid;
+    gap: 4px;
+  }
+
+  .ct-rate-box {
+    text-align: right;
+  }
+
+  .ct-kicker {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .ct-codec-val {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: clamp(22px, 3vw, 28px);
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    color: var(--ct-accent);
+    line-height: 1.1;
+    transition: color 180ms ease;
+  }
+
+  .ct-deck[data-state='fallback'] .ct-codec-val {
+    color: var(--ct-warn);
+  }
+
+  .ct-rate-val {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: clamp(22px, 3vw, 28px);
+    font-weight: 900;
+    color: var(--ink);
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ct-rate-val small {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-left: 3px;
+  }
+
+  /* Bitrate Gauge */
+  .ct-gauge-block {
+    display: grid;
+    gap: 6px;
+  }
+
+  .ct-gauge-track {
+    height: 14px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--ink) 10%, var(--card));
+    position: relative;
+    overflow: hidden;
+  }
+
+  :global([data-theme='dark']) .ct-gauge-track {
+    background: #0c1324;
+  }
+
+  .ct-gauge-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--ct-accent), var(--ct-ok));
+    transition:
+      width 420ms cubic-bezier(0.22, 1, 0.36, 1),
+      background 220ms ease;
+  }
+
+  .ct-deck[data-state='fallback'] .ct-gauge-fill {
+    background: linear-gradient(90deg, var(--ct-warn), var(--ct-mid));
+  }
+
+  .ct-tick {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1.5px;
+    background: var(--card);
+    opacity: 0.65;
+  }
+
+  .ct-gauge-scale {
+    display: flex;
+    justify-content: space-between;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .ct-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .ct-metric {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 9px 10px;
+    display: grid;
+    gap: 3px;
+    min-width: 0;
+  }
+
+  .ct-m-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .ct-m-val {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* 3-Step Recovery Sequence */
+  .ct-sequence {
+    display: grid;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .ct-step {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 13px;
+    border-radius: 12px;
+    border: 1.5px solid var(--line);
+    background: var(--ct-sub);
+    transition:
+      border-color 200ms ease,
+      background-color 200ms ease,
+      transform 200ms ease;
+  }
+
+  .ct-step[data-step-state='alert'] {
+    border-color: var(--ct-warn);
+    background: var(--ct-warn-bg);
+    transform: translateX(2px);
+  }
+
+  .ct-step[data-step-state='active'] {
+    border-color: var(--ct-mid);
+    background: var(--ct-mid-bg);
+    transform: translateX(2px);
+  }
+
+  .ct-step[data-step-state='done'] {
+    border-color: var(--ct-ok);
+    background: var(--ct-ok-bg);
+  }
+
+  .ct-step-num {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    font-size: 15px;
+    font-weight: 800;
+    background: var(--card);
+    border: 1px solid var(--line);
+    color: var(--ink);
+  }
+
+  .ct-step-body {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .ct-step-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--ink);
+  }
+
+  .ct-step-sub {
+    font-size: 11.5px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .ct-step-badge {
+    font-family: var(--pixel);
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .ct-step[data-step-state='alert'] .ct-step-badge {
+    border-color: var(--ct-warn);
+    color: var(--ct-warn);
+  }
+
+  .ct-step[data-step-state='active'] .ct-step-badge {
+    border-color: var(--ct-mid);
+    color: var(--ct-mid);
+  }
+
+  .ct-step[data-step-state='done'] .ct-step-badge {
+    border-color: var(--ct-ok);
+    color: var(--ct-ok);
+  }
+
+  /* Log bar */
+  .ct-logbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--ink) 5%, var(--card));
+    border: 1px solid var(--line);
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  :global([data-theme='dark']) .ct-logbar {
+    background: #0d1426;
+  }
+
+  .ct-log-prefix {
+    font-family: var(--pixel);
+    font-size: 10.5px;
+    color: var(--ct-accent);
+    background: var(--ct-accent-soft);
+    padding: 2px 7px;
+    border-radius: 5px;
+    flex: none;
+  }
+
+  .ct-log-msg {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11.5px;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+
+  @media (max-width: 860px) {
+    .ct-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 620px) {
+    .ct-deck {
+      padding: 14px;
+    }
+
+    .ct-presets {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ct-metrics {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ct-rate-box {
+      text-align: left;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ct-gauge-fill,
+    .ct-step {
+      transition: none !important;
+      transform: none !important;
+    }
+  }
+</style>
+
+<script>
+  ;(function () {
+    interface Preset {
+      codec: string
+      kbps: number
+      hz: string
+      bits: string
+      lockTag: string
+      barPct: number
+    }
+
+    const PRESETS: Record<string, Preset> = {
+      lhdc: {
+        codec: 'LHDC 5.0',
+        kbps: 900,
+        hz: '96.0 kHz',
+        bits: '24-bit',
+        lockTag: '900k',
+        barPct: 90,
+      },
+      ldac: {
+        codec: 'LDAC',
+        kbps: 990,
+        hz: '96.0 kHz',
+        bits: '24-bit',
+        lockTag: '990k',
+        barPct: 99,
+      },
+      aptx: {
+        codec: 'aptX Adaptive',
+        kbps: 680,
+        hz: '96.0 kHz',
+        bits: '24-bit',
+        lockTag: 'aptX Adaptive',
+        barPct: 68,
+      },
+    }
+
+    function initCodec() {
+      const roots = document.querySelectorAll<HTMLElement>('[data-showcase="codec"]')
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+      roots.forEach((root) => {
+        if (root.dataset.bound === '1') return
+        root.dataset.bound = '1'
+
+        const deck = root.querySelector<HTMLElement>('.ct-deck')
+        const presetBtns = root.querySelectorAll<HTMLButtonElement>('[data-preset]')
+        const simBtn = root.querySelector<HTMLButtonElement>('[data-el="sim-reconnect"]')
+        const simLabel = root.querySelector<HTMLElement>('[data-el="sim-label"]')
+        const statusText = root.querySelector<HTMLElement>('[data-el="status-text"]')
+
+        const activeCodec = root.querySelector<HTMLElement>('[data-el="active-codec"]')
+        const activeKbps = root.querySelector<HTMLElement>('[data-el="active-kbps"]')
+        const activeHz = root.querySelector<HTMLElement>('[data-el="active-hz"]')
+        const activeBits = root.querySelector<HTMLElement>('[data-el="active-bits"]')
+        const activePrio = root.querySelector<HTMLElement>('[data-el="active-prio"]')
+        const bitrateBar = root.querySelector<HTMLElement>('[data-el="bitrate-bar"]')
+        const step3Title = root.querySelector<HTMLElement>('[data-el="step3-title"]')
+        const logLine = root.querySelector<HTMLElement>('[data-el="log-line"]')
+
+        const stepEls = [
+          root.querySelector<HTMLElement>('[data-step="1"]'),
+          root.querySelector<HTMLElement>('[data-step="2"]'),
+          root.querySelector<HTMLElement>('[data-step="3"]'),
+        ]
+        const stepBadges = [
+          root.querySelector<HTMLElement>('[data-step-badge="1"]'),
+          root.querySelector<HTMLElement>('[data-step-badge="2"]'),
+          root.querySelector<HTMLElement>('[data-step-badge="3"]'),
+        ]
+
+        if (!deck) return
+
+        let currentKey = 'lhdc'
+        let timers: number[] = []
+
+        function clearTimers() {
+          timers.forEach((id) => window.clearTimeout(id))
+          timers = []
+        }
+
+        function setStep(idx: number, state: string, badge: string) {
+          if (stepEls[idx]) stepEls[idx]!.dataset.stepState = state
+          if (stepBadges[idx]) stepBadges[idx]!.textContent = badge
+        }
+
+        function applyLocked(p: Preset) {
+          deck!.dataset.state = 'locked'
+          if (statusText) statusText.textContent = `已锁定 ${p.codec}`
+          if (activeCodec) activeCodec.textContent = p.codec
+          if (activeKbps) activeKbps.textContent = String(p.kbps)
+          if (activeHz) activeHz.textContent = p.hz
+          if (activeBits) activeBits.textContent = p.bits
+          if (activePrio) activePrio.textContent = '1000000'
+          if (bitrateBar) bitrateBar.style.width = `${p.barPct}%`
+          if (step3Title) step3Title.textContent = `直写最高优先级并读回锁定 ${p.lockTag}`
+          if (simLabel) simLabel.textContent = '模拟耳机重连'
+          setStep(0, 'idle', '已拦截')
+          setStep(1, 'idle', '就绪')
+          setStep(2, 'done', '已锁定')
+          if (logLine) {
+            logLine.textContent = `READBACK OK → ${p.codec} · ${p.hz} / ${p.bits} · ${p.kbps} kbps (prio=1000000)`
+          }
+        }
+
+        function selectPreset(key: string) {
+          clearTimers()
+          currentKey = key
+          presetBtns.forEach((btn) => {
+            const on = btn.dataset.preset === key
+            btn.classList.toggle('is-active', on)
+            btn.setAttribute('aria-checked', String(on))
+          })
+          applyLocked(PRESETS[key] || PRESETS.lhdc)
+        }
+
+        function runReconnectSequence() {
+          clearTimers()
+          const p = PRESETS[currentKey] || PRESETS.lhdc
+          const t1 = reduced ? 320 : 950
+          const t2 = reduced ? 680 : 1950
+
+          // Step 1: Fallback to SBC 328k
+          deck!.dataset.state = 'fallback'
+          if (statusText) statusText.textContent = '检测到 SBC 回落'
+          if (simLabel) simLabel.textContent = '守护恢复中…'
+          if (activeCodec) activeCodec.textContent = 'SBC'
+          if (activeKbps) activeKbps.textContent = '328'
+          if (activeHz) activeHz.textContent = '44.1 kHz'
+          if (activeBits) activeBits.textContent = '16-bit'
+          if (activePrio) activePrio.textContent = '1001 (默认)'
+          if (bitrateBar) bitrateBar.style.width = '32.8%'
+          setStep(0, 'alert', '已回落')
+          setStep(1, 'idle', '等待中')
+          setStep(2, 'idle', '等待中')
+          if (logLine) {
+            logLine.textContent = 'ACL_CONNECTED → 系统重置为 SBC · 44.1 kHz / 16-bit · 328 kbps'
+          }
+
+          // Step 2: CDM Presence Wake
+          timers.push(
+            window.setTimeout(() => {
+              if (!root.isConnected) return
+              deck!.dataset.state = 'waking'
+              if (statusText) statusText.textContent = 'CDM 在场唤醒中'
+              setStep(0, 'done', '已捕获')
+              setStep(1, 'active', '唤醒中')
+              setStep(2, 'idle', '准备直写')
+              if (logLine) {
+                logLine.textContent = `CDM onDeviceAppeared → 冷启动唤醒 · 等待 A2DP 代理就绪 (target=${p.codec})`
+              }
+            }, t1),
+          )
+
+          // Step 3: Priority 1000000 Direct Write & Readback Lock
+          timers.push(
+            window.setTimeout(() => {
+              if (!root.isConnected) return
+              applyLocked(p)
+              setStep(0, 'done', '已拦截')
+              setStep(1, 'done', '已唤醒')
+              setStep(2, 'done', `锁定 ${p.lockTag}`)
+            }, t2),
+          )
+        }
+
+        presetBtns.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const key = btn.dataset.preset
+            if (key) selectPreset(key)
+          })
+        })
+
+        simBtn?.addEventListener('click', runReconnectSequence)
+
+        selectPreset(currentKey)
+      })
+    }
+
+    initCodec()
+    document.addEventListener('astro:page-load', initCodec)
+  })()
+</script>

@@ -1,0 +1,270 @@
+---
+import Site from '../layouts/Site.astro'
+import Icon from '../components/Icon.astro'
+import { collections, projects, github } from '../data/projects'
+const notes = {
+  skylark:
+    '以「云雀」为本地中枢，连接私人助理、快递助手、灵感闪现、知序与眠钟，让 AI 记住不同应用里的日常。',
+  tools:
+    '我喜欢听音乐，也常在电脑和手机之间切换。音频串流、蓝牙编码和系统工具，很多都来自自己反复遇到的小问题。',
+  games:
+    '从会自己写代码进化的 AI 坦克、四阵营据点战争与确定性落沙物理，到突破 8,128 格高度的 Minecraft 巨构与歌词模组。',
+  lab: '离开常规应用开发，探索单文件水波擦雾翻译、原生液态玻璃文字选区，以及无泵发光液柱与 40 kHz 超声悬浮硬件原型。',
+}
+const publicCount = projects.filter((p) => p.repo).length
+const summary = [
+  { value: `${projects.length} 件`, label: '收录作品' },
+  { value: `${publicCount} 个`, label: '公开仓库' },
+  { value: `${Object.keys(collections).length} 个`, label: '探索方向' },
+]
+---
+
+<Site
+  active="about"
+  title="关于我"
+  image="/avatar.jpg"
+  imageAlt="Halo0sama 的头像：《光·遇》中越过云海与山峰的太阳"
+>
+  <section class="container profile">
+    <div class="bio">
+      <figure>
+        <img
+          src="/avatar.jpg"
+          alt="《光·遇》中越过云海与山峰的太阳"
+          width="225"
+          height="225"
+          decoding="async"
+        />
+        <figcaption>头像来自《光·遇》</figcaption>
+      </figure>
+      <div>
+        <h1>
+          你好，我是 <span>Halo0sama</span>
+        </h1>
+        <blockquote>Engineering never lies.</blockquote>
+        <p>
+          我做 Android 和 macOS
+          应用，也写浏览器扩展、折腾音频和硬件。这里收录了我公开的项目，也给正在做的作品留了位置。
+        </p>
+        <dl class="facts" aria-label="作品概览">
+          {summary.map((item) => (
+            <div>
+              <dt>{item.label}</dt>
+              <dd>{item.value}</dd>
+            </div>
+          ))}
+        </dl>
+        <div class="actions">
+          <a class="pixel-button primary" href="/#projects">
+            浏览作品 <Icon name="right" size={18} />
+          </a>
+          <a class="pixel-button" href={github} target="_blank" rel="noopener noreferrer">
+            <Icon name="github" /> GitHub <Icon name="diagonal" size={16} />
+          </a>
+        </div>
+      </div>
+    </div>
+    <div class="directions" aria-label="作品方向">
+      {Object.entries(collections).map(([key, label]) => (
+        <a href={'/?category=' + key + '#projects'}>
+          <h2>
+            <Icon name={key as keyof typeof collections} size={24} />
+            {label}
+            <small>{projects.filter((p) => p.collection === key).length} 项</small>
+          </h2>
+          <p>{notes[key as keyof typeof collections]}</p>
+          <Icon name="right" size={22} class="dir-arrow" />
+        </a>
+      ))}
+    </div>
+  </section>
+</Site>
+<style>
+  .profile {
+    max-width: 948px;
+    margin: clamp(48px, 7vw, 108px) auto 84px;
+  }
+  .bio {
+    display: grid;
+    grid-template-columns: 225px 1fr;
+    gap: 9%;
+    align-items: center;
+  }
+  .bio img {
+    border: 3px solid var(--border);
+    border-radius: 50%;
+    box-shadow: 0 5px 0 var(--shadow);
+  }
+  figcaption {
+    text-align: center;
+    margin-top: 16px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  h1 {
+    font: 400 clamp(31px, 3vw, 44px)/1.2 var(--pixel);
+  }
+  h1 span {
+    font: 400 1.55em/0.84 var(--display);
+    color: var(--blue);
+    vertical-align: baseline;
+  }
+  blockquote {
+    font: 400 23px/1.25 var(--pixel);
+    margin: 16px 0 20px;
+    padding-left: 14px;
+    border-left: 4px solid var(--yellow);
+  }
+  p {
+    color: var(--muted);
+    line-height: 1.95;
+  }
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    margin: 22px 0 0;
+  }
+  .facts > div {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+    padding: 7px 14px;
+    border-radius: 8px;
+    background: var(--card);
+    border: 1.5px solid var(--line);
+  }
+  .facts dt {
+    font-size: 12px;
+    color: var(--muted);
+    order: 2;
+  }
+  .facts dd {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    order: 1;
+  }
+  .actions {
+    margin-top: 26px;
+    flex-wrap: wrap;
+  }
+  .directions {
+    margin-top: 72px;
+    display: grid;
+    gap: 16px;
+  }
+  .directions a {
+    display: grid;
+    grid-template-columns: 210px 1fr 24px;
+    align-items: center;
+    gap: 4%;
+    padding: 24px 26px;
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 4px 0 var(--shadow);
+    transition:
+      color 150ms ease,
+      border-color 150ms ease,
+      transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 160ms ease;
+  }
+  .directions a:hover {
+    color: var(--blue);
+    border-color: var(--blue);
+    transform: translateY(-3px);
+    box-shadow: 0 7px 0 var(--shadow);
+  }
+  .directions a:active {
+    transform: translateY(1px);
+    box-shadow: 0 2px 0 var(--shadow);
+  }
+  .dir-arrow {
+    color: var(--muted);
+    transition:
+      transform 160ms ease,
+      color 150ms ease;
+  }
+  .directions a:hover .dir-arrow {
+    color: var(--blue);
+    transform: translateX(4px);
+  }
+  h2 {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    font-size: 21px;
+    white-space: nowrap;
+  }
+  h2 small {
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 550;
+  }
+  .directions p {
+    font-size: 15px;
+    line-height: 1.8;
+  }
+  @media (max-width: 765px) {
+    .profile {
+      margin-block: 36px 56px;
+    }
+    .bio {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+    .bio img {
+      width: 130px;
+      height: 130px;
+      margin: auto;
+    }
+    h1,
+    blockquote {
+      text-align: center;
+    }
+    blockquote {
+      padding-left: 0;
+      border-left: 0;
+      padding-block: 8px;
+      border-top: 2px solid var(--line);
+      border-bottom: 2px solid var(--line);
+    }
+    h1 {
+      font-size: clamp(23px, 6.9vw, 33px);
+    }
+    .facts,
+    .actions {
+      justify-content: center;
+    }
+    .directions {
+      margin-top: 44px;
+      gap: 14px;
+    }
+    .directions a {
+      grid-template-columns: 1fr 24px;
+      gap: 10px;
+      padding: 18px 20px;
+    }
+    .dir-arrow {
+      justify-self: end;
+    }
+    .directions p {
+      grid-column: 1/-1;
+      grid-row: 2;
+      font-size: 14px;
+    }
+    h2 {
+      font-size: 19px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .directions a:hover,
+    .directions a:active,
+    .directions a:hover .dir-arrow {
+      transform: none;
+    }
+  }
+</style>

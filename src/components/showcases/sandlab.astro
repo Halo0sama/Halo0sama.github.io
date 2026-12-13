@@ -1,0 +1,1136 @@
+---
+import type { Project } from '../../data/projects'
+
+interface Props {
+  p: Project
+}
+
+const { p } = Astro.props
+
+const materials = [
+  { id: 1, name: '沙', color: '#e6b84c', key: 'sand' },
+  { id: 2, name: '水', color: '#3b8ef3', key: 'water' },
+  { id: 3, name: '岩浆', color: '#ff5d1a', key: 'lava' },
+  { id: 4, name: '石', color: '#8d96a5', key: 'stone' },
+  { id: 5, name: '冰', color: '#9ee7ff', key: 'ice' },
+  { id: 6, name: '植物', color: '#42c45e', key: 'plant' },
+] as const
+---
+
+<section
+  class="container bespoke-stage sandlab-stage"
+  data-showcase="sandlab"
+  aria-label={`${p.title}（${p.alias}）交互落沙实验台`}
+>
+  <div class="stage-shell">
+    <div class="stage-head">
+      <div class="stage-title">
+        <span class="stage-kicker">LIVE CELLULAR AUTOMATON · 160×100</span>
+        <span class="stage-hint">拖拽画布泼洒粒子 · 右键擦除 · 岩浆遇水淬火结石</span>
+      </div>
+      <div class="preset-bar" role="group" aria-label="场景预设与运行控制">
+        <button type="button" class="pill-btn is-active" data-preset="volcano" aria-pressed="true">
+          火山
+        </button>
+        <button type="button" class="pill-btn" data-preset="hourglass" aria-pressed="false">
+          沙漏
+        </button>
+        <button type="button" class="pill-btn" data-preset="clear" aria-pressed="false">
+          清空
+        </button>
+        <span class="bar-sep" aria-hidden="true"></span>
+        <button type="button" class="pill-btn ctrl-btn" data-action="toggle" aria-pressed="true">
+          暂停
+        </button>
+        <button type="button" class="pill-btn ctrl-btn" data-action="step">
+          单步 ▶|
+        </button>
+      </div>
+    </div>
+
+    <div class="lab-grid">
+      <div class="canvas-frame">
+        <canvas
+          class="sand-canvas"
+          width="160"
+          height="100"
+          aria-label="可交互落沙物理画布：拖拽绘制沙、水、岩浆、石、冰与植物"
+        ></canvas>
+        <div class="hud-bar" aria-live="polite">
+          <span class="hud-total">
+            活跃粒子 <strong data-count-total>0</strong>
+          </span>
+          <div class="hud-counts">
+            {materials.map((m) => (
+              <span class="hud-chip">
+                <i class="dot" style={`background:${m.color}`} aria-hidden="true" />
+                <span>{m.name}</span>
+                <b data-count={String(m.id)}>0</b>
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <aside class="tool-rack" aria-label="材料器材架与笔刷控制">
+        <div class="rack-label">材料器材架</div>
+        <div class="swatch-grid" role="radiogroup" aria-label="选择材料">
+          {materials.map((m, idx) => (
+            <button
+              type="button"
+              class:list={['swatch-btn', { 'is-active': idx === 0 }]}
+              data-mat={String(m.id)}
+              role="radio"
+              aria-checked={idx === 0 ? 'true' : 'false'}
+            >
+              <span class="swatch-chip" style={`--sw:${m.color}`} aria-hidden="true" />
+              <span>{m.name}</span>
+            </button>
+          ))}
+          <button
+            type="button"
+            class="swatch-btn swatch-eraser"
+            data-mat="0"
+            role="radio"
+            aria-checked="false"
+          >
+            <span class="swatch-chip is-eraser" aria-hidden="true"></span>
+            <span>橡皮擦</span>
+          </button>
+        </div>
+
+        <label class="brush-ctrl">
+          <span class="brush-head">
+            <span>笔刷半径</span>
+            <output data-brush-out>3</output>
+          </span>
+          <input type="range" min="1" max="6" value="3" data-brush-range aria-label="笔刷半径" />
+        </label>
+
+        <div class="reaction-strip" aria-label="核心物理规则">
+          <span class="rx-chip">沙 ↘ 穿水缓沉</span>
+          <span class="rx-chip">岩浆 + 水 → 石 + 蒸汽</span>
+          <span class="rx-chip">岩浆 + 冰 → 融水</span>
+          <span class="rx-chip">植物 + 水 → 生长</span>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <div class="shot-duo" aria-label="沙之律实机截图画廊">
+    <figure class="shot-card">
+      <img
+        src="/previews/gallery/sandlab-starter.webp"
+        alt="沙之律三格交互实验台实机截图：苗床、冷却池与沙闸"
+        width="1200"
+        height="750"
+        loading="lazy"
+        decoding="async"
+      />
+      <figcaption>
+        <strong>三格交互实验台</strong>
+        <span>640×400 · 苗床浇水 / 岩浆淬火 / 沙闸放流</span>
+      </figcaption>
+    </figure>
+    <figure class="shot-card">
+      <img
+        src="/previews/gallery/sandlab-icefire.webp"
+        alt="沙之律冰与火重场景实机截图：冰壁与岩浆海相变交锋"
+        width="1200"
+        height="750"
+        loading="lazy"
+        decoding="async"
+      />
+      <figcaption>
+        <strong>冰与火重场景</strong>
+        <span>50,000+ 活跃格 · 热源侧裁剪稳跑 60.2 FPS</span>
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-showcase="sandlab"]')
+  if (root) {
+    const canvas = root.querySelector<HTMLCanvasElement>('.sand-canvas')
+    const ctx = canvas?.getContext('2d', { alpha: false })
+    if (canvas && ctx) {
+      const W = 160
+      const H = 100
+      const SIZE = W * H
+
+      const EMPTY = 0
+      const SAND = 1
+      const WATER = 2
+      const LAVA = 3
+      const STONE = 4
+      const ICE = 5
+      const PLANT = 6
+      const STEAM = 7
+      const FIRE = 8
+
+      const grid = new Uint8Array(SIZE)
+      const meta = new Uint8Array(SIZE)
+      const stamped = new Uint8Array(SIZE)
+
+      const img = ctx.createImageData(W, H)
+      const buf32 = new Uint32Array(img.data.buffer)
+
+      let rng = 0x51a7c3d1
+      const rand = () => {
+        rng = (rng + 0x6d2b79f5) | 0
+        let t = Math.imul(rng ^ (rng >>> 15), 1 | rng)
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+      }
+
+      const pack = (r: number, g: number, b: number) =>
+        (255 << 24) | ((b & 255) << 16) | ((g & 255) << 8) | (r & 255)
+
+      const BG_EVEN = pack(14, 18, 26)
+      const BG_ODD = pack(16, 21, 30)
+
+      const palettes: Record<number, Uint32Array> = {
+        [SAND]: new Uint32Array([
+          pack(236, 189, 78),
+          pack(224, 174, 65),
+          pack(245, 204, 102),
+          pack(209, 158, 56),
+        ]),
+        [WATER]: new Uint32Array([
+          pack(52, 138, 245),
+          pack(66, 154, 255),
+          pack(40, 122, 232),
+          pack(84, 172, 255),
+        ]),
+        [LAVA]: new Uint32Array([
+          pack(255, 92, 24),
+          pack(255, 136, 30),
+          pack(235, 58, 16),
+          pack(255, 182, 54),
+        ]),
+        [STONE]: new Uint32Array([
+          pack(118, 127, 142),
+          pack(100, 108, 122),
+          pack(134, 143, 158),
+          pack(90, 98, 112),
+        ]),
+        [ICE]: new Uint32Array([
+          pack(156, 231, 255),
+          pack(184, 240, 255),
+          pack(128, 215, 248),
+          pack(206, 246, 255),
+        ]),
+        [PLANT]: new Uint32Array([
+          pack(58, 192, 92),
+          pack(44, 168, 76),
+          pack(84, 214, 108),
+          pack(38, 148, 66),
+        ]),
+        [STEAM]: new Uint32Array([
+          pack(208, 222, 238),
+          pack(178, 196, 216),
+          pack(226, 236, 248),
+          pack(154, 174, 196),
+        ]),
+        [FIRE]: new Uint32Array([
+          pack(255, 224, 96),
+          pack(255, 156, 44),
+          pack(255, 92, 28),
+          pack(220, 56, 24),
+        ]),
+      }
+
+      const idx = (x: number, y: number) => y * W + x
+      const inBounds = (x: number, y: number) => x >= 0 && x < W && y >= 0 && y < H
+
+      const setCell = (x: number, y: number, m: number) => {
+        if (!inBounds(x, y)) return
+        const i = idx(x, y)
+        grid[i] = m
+        if (m === STEAM) {
+          meta[i] = 45 + ((rand() * 55) | 0)
+        } else if (m === FIRE) {
+          meta[i] = 16 + ((rand() * 24) | 0)
+        } else {
+          meta[i] = (rand() * 4) | 0
+        }
+      }
+
+      const swap = (a: number, b: number, stamp: number) => {
+        const gm = grid[a]
+        const mm = meta[a]
+        grid[a] = grid[b]
+        meta[a] = meta[b]
+        grid[b] = gm
+        meta[b] = mm
+        stamped[a] = stamp
+        stamped[b] = stamp
+      }
+
+      let tick = 1
+      let activeMat = SAND
+      let brushRadius = 3
+      let activePreset = 'volcano'
+
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      let running = !reducedMotion
+      let inView = true
+
+      const totalEl = root.querySelector<HTMLElement>('[data-count-total]')
+      const countEls = new Map<number, HTMLElement>()
+      root.querySelectorAll<HTMLElement>('[data-count]').forEach((el) => {
+        const id = Number(el.dataset.count)
+        if (!Number.isNaN(id)) countEls.set(id, el)
+      })
+      const toggleBtn = root.querySelector<HTMLButtonElement>('[data-action="toggle"]')
+      const brushOut = root.querySelector<HTMLOutputElement>('[data-brush-out]')
+      const brushRange = root.querySelector<HTMLInputElement>('[data-brush-range]')
+      const swatchBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-mat]'))
+      const presetBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-preset]'))
+
+      const syncToggleUI = () => {
+        if (!toggleBtn) return
+        toggleBtn.textContent = running ? '暂停' : '运行'
+        toggleBtn.setAttribute('aria-pressed', running ? 'true' : 'false')
+        toggleBtn.classList.toggle('is-active', running)
+      }
+
+      const fillRect = (x0: number, y0: number, x1: number, y1: number, m: number) => {
+        for (let y = y0; y <= y1; y++) {
+          for (let x = x0; x <= x1; x++) setCell(x, y, m)
+        }
+      }
+
+      const loadPreset = (name: string) => {
+        activePreset = name
+        grid.fill(EMPTY)
+        meta.fill(0)
+        stamped.fill(0)
+        rng = 0x51a7c3d1
+
+        if (name === 'volcano') {
+          // Stone floor & side basins
+          fillRect(0, H - 5, W - 1, H - 1, STONE)
+          // Left ice glacier block
+          fillRect(6, 56, 36, H - 6, ICE)
+          for (let x = 8; x <= 34; x += 4) {
+            fillRect(x, 49 + (x % 3), x + 1, 55, ICE)
+          }
+          // Right water & plant garden basin
+          fillRect(114, 70, 117, H - 6, STONE)
+          fillRect(118, 76, 154, H - 6, WATER)
+          for (let x = 122; x <= 150; x += 6) {
+            fillRect(x, H - 12, x + 1, H - 6, PLANT)
+          }
+          // Central volcanic cone
+          for (let y = 38; y < H - 5; y++) {
+            const half = Math.floor(8 + (y - 38) * 0.44)
+            const inner = Math.max(4, half - 5)
+            for (let x = 76 - half; x <= 76 + half; x++) {
+              if (x < 76 - inner || x > 76 + inner) {
+                setCell(x, y, STONE)
+              } else if (y > 42) {
+                setCell(x, y, LAVA)
+              }
+            }
+          }
+          // Overflowing lava cap + suspended sand dune on left ridge
+          fillRect(71, 34, 81, 42, LAVA)
+          fillRect(42, 16, 62, 27, SAND)
+          // Shallow water pool at volcano base to trigger live quenching
+          fillRect(37, 86, 54, H - 6, WATER)
+          fillRect(98, 86, 113, H - 6, WATER)
+        } else if (name === 'hourglass') {
+          fillRect(0, H - 4, W - 1, H - 1, STONE)
+          const cx = 80
+          // Upper & lower hourglass funnels
+          for (let y = 12; y <= 48; y++) {
+            const half = Math.max(3, Math.floor(32 - (y - 12) * 0.8))
+            setCell(cx - half, y, STONE)
+            setCell(cx - half - 1, y, STONE)
+            setCell(cx + half, y, STONE)
+            setCell(cx + half + 1, y, STONE)
+            if (y >= 16 && y <= 44) {
+              for (let x = cx - half + 1; x <= cx + half - 1; x++) {
+                setCell(x, y, SAND)
+              }
+            }
+          }
+          for (let y = 51; y <= 88; y++) {
+            const half = Math.max(4, Math.floor(4 + (y - 51) * 0.78))
+            setCell(cx - half, y, STONE)
+            setCell(cx - half - 1, y, STONE)
+            setCell(cx + half, y, STONE)
+            setCell(cx + half + 1, y, STONE)
+          }
+          // Side decorative ice & water reservoirs
+          fillRect(10, 68, 34, H - 5, WATER)
+          fillRect(126, 66, 150, H - 5, ICE)
+          for (let x = 14; x <= 30; x += 5) {
+            fillRect(x, 62, x + 1, 67, PLANT)
+          }
+        }
+
+        presetBtns.forEach((btn) => {
+          const on = btn.dataset.preset === name
+          btn.classList.toggle('is-active', on)
+          btn.setAttribute('aria-pressed', on ? 'true' : 'false')
+        })
+
+        // Pre-warm a crisp snapshot under reduced motion or for instant lively visual on load
+        const warmSteps = name === 'clear' ? 0 : reducedMotion ? 34 : 12
+        for (let s = 0; s < warmSteps; s++) stepPhysics()
+        render()
+        updateCounters()
+      }
+
+      const stepPhysics = () => {
+        tick = (tick + 1) & 255
+        if (tick === 0) {
+          stamped.fill(0)
+          tick = 1
+        }
+        const stamp = tick
+        const leftToRight = (tick & 1) === 0
+
+        // Gentle volcanic lava trickle in volcano preset when running
+        if (activePreset === 'volcano' && (tick & 7) === 0 && grid[idx(76, 36)] === EMPTY) {
+          setCell(75 + ((rand() * 3) | 0), 36, LAVA)
+        }
+
+        // Bottom-up pass for gravity materials
+        for (let y = H - 1; y >= 0; y--) {
+          const xStart = leftToRight ? 0 : W - 1
+          const xEnd = leftToRight ? W : -1
+          const xStep = leftToRight ? 1 : -1
+
+          for (let x = xStart; x !== xEnd; x += xStep) {
+            const i = idx(x, y)
+            if (stamped[i] === stamp) continue
+            const m = grid[i]
+            if (m === EMPTY || m === STONE || m === ICE) continue
+
+            if (m === SAND) {
+              if (y + 1 < H) {
+                const below = idx(x, y + 1)
+                const bm = grid[below]
+                if (bm === EMPTY || bm === STEAM) {
+                  swap(i, below, stamp)
+                  continue
+                }
+                if (bm === WATER && rand() < 0.72) {
+                  swap(i, below, stamp)
+                  continue
+                }
+                const dir = rand() < 0.5 ? -1 : 1
+                const nx1 = x + dir
+                const nx2 = x - dir
+                if (inBounds(nx1, y + 1)) {
+                  const d1 = idx(nx1, y + 1)
+                  if (grid[d1] === EMPTY || grid[d1] === WATER || grid[d1] === STEAM) {
+                    swap(i, d1, stamp)
+                    continue
+                  }
+                }
+                if (inBounds(nx2, y + 1)) {
+                  const d2 = idx(nx2, y + 1)
+                  if (grid[d2] === EMPTY || grid[d2] === WATER || grid[d2] === STEAM) {
+                    swap(i, d2, stamp)
+                    continue
+                  }
+                }
+              }
+            } else if (m === WATER) {
+              if (y + 1 < H) {
+                const below = idx(x, y + 1)
+                if (grid[below] === EMPTY || grid[below] === STEAM) {
+                  swap(i, below, stamp)
+                  continue
+                }
+                const dir = rand() < 0.5 ? -1 : 1
+                if (inBounds(x + dir, y + 1) && grid[idx(x + dir, y + 1)] === EMPTY) {
+                  swap(i, idx(x + dir, y + 1), stamp)
+                  continue
+                }
+                if (inBounds(x - dir, y + 1) && grid[idx(x - dir, y + 1)] === EMPTY) {
+                  swap(i, idx(x - dir, y + 1), stamp)
+                  continue
+                }
+              }
+              // Horizontal dispersion
+              const dir = rand() < 0.5 ? -1 : 1
+              for (let d = 1; d <= 4; d++) {
+                const nx = x + dir * d
+                if (!inBounds(nx, y)) break
+                const ni = idx(nx, y)
+                if (grid[ni] === EMPTY) {
+                  swap(i, ni, stamp)
+                  break
+                }
+                if (grid[ni] !== WATER) break
+              }
+            } else if (m === LAVA) {
+              // 4-neighbor thermal reactions
+              let quenched = false
+              const nbs: [number, number][] = [
+                [x, y - 1],
+                [x, y + 1],
+                [x - 1, y],
+                [x + 1, y],
+              ]
+              for (let k = 0; k < 4; k++) {
+                const [nx, ny] = nbs[k]
+                if (!inBounds(nx, ny)) continue
+                const ni = idx(nx, ny)
+                const nm = grid[ni]
+                if (nm === WATER) {
+                  setCell(x, y, STONE)
+                  setCell(nx, ny, STEAM)
+                  stamped[i] = stamp
+                  stamped[ni] = stamp
+                  quenched = true
+                  break
+                } else if (nm === ICE && rand() < 0.35) {
+                  setCell(nx, ny, WATER)
+                  if (inBounds(nx, ny - 1) && grid[idx(nx, ny - 1)] === EMPTY) {
+                    setCell(nx, ny - 1, STEAM)
+                  }
+                  stamped[ni] = stamp
+                } else if (nm === PLANT && rand() < 0.4) {
+                  setCell(nx, ny, FIRE)
+                  stamped[ni] = stamp
+                }
+              }
+              if (quenched) continue
+
+              // Viscous flow
+              if (y + 1 < H) {
+                const below = idx(x, y + 1)
+                if (grid[below] === EMPTY || grid[below] === STEAM || grid[below] === FIRE) {
+                  swap(i, below, stamp)
+                  continue
+                }
+                const dir = rand() < 0.5 ? -1 : 1
+                if (inBounds(x + dir, y + 1) && grid[idx(x + dir, y + 1)] === EMPTY) {
+                  swap(i, idx(x + dir, y + 1), stamp)
+                  continue
+                }
+              }
+              if (rand() < 0.45) {
+                const dir = rand() < 0.5 ? -1 : 1
+                if (inBounds(x + dir, y) && grid[idx(x + dir, y)] === EMPTY) {
+                  swap(i, idx(x + dir, y), stamp)
+                }
+              }
+            } else if (m === PLANT) {
+              // Plant drinks adjacent water to grow organically
+              if (rand() < 0.035) {
+                const nbs: [number, number][] = [
+                  [x, y - 1],
+                  [x - 1, y],
+                  [x + 1, y],
+                  [x, y + 1],
+                ]
+                for (let k = 0; k < 4; k++) {
+                  const [nx, ny] = nbs[k]
+                  if (!inBounds(nx, ny)) continue
+                  const ni = idx(nx, ny)
+                  if (grid[ni] === WATER) {
+                    setCell(nx, ny, PLANT)
+                    stamped[ni] = stamp
+                    break
+                  }
+                }
+              }
+            } else if (m === FIRE) {
+              if (meta[i] <= 1) {
+                setCell(x, y, rand() < 0.25 ? STEAM : EMPTY)
+                continue
+              }
+              meta[i]--
+              const nx = x + (((rand() * 3) | 0) - 1)
+              const ny = y - 1
+              if (inBounds(nx, ny)) {
+                const ni = idx(nx, ny)
+                const nm = grid[ni]
+                if (nm === ICE) {
+                  setCell(nx, ny, WATER)
+                } else if (nm === PLANT && rand() < 0.45) {
+                  setCell(nx, ny, FIRE)
+                } else if (nm === WATER) {
+                  setCell(x, y, STEAM)
+                  continue
+                } else if (nm === EMPTY) {
+                  swap(i, ni, stamp)
+                }
+              }
+            }
+          }
+        }
+
+        // Top-down pass for rising steam
+        for (let y = 0; y < H; y++) {
+          for (let x = 0; x < W; x++) {
+            const i = idx(x, y)
+            if (grid[i] !== STEAM || stamped[i] === stamp) continue
+            if (meta[i] <= 1) {
+              // Condense near ceiling occasionally into a raindrop
+              setCell(x, y, y < 8 && rand() < 0.14 ? WATER : EMPTY)
+              continue
+            }
+            meta[i]--
+            const drift = rand() < 0.33 ? -1 : rand() < 0.66 ? 0 : 1
+            const nx = x + drift
+            const ny = y - 1
+            if (inBounds(nx, ny) && grid[idx(nx, ny)] === EMPTY) {
+              swap(i, idx(nx, ny), stamp)
+            } else if (inBounds(nx, y) && grid[idx(nx, y)] === EMPTY) {
+              swap(i, idx(nx, y), stamp)
+            }
+          }
+        }
+      }
+
+      const render = () => {
+        for (let y = 0; y < H; y++) {
+          const row = y * W
+          for (let x = 0; x < W; x++) {
+            const i = row + x
+            const m = grid[i]
+            if (m === EMPTY) {
+              buf32[i] = ((x ^ y) & 1) === 0 ? BG_EVEN : BG_ODD
+            } else if (m === FIRE) {
+              const lvl = Math.min(3, 3 - Math.floor(meta[i] / 10))
+              buf32[i] = palettes[FIRE][lvl]
+            } else if (m === LAVA) {
+              const shimmer = (meta[i] + ((tick >> 3) + x + y)) & 3
+              buf32[i] = palettes[LAVA][shimmer]
+            } else if (m === WATER) {
+              const shimmer = (meta[i] + ((tick >> 4) + x)) & 3
+              buf32[i] = palettes[WATER][shimmer]
+            } else {
+              buf32[i] = palettes[m][meta[i] & 3]
+            }
+          }
+        }
+        ctx.putImageData(img, 0, 0)
+      }
+
+      const updateCounters = () => {
+        const counts = new Int32Array(9)
+        let total = 0
+        for (let i = 0; i < SIZE; i++) {
+          const m = grid[i]
+          if (m !== EMPTY) {
+            counts[m]++
+            total++
+          }
+        }
+        if (totalEl) totalEl.textContent = total.toLocaleString('en-US')
+        countEls.forEach((el, id) => {
+          el.textContent = String(counts[id])
+        })
+      }
+
+      const paintDisc = (cx: number, cy: number, mat: number) => {
+        const r = brushRadius
+        const r2 = r * r
+        for (let dy = -r; dy <= r; dy++) {
+          for (let dx = -r; dx <= r; dx++) {
+            if (dx * dx + dy * dy > r2) continue
+            const x = cx + dx
+            const y = cy + dy
+            if (!inBounds(x, y)) continue
+            if (mat === EMPTY) {
+              setCell(x, y, EMPTY)
+            } else if (mat === STONE || mat === ICE || mat === PLANT) {
+              setCell(x, y, mat)
+            } else if (grid[idx(x, y)] === EMPTY || rand() < 0.65) {
+              setCell(x, y, mat)
+            }
+          }
+        }
+      }
+
+      const paintLine = (x0: number, y0: number, x1: number, y1: number, mat: number) => {
+        const steps = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1)
+        for (let s = 0; s <= steps; s++) {
+          const x = Math.round(x0 + ((x1 - x0) * s) / steps)
+          const y = Math.round(y0 + ((y1 - y0) * s) / steps)
+          paintDisc(x, y, mat)
+        }
+      }
+
+      const toGridPos = (ev: PointerEvent): [number, number] => {
+        const rect = canvas.getBoundingClientRect()
+        const gx = Math.floor(((ev.clientX - rect.left) / rect.width) * W)
+        const gy = Math.floor(((ev.clientY - rect.top) / rect.height) * H)
+        return [Math.max(0, Math.min(W - 1, gx)), Math.max(0, Math.min(H - 1, gy))]
+      }
+
+      let drawing = false
+      let drawMat = activeMat
+      let lastX = 0
+      let lastY = 0
+
+      canvas.addEventListener('contextmenu', (e) => e.preventDefault())
+      canvas.addEventListener('pointerdown', (e) => {
+        canvas.setPointerCapture(e.pointerId)
+        drawing = true
+        drawMat = e.button === 2 ? EMPTY : activeMat
+        const [gx, gy] = toGridPos(e)
+        lastX = gx
+        lastY = gy
+        paintDisc(gx, gy, drawMat)
+        render()
+        updateCounters()
+      })
+      canvas.addEventListener('pointermove', (e) => {
+        if (!drawing) return
+        const [gx, gy] = toGridPos(e)
+        paintLine(lastX, lastY, gx, gy, drawMat)
+        lastX = gx
+        lastY = gy
+        if (!running) {
+          render()
+          updateCounters()
+        }
+      })
+      const stopDraw = () => {
+        drawing = false
+      }
+      canvas.addEventListener('pointerup', stopDraw)
+      canvas.addEventListener('pointercancel', stopDraw)
+
+      swatchBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const m = Number(btn.dataset.mat)
+          if (Number.isNaN(m)) return
+          activeMat = m
+          swatchBtns.forEach((b) => {
+            const on = b === btn
+            b.classList.toggle('is-active', on)
+            b.setAttribute('aria-checked', on ? 'true' : 'false')
+          })
+        })
+      })
+
+      presetBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const pName = btn.dataset.preset
+          if (pName) loadPreset(pName)
+        })
+      })
+
+      brushRange?.addEventListener('input', () => {
+        brushRadius = Number(brushRange.value) || 3
+        if (brushOut) brushOut.textContent = String(brushRadius)
+      })
+
+      toggleBtn?.addEventListener('click', () => {
+        running = !running
+        syncToggleUI()
+        if (running) startLoop()
+      })
+
+      root
+        .querySelector<HTMLButtonElement>('[data-action="step"]')
+        ?.addEventListener('click', () => {
+          running = false
+          syncToggleUI()
+          stepPhysics()
+          render()
+          updateCounters()
+        })
+
+      let rafId = 0
+      let frameMod = 0
+
+      const loop = () => {
+        rafId = 0
+        if (!running || !inView) return
+        stepPhysics()
+        render()
+        frameMod = (frameMod + 1) % 6
+        if (frameMod === 0) updateCounters()
+        rafId = requestAnimationFrame(loop)
+      }
+
+      const startLoop = () => {
+        if (!rafId && running && inView) {
+          rafId = requestAnimationFrame(loop)
+        }
+      }
+
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            inView = entries[0]?.isIntersecting ?? true
+            if (inView && running) startLoop()
+          },
+          { threshold: 0.05 },
+        )
+        io.observe(root)
+      }
+
+      syncToggleUI()
+      loadPreset('volcano')
+      if (running) startLoop()
+    }
+  }
+</script>
+
+<style>
+  .sandlab-stage {
+    --sl-accent: #9a5d00;
+    --sl-accent-soft: color-mix(in srgb, #f5c05b 24%, var(--card));
+    --sl-chip-bg: color-mix(in srgb, var(--line) 32%, var(--card));
+    margin-block: clamp(24px, 4vw, 44px);
+    display: grid;
+    gap: 18px;
+  }
+  :global([data-theme='dark']) .sandlab-stage {
+    --sl-accent: #f5c05b;
+    --sl-accent-soft: color-mix(in srgb, #f5c05b 18%, var(--card));
+    --sl-chip-bg: color-mix(in srgb, var(--line) 46%, var(--card));
+  }
+
+  .stage-shell {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    box-shadow: 0 6px 0 var(--shadow);
+    padding: clamp(14px, 2.2vw, 22px);
+    display: grid;
+    gap: 16px;
+    min-width: 0;
+  }
+
+  .stage-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .stage-title {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+  }
+
+  .stage-kicker {
+    font-family: var(--pixel);
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    color: var(--sl-accent);
+  }
+
+  .stage-hint {
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .preset-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .bar-sep {
+    width: 1px;
+    height: 18px;
+    background: var(--line);
+    margin-inline: 2px;
+  }
+
+  .pill-btn {
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1.5px solid var(--line);
+    background: var(--sl-chip-bg);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.2;
+    transition:
+      background 0.16s ease,
+      border-color 0.16s ease,
+      transform 0.12s ease;
+  }
+  .pill-btn:hover {
+    border-color: var(--border);
+  }
+  .pill-btn.is-active {
+    background: #f5c05b;
+    border-color: #8f5700;
+    color: #1c1304;
+  }
+  :global([data-theme='dark']) .pill-btn.is-active {
+    background: #f5c05b;
+    border-color: #ffe39b;
+    color: #151006;
+  }
+
+  .lab-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.75fr) minmax(0, 0.85fr);
+    gap: 16px;
+    align-items: start;
+  }
+
+  .canvas-frame {
+    background: #0d1118;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    display: grid;
+    min-width: 0;
+  }
+
+  .sand-canvas {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    aspect-ratio: 160 / 100;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    cursor: crosshair;
+    touch-action: none;
+  }
+
+  .hud-bar {
+    background: #131a26;
+    color: #e6eefc;
+    border-top: 1px solid #29364d;
+    padding: 8px 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    font-size: 12px;
+  }
+
+  .hud-total {
+    color: #b7c8e4;
+    font-family: var(--pixel);
+    font-size: 12px;
+  }
+  .hud-total strong {
+    color: #ffd573;
+    font-weight: 700;
+  }
+
+  .hud-counts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+  }
+
+  .hud-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: #cad7ec;
+    font-variant-numeric: tabular-nums;
+  }
+  .hud-chip b {
+    color: #ffffff;
+    font-weight: 600;
+  }
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    flex: none;
+  }
+
+  .tool-rack {
+    display: grid;
+    gap: 12px;
+    background: color-mix(in srgb, var(--page) 65%, var(--card));
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    padding: 12px;
+    min-width: 0;
+  }
+
+  .rack-label {
+    font-family: var(--pixel);
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+  }
+
+  .swatch-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .swatch-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1.5px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 600;
+    text-align: left;
+    min-width: 0;
+    transition:
+      border-color 0.15s ease,
+      background 0.15s ease;
+  }
+  .swatch-btn:hover {
+    border-color: var(--border);
+  }
+  .swatch-btn.is-active {
+    border-color: var(--sl-accent);
+    background: var(--sl-accent-soft);
+    box-shadow: inset 0 0 0 1px var(--sl-accent);
+  }
+
+  .swatch-eraser {
+    grid-column: 1 / -1;
+    justify-content: center;
+  }
+
+  .swatch-chip {
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+    background: var(--sw);
+    border: 1px solid rgba(0, 0, 0, 0.28);
+    flex: none;
+  }
+  .swatch-chip.is-eraser {
+    background: repeating-conic-gradient(#9aa6b8 0 25%, #e2e8f0 0 50%) 50% / 8px 8px;
+  }
+
+  .brush-ctrl {
+    display: grid;
+    gap: 6px;
+    padding-top: 4px;
+    border-top: 1px solid var(--line);
+  }
+
+  .brush-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .brush-head output {
+    font-family: var(--pixel);
+    color: var(--sl-accent);
+    font-size: 13px;
+  }
+
+  .brush-ctrl input[type='range'] {
+    width: 100%;
+    accent-color: #d98200;
+    cursor: pointer;
+  }
+  :global([data-theme='dark']) .brush-ctrl input[type='range'] {
+    accent-color: #f5c05b;
+  }
+
+  .reaction-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding-top: 4px;
+    border-top: 1px solid var(--line);
+  }
+
+  .rx-chip {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--sl-chip-bg);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 3px 7px;
+  }
+
+  .shot-duo {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .shot-card {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 0 var(--shadow);
+    min-width: 0;
+  }
+
+  .shot-card img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1200 / 750;
+    object-fit: cover;
+    display: block;
+    background: #10141c;
+  }
+
+  .shot-card figcaption {
+    padding: 10px 14px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 10px;
+  }
+
+  .shot-card figcaption strong {
+    font-size: 14px;
+    color: var(--ink);
+  }
+
+  .shot-card figcaption span {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  @media (max-width: 860px) {
+    .lab-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .swatch-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .swatch-eraser {
+      grid-column: span 3;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .shot-duo {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .swatch-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .swatch-eraser {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

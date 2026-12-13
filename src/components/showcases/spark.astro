@@ -1,0 +1,1227 @@
+---
+import type { Project } from '../../data/projects'
+
+interface Props {
+  p: Project
+}
+
+const { p } = Astro.props
+
+interface SparkCard {
+  id: string
+  date: string
+  sourceFrom: string
+  sourceTo: string
+  category: string
+  title: string
+  takeaway: string
+  links: string[]
+  actionTag: string
+}
+
+const cards: SparkCard[] = [
+  {
+    id: 'spark-1',
+    date: '2023 · 09 · 14',
+    sourceFrom: '小米笔记 2023',
+    sourceTo: 'Obsidian 双链',
+    category: '行动触发',
+    title: '把「启动阻力」压到 3 分钟以内',
+    takeaway: '卡壳时先列 3 个小标题，微启动比等待完整灵感更可靠。',
+    links: ['[[写作工作流]]', '[[微行动]]'],
+    actionTag: '已沉淀至知识页',
+  },
+  {
+    id: 'spark-2',
+    date: '2024 · 02 · 08',
+    sourceFrom: '小米笔记 2024',
+    sourceTo: 'Obsidian 双链',
+    category: '架构随想',
+    title: '原文绝对只读，衍生层随时可重算',
+    takeaway: '派生表全量可重建，提示词迭代时敢于整库刷新而不伤旧稿。',
+    links: ['[[LLM Wiki]]', '[[本地优先]]'],
+    actionTag: '关联 2 个本地提交',
+  },
+  {
+    id: 'spark-3',
+    date: '2024 · 11 · 21',
+    sourceFrom: '小米笔记 2024',
+    sourceTo: 'Obsidian 双链',
+    category: '交互克制',
+    title: '把配置做成后台无感对齐',
+    takeaway: '少给一个开关，用确定性规则在后台自动完成设备与格式适配。',
+    links: ['[[无感工具]]', '[[产品美学]]'],
+    actionTag: '已转入 30 天待办',
+  },
+  {
+    id: 'spark-4',
+    date: '2025 · 04 · 03',
+    sourceFrom: '小米笔记 2025',
+    sourceTo: 'Obsidian 双链',
+    category: '每日一卡',
+    title: '每日一分钟，胜过堆满屏幕的待办墙',
+    takeaway: '每天只捞出最贴合当下状态的一条旧碎片，读完立刻推进一步。',
+    links: ['[[每日一分钟]]', '[[注意力边界]]'],
+    actionTag: '精确闹钟 08:30 送达',
+  },
+]
+
+const pipelineSteps = [
+  { id: 'raw', step: '01', label: '只读原层', tech: 'SQLite FTS4 / FTS5 · 不可变原文' },
+  { id: 'cat', step: '02', label: '自动分类', tech: '16 工具 SSE Agent · 前缀缓存 92%' },
+  { id: 'wiki', step: '03', label: '知识页', tech: '溯源原文引用 · SAF 双链回写' },
+  { id: 'board', step: '04', label: '30天待办看板', tech: 'GitHub Commit / PR 证据核对' },
+] as const
+
+const macTodos = [
+  { id: 't1', text: '补齐 FTS5 增量索引单元测试', evidence: 'commit 8a3f · 已核对', done: true },
+  { id: 't2', text: 'Obsidian 同名冲突保护策略', evidence: 'PR #42 · 已合入', done: true },
+  { id: 't3', text: '接入高峰计价时段二次确认', evidence: '待推进 · 近 7 天提及', done: false },
+]
+---
+
+<section
+  class="container bespoke-stage"
+  data-showcase="spark"
+  aria-label={`${p.title} 每日灵感抽卡与双端看板交互台`}
+>
+  <div class="spk-shell">
+    <header class="spk-head">
+      <div class="spk-title-group">
+        <span class="spk-kicker">DAILY SPARK DECK & LLM WIKI · {p.alias.toUpperCase()}</span>
+        <h2>每日灵感抽卡 · 双端知识推进看板</h2>
+      </div>
+      <div class="spk-badges">
+        <span class="spk-pill">原文只读</span>
+        <span class="spk-pill spk-pill-mono">前缀缓存 92%</span>
+      </div>
+    </header>
+
+    <div class="spk-grid">
+      <!-- Left: Tactile Stacked Inspiration Card Deck -->
+      <div class="spk-deck-col">
+        <div class="spk-deck-stage" data-spk-stage>
+          <div class="spk-ghost spk-ghost-2" aria-hidden="true"></div>
+          <div class="spk-ghost spk-ghost-1" aria-hidden="true"></div>
+
+          {cards.map((card, idx) => (
+            <article
+              class:list={['spk-card', { 'is-active': idx === 0 }]}
+              data-spk-card={idx}
+              aria-hidden={idx === 0 ? 'false' : 'true'}
+            >
+              <div class="spk-card-meta">
+                <span class="spk-date">{card.date}</span>
+                <span class="spk-cat">{card.category}</span>
+              </div>
+
+              <div class="spk-route-badge">
+                <span>{card.sourceFrom}</span>
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path
+                    d="M3 8h10M9.5 4.5 13 8l-3.5 3.5"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  ></path>
+                </svg>
+                <span class="spk-route-target">{card.sourceTo}</span>
+              </div>
+
+              <h3 class="spk-card-title">{card.title}</h3>
+              <p class="spk-card-takeaway">{card.takeaway}</p>
+
+              <div class="spk-card-foot">
+                <div class="spk-links">
+                  {card.links.map((link) => (
+                    <span class="spk-backlink">{link}</span>
+                  ))}
+                </div>
+                <span class="spk-action-tag">{card.actionTag}</span>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        <div class="spk-deck-controls">
+          <button type="button" class="spk-shuffle-btn" data-spk-next>
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path
+                d="M12.5 3.5 14 5l-1.5 1.5M12.5 9.5 14 11l-1.5 1.5M2 5h3l4.5 6H14M2 11h3l1.3-1.8M9.5 5H14"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              ></path>
+            </svg>
+            换一张灵感
+          </button>
+
+          <div class="spk-dots" role="tablist" aria-label="灵感卡片索引">
+            {cards.map((c, idx) => (
+              <button
+                type="button"
+                role="tab"
+                class:list={['spk-dot-btn', { 'is-active': idx === 0 }]}
+                aria-selected={idx === 0 ? 'true' : 'false'}
+                aria-label={`查看第 ${idx + 1} 张灵感：${c.title}`}
+                data-spk-dot={idx}
+              ></button>
+            ))}
+          </div>
+
+          <span class="spk-counter" data-spk-counter>
+            01 / 04
+          </span>
+        </div>
+      </div>
+
+      <!-- Right: LLM Wiki Pipeline + Android Compose / macOS Dual-Board Switcher -->
+      <div class="spk-board-col">
+        <div class="spk-pipeline" aria-label="LLM Wiki 处理链路">
+          <div class="spk-pipe-nodes" role="tablist">
+            {pipelineSteps.map((s, idx) => (
+              <button
+                type="button"
+                role="tab"
+                class:list={['spk-pipe-btn', { 'is-active': idx === 3 }]}
+                aria-selected={idx === 3 ? 'true' : 'false'}
+                data-spk-step={idx}
+                data-spk-tech={s.tech}
+              >
+                <span class="spk-pipe-num">{s.step}</span>
+                <span class="spk-pipe-label">{s.label}</span>
+              </button>
+            ))}
+          </div>
+          <div class="spk-pipe-status">
+            <span class="spk-pipe-dot" aria-hidden="true"></span>
+            <span data-spk-pipe-readout>{pipelineSteps[3].tech}</span>
+          </div>
+        </div>
+
+        <div class="spk-platform-panel">
+          <div class="spk-platform-bar">
+            <div class="spk-platform-switch" role="tablist" aria-label="客户端视图切换">
+              <button
+                type="button"
+                role="tab"
+                class="spk-plat-btn"
+                aria-selected="false"
+                data-spk-platform="android"
+              >
+                Android · Compose
+              </button>
+              <button
+                type="button"
+                role="tab"
+                class="spk-plat-btn is-active"
+                aria-selected="true"
+                data-spk-platform="macos"
+              >
+                macOS · 双看板
+              </button>
+            </div>
+            <span class="spk-plat-hint" data-spk-plat-hint>
+              SwiftUI 零依赖
+            </span>
+          </div>
+
+          <!-- macOS Dual-Board View -->
+          <div class="spk-surface spk-mac-surface" data-spk-view="macos">
+            <div class="spk-mac-chrome">
+              <span class="spk-traffic" aria-hidden="true">
+                <i></i>
+                <i></i>
+                <i></i>
+              </span>
+              <span class="spk-mac-title">YunqueSpark · 30 天待办与灵感双看板</span>
+              <span class="spk-mac-stat" data-spk-todo-stat>
+                2 / 3 完成
+              </span>
+            </div>
+
+            <div class="spk-dual-grid">
+              <div class="spk-pane">
+                <div class="spk-pane-head">
+                  <strong>30 天待办</strong>
+                  <span class="spk-pane-tag">代码证据链</span>
+                </div>
+                <div class="spk-todo-list">
+                  {macTodos.map((todo) => (
+                    <button
+                      type="button"
+                      class:list={['spk-todo-row', { 'is-done': todo.done }]}
+                      aria-pressed={todo.done ? 'true' : 'false'}
+                      data-spk-todo={todo.id}
+                    >
+                      <span class="spk-check" aria-hidden="true">
+                        <svg width="11" height="11" viewBox="0 0 12 12" fill="none">
+                          <path
+                            d="M2.5 6.2 5 8.7 9.5 3.5"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                          ></path>
+                        </svg>
+                      </span>
+                      <span class="spk-todo-body">
+                        <span class="spk-todo-text">{todo.text}</span>
+                        <span class="spk-todo-ev">{todo.evidence}</span>
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div class="spk-pane">
+                <div class="spk-pane-head">
+                  <strong>灵感推进</strong>
+                  <span class="spk-pane-tag">Wiki 溯源</span>
+                </div>
+                <div class="spk-idea-list">
+                  <div class="spk-idea-chip">
+                    <span class="spk-idea-k">知识页 · 12 条引用</span>
+                    <strong>本地优先与可重算衍生层</strong>
+                    <span class="spk-idea-sub">已关联 GitHub 最近 4 次提交</span>
+                  </div>
+                  <div class="spk-idea-chip">
+                    <span class="spk-idea-k">待展开 · 小米笔记 2024</span>
+                    <strong>无感自动对齐原则</strong>
+                    <span class="spk-idea-sub">同步回写 Obsidian 零覆盖</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Android Compose View -->
+          <div class="spk-surface spk-android-surface" data-spk-view="android" hidden>
+            <div class="spk-m3-top">
+              <div class="spk-m3-cal" aria-label="本周灵感日历">
+                {['一', '二', '三', '四', '五', '六', '日'].map((d, i) => (
+                  <span class:list={['spk-cal-day', { 'has-spark': i !== 2, 'is-today': i === 4 }]}>
+                    <span>{d}</span>
+                    <i aria-hidden="true"></i>
+                  </span>
+                ))}
+              </div>
+              <span class="spk-saf-badge">SAF → Obsidian 已连接</span>
+            </div>
+
+            <div class="spk-m3-chat">
+              <div class="spk-m3-q">
+                <span class="spk-m3-role">问云雀</span>
+                <span>去年关于「本地优先」记过哪些想法？</span>
+              </div>
+              <div class="spk-m3-a">
+                <span class="spk-m3-hit">FTS4 命中 3 条原文 · 已聚合至 [[本地优先]]</span>
+                <div class="spk-m3-chips">
+                  <span>#只读原层</span>
+                  <span>#可重算派生</span>
+                  <span>#不覆盖外部文件</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const stages = document.querySelectorAll<HTMLElement>('[data-showcase="spark"]')
+
+  stages.forEach((root) => {
+    const cards = Array.from(root.querySelectorAll<HTMLElement>('[data-spk-card]'))
+    const dots = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-spk-dot]'))
+    const nextBtn = root.querySelector<HTMLButtonElement>('[data-spk-next]')
+    const counter = root.querySelector<HTMLElement>('[data-spk-counter]')
+    const deckStage = root.querySelector<HTMLElement>('[data-spk-stage]')
+
+    let current = 0
+    const total = cards.length
+
+    const showCard = (nextIdx: number) => {
+      current = ((nextIdx % total) + total) % total
+      cards.forEach((card, idx) => {
+        const active = idx === current
+        card.classList.toggle('is-active', active)
+        card.setAttribute('aria-hidden', active ? 'false' : 'true')
+      })
+      dots.forEach((dot, idx) => {
+        const active = idx === current
+        dot.classList.toggle('is-active', active)
+        dot.setAttribute('aria-selected', active ? 'true' : 'false')
+      })
+      if (counter) {
+        counter.textContent = `${String(current + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`
+      }
+      if (deckStage) {
+        deckStage.classList.remove('is-flipping')
+        void deckStage.offsetWidth
+        deckStage.classList.add('is-flipping')
+      }
+    }
+
+    nextBtn?.addEventListener('click', () => showCard(current + 1))
+    dots.forEach((dot) => {
+      dot.addEventListener('click', () => showCard(Number(dot.dataset.spkDot || '0')))
+    })
+
+    const pipeBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-spk-step]'))
+    const pipeReadout = root.querySelector<HTMLElement>('[data-spk-pipe-readout]')
+    pipeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        pipeBtns.forEach((b) => {
+          const active = b === btn
+          b.classList.toggle('is-active', active)
+          b.setAttribute('aria-selected', active ? 'true' : 'false')
+        })
+        if (pipeReadout) pipeReadout.textContent = btn.dataset.spkTech || ''
+      })
+    })
+
+    const platBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-spk-platform]'))
+    const views = Array.from(root.querySelectorAll<HTMLElement>('[data-spk-view]'))
+    const platHint = root.querySelector<HTMLElement>('[data-spk-plat-hint]')
+
+    platBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.spkPlatform || 'macos'
+        platBtns.forEach((b) => {
+          const active = b === btn
+          b.classList.toggle('is-active', active)
+          b.setAttribute('aria-selected', active ? 'true' : 'false')
+        })
+        views.forEach((v) => {
+          v.hidden = v.dataset.spkView !== target
+        })
+        if (platHint) {
+          platHint.textContent = target === 'macos' ? 'SwiftUI 零依赖' : 'Material 3 Expressive'
+        }
+      })
+    })
+
+    const todoRows = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-spk-todo]'))
+    const todoStat = root.querySelector<HTMLElement>('[data-spk-todo-stat]')
+    const updateTodoStat = () => {
+      if (!todoStat) return
+      const doneCount = todoRows.filter((row) => row.classList.contains('is-done')).length
+      todoStat.textContent = `${doneCount} / ${todoRows.length} 完成`
+    }
+    todoRows.forEach((row) => {
+      row.addEventListener('click', () => {
+        const nextDone = !row.classList.contains('is-done')
+        row.classList.toggle('is-done', nextDone)
+        row.setAttribute('aria-pressed', nextDone ? 'true' : 'false')
+        updateTodoStat()
+      })
+    })
+  })
+</script>
+
+<style>
+  .bespoke-stage {
+    padding-block: 36px 12px;
+  }
+
+  .spk-shell {
+    background: var(--card);
+    border: 2px solid var(--line);
+    border-radius: 18px;
+    box-shadow: 0 5px 0 var(--shadow);
+    padding: clamp(16px, 2.6vw, 28px);
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    max-width: 100%;
+    overflow: hidden;
+  }
+
+  .spk-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px 18px;
+    flex-wrap: wrap;
+  }
+
+  .spk-title-group {
+    min-width: 0;
+  }
+
+  .spk-kicker {
+    display: block;
+    font:
+      700 11px/1.2 ui-monospace,
+      'SFMono-Regular',
+      monospace;
+    letter-spacing: 0.11em;
+    color: var(--body-accent);
+    margin-bottom: 6px;
+  }
+
+  .spk-head h2 {
+    font-size: clamp(20px, 2.1vw, 26px);
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  .spk-badges {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .spk-pill {
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--body-accent);
+    background: var(--body-mix);
+    border: 1px solid color-mix(in srgb, var(--body-accent) 28%, transparent);
+  }
+
+  .spk-pill-mono {
+    font-family: ui-monospace, 'SFMono-Regular', monospace;
+  }
+
+  .spk-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, 1.18fr);
+    gap: 20px;
+    align-items: stretch;
+  }
+
+  /* Left: Stacked Card Deck */
+  .spk-deck-col {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 16px;
+    min-width: 0;
+  }
+
+  .spk-deck-stage {
+    position: relative;
+    padding: 12px 10px 6px 0;
+    min-height: 252px;
+    display: grid;
+  }
+
+  .spk-ghost {
+    position: absolute;
+    inset: 12px 10px 6px 0;
+    border-radius: 16px;
+    border: 2px solid var(--line);
+    background: var(--page);
+    pointer-events: none;
+    transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .spk-ghost-1 {
+    transform: translate(6px, -6px) rotate(1.4deg);
+    opacity: 0.85;
+  }
+
+  .spk-ghost-2 {
+    transform: translate(11px, -11px) rotate(2.6deg);
+    opacity: 0.55;
+  }
+
+  .spk-deck-stage.is-flipping .spk-ghost-1 {
+    animation: spk-nudge-1 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .spk-card {
+    grid-area: 1 / 1;
+    position: relative;
+    z-index: 2;
+    padding: 18px 18px 16px;
+    border-radius: 16px;
+    border: 2px solid var(--body-accent);
+    background: var(--card);
+    box-shadow: 0 5px 0 var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(10px) scale(0.97);
+    transition:
+      opacity 240ms ease,
+      transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .spk-card.is-active {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0) scale(1);
+    z-index: 3;
+  }
+
+  .spk-card-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .spk-date {
+    font:
+      700 12px/1 ui-monospace,
+      'SFMono-Regular',
+      monospace;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+  }
+
+  .spk-cat {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    color: var(--body-accent);
+    background: var(--body-mix);
+  }
+
+  .spk-route-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    align-self: flex-start;
+    padding: 5px 10px;
+    border-radius: 9px;
+    background: var(--page);
+    border: 1.5px solid var(--line);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .spk-route-target {
+    color: var(--body-accent);
+    font-weight: 700;
+  }
+
+  .spk-card-title {
+    font-size: clamp(17px, 1.8vw, 20px);
+    line-height: 1.35;
+    color: var(--ink);
+  }
+
+  .spk-card-takeaway {
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--muted);
+    flex: 1;
+  }
+
+  .spk-card-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding-top: 10px;
+    border-top: 1px dashed var(--line);
+  }
+
+  .spk-links {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .spk-backlink {
+    font-family: ui-monospace, 'SFMono-Regular', monospace;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--body-accent);
+    background: var(--body-mix);
+    padding: 2px 7px;
+    border-radius: 6px;
+  }
+
+  .spk-action-tag {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .spk-deck-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .spk-shuffle-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 15px;
+    border-radius: 11px;
+    background: var(--body-accent);
+    color: #ffffff;
+    font-size: 13.5px;
+    font-weight: 700;
+    box-shadow: 0 3px 0 var(--shadow);
+    transition:
+      transform 140ms ease,
+      box-shadow 140ms ease;
+  }
+
+  :global([data-theme='dark']) .spk-shuffle-btn {
+    color: #0e1726;
+  }
+
+  .spk-shuffle-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 0 var(--shadow);
+  }
+
+  .spk-shuffle-btn:active {
+    transform: translateY(1px);
+    box-shadow: 0 1px 0 var(--shadow);
+  }
+
+  .spk-dots {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .spk-dot-btn {
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    background: var(--line);
+    transition:
+      width 180ms ease,
+      background 180ms ease;
+  }
+
+  .spk-dot-btn.is-active {
+    width: 24px;
+    background: var(--body-accent);
+  }
+
+  .spk-counter {
+    font:
+      700 12.5px/1 ui-monospace,
+      'SFMono-Regular',
+      monospace;
+    color: var(--muted);
+  }
+
+  /* Right: Pipeline + Dual Board */
+  .spk-board-col {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  .spk-pipeline {
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 2px solid var(--line);
+    background: var(--page);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .spk-pipe-nodes {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .spk-pipe-btn {
+    padding: 8px 6px;
+    border-radius: 10px;
+    border: 1.5px solid var(--line);
+    background: var(--card);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    text-align: center;
+    transition:
+      border-color 160ms ease,
+      background 160ms ease,
+      color 160ms ease;
+  }
+
+  .spk-pipe-btn:hover {
+    border-color: var(--body-accent);
+  }
+
+  .spk-pipe-btn.is-active {
+    border-color: var(--body-accent);
+    background: var(--body-mix);
+  }
+
+  .spk-pipe-num {
+    font:
+      700 10.5px/1 ui-monospace,
+      'SFMono-Regular',
+      monospace;
+    color: var(--body-accent);
+  }
+
+  .spk-pipe-label {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.25;
+  }
+
+  .spk-pipe-status {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-family: ui-monospace, 'SFMono-Regular', monospace;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+
+  .spk-pipe-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    flex: none;
+    background: var(--body-accent);
+  }
+
+  .spk-platform-panel {
+    flex: 1;
+    border-radius: 14px;
+    border: 2px solid var(--line);
+    background: var(--page);
+    padding: 13px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .spk-platform-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .spk-platform-switch {
+    display: inline-flex;
+    padding: 3px;
+    border-radius: 10px;
+    background: var(--card);
+    border: 1.5px solid var(--line);
+    gap: 4px;
+    max-width: 100%;
+  }
+
+  .spk-plat-btn {
+    padding: 5px 11px;
+    border-radius: 7px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--muted);
+    transition:
+      background 160ms ease,
+      color 160ms ease;
+  }
+
+  .spk-plat-btn.is-active {
+    background: var(--body-accent);
+    color: #ffffff;
+  }
+
+  :global([data-theme='dark']) .spk-plat-btn.is-active {
+    color: #0e1726;
+  }
+
+  .spk-plat-hint {
+    font:
+      600 11.5px/1 ui-monospace,
+      'SFMono-Regular',
+      monospace;
+    color: var(--muted);
+  }
+
+  .spk-surface {
+    border-radius: 12px;
+    border: 1.5px solid var(--line);
+    background: var(--card);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    min-width: 0;
+  }
+
+  /* macOS Dual-Board */
+  .spk-mac-chrome {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 9px;
+    border-bottom: 1px solid var(--line);
+    flex-wrap: wrap;
+  }
+
+  .spk-traffic {
+    display: inline-flex;
+    gap: 5px;
+  }
+
+  .spk-traffic i {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--line);
+  }
+
+  .spk-mac-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .spk-mac-stat {
+    font:
+      700 11.5px/1 ui-monospace,
+      'SFMono-Regular',
+      monospace;
+    color: var(--body-accent);
+    background: var(--body-mix);
+    padding: 3px 8px;
+    border-radius: 999px;
+  }
+
+  .spk-dual-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .spk-pane {
+    padding: 10px;
+    border-radius: 10px;
+    background: var(--page);
+    border: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .spk-pane-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 12px;
+  }
+
+  .spk-pane-head strong {
+    color: var(--ink);
+  }
+
+  .spk-pane-tag {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--body-accent);
+    background: var(--body-mix);
+    padding: 2px 6px;
+    border-radius: 6px;
+  }
+
+  .spk-todo-list,
+  .spk-idea-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .spk-todo-row {
+    width: 100%;
+    text-align: left;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 7px 8px;
+    border-radius: 8px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    transition: border-color 140ms ease;
+  }
+
+  .spk-todo-row:hover {
+    border-color: var(--body-accent);
+  }
+
+  .spk-check {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    margin-top: 1px;
+    border-radius: 5px;
+    border: 1.5px solid var(--line);
+    display: grid;
+    place-items: center;
+    color: transparent;
+    transition:
+      background 150ms ease,
+      border-color 150ms ease,
+      color 150ms ease;
+  }
+
+  .spk-todo-row.is-done .spk-check {
+    background: var(--body-accent);
+    border-color: var(--body-accent);
+    color: #ffffff;
+  }
+
+  :global([data-theme='dark']) .spk-todo-row.is-done .spk-check {
+    color: #0e1726;
+  }
+
+  .spk-todo-body {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .spk-todo-text {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.3;
+  }
+
+  .spk-todo-row.is-done .spk-todo-text {
+    text-decoration: line-through;
+    color: var(--muted);
+  }
+
+  .spk-todo-ev {
+    font:
+      600 10.5px/1.2 ui-monospace,
+      'SFMono-Regular',
+      monospace;
+    color: var(--body-accent);
+  }
+
+  .spk-idea-chip {
+    padding: 8px 9px;
+    border-radius: 8px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .spk-idea-k {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--body-accent);
+  }
+
+  .spk-idea-chip strong {
+    font-size: 12.5px;
+    color: var(--ink);
+    line-height: 1.3;
+  }
+
+  .spk-idea-sub {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  /* Android Compose View */
+  .spk-m3-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .spk-m3-cal {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 5px;
+    flex: 1;
+    min-width: 180px;
+  }
+
+  .spk-cal-day {
+    padding: 6px 4px;
+    border-radius: 9px;
+    background: var(--page);
+    border: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .spk-cal-day i {
+    width: 5px;
+    height: 5px;
+    border-radius: 999px;
+    background: transparent;
+  }
+
+  .spk-cal-day.has-spark i {
+    background: var(--body-accent);
+  }
+
+  .spk-cal-day.is-today {
+    border-color: var(--body-accent);
+    background: var(--body-mix);
+    color: var(--body-accent);
+  }
+
+  .spk-saf-badge {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 5px 9px;
+    border-radius: 999px;
+    background: var(--body-mix);
+    color: var(--body-accent);
+  }
+
+  .spk-m3-chat {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .spk-m3-q,
+  .spk-m3-a {
+    padding: 10px 11px;
+    border-radius: 11px;
+    font-size: 12.5px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .spk-m3-q {
+    background: var(--page);
+    border: 1px solid var(--line);
+    color: var(--ink);
+  }
+
+  .spk-m3-role {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .spk-m3-a {
+    background: var(--body-mix);
+    border: 1px solid color-mix(in srgb, var(--body-accent) 30%, transparent);
+  }
+
+  .spk-m3-hit {
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .spk-m3-chips {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .spk-m3-chips span {
+    font-family: ui-monospace, 'SFMono-Regular', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: var(--card);
+    color: var(--body-accent);
+  }
+
+  @keyframes spk-nudge-1 {
+    0% {
+      transform: translate(6px, -6px) rotate(1.4deg);
+    }
+    45% {
+      transform: translate(12px, -10px) rotate(3deg);
+    }
+    100% {
+      transform: translate(6px, -6px) rotate(1.4deg);
+    }
+  }
+
+  @media (max-width: 920px) {
+    .spk-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 600px) {
+    .spk-pipe-nodes {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .spk-dual-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 420px) {
+    .spk-shell {
+      padding: 14px;
+    }
+    .spk-platform-switch {
+      width: 100%;
+    }
+    .spk-plat-btn {
+      flex: 1;
+      text-align: center;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .spk-card,
+    .spk-ghost,
+    .spk-dot-btn,
+    .spk-shuffle-btn,
+    .spk-pipe-btn,
+    .spk-plat-btn,
+    .spk-todo-row,
+    .spk-check {
+      transition: none;
+    }
+    .spk-deck-stage.is-flipping .spk-ghost-1 {
+      animation: none;
+    }
+  }
+</style>

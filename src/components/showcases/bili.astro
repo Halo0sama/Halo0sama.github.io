@@ -1,0 +1,1380 @@
+---
+import type { Project } from '../../data/projects'
+
+interface Props {
+  p: Project
+}
+
+const { p } = Astro.props
+---
+
+<section
+  class="container bespoke-stage bili-stage"
+  data-showcase={p.id}
+  aria-label="B 站收藏夹交互演示：收藏夹整理与 MV3 AI 命令台"
+>
+  <header class="stage-head">
+    <div class="stage-title-group">
+      <span class="stage-kicker">INTERACTIVE STAGE · MV3 ZERO-BUILD</span>
+      <h2>收藏夹整理与 AI 命令台</h2>
+    </div>
+    <div class="stage-badges">
+      <span class="shield-badge">
+        <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true">
+          <path
+            d="M10 2.2 16.5 4.8v4.7c0 4.1-2.8 7.4-6.5 8.5-3.7-1.1-6.5-4.4-6.5-8.5V4.8L10 2.2Z"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linejoin="round"
+          ></path>
+          <path
+            d="m7.2 10.1 2 2 3.8-4"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          ></path>
+        </svg>
+        ISOLATED 复用登录态 · 零导 Cookie
+      </span>
+      <span class="meta-pill">纯原生 ESM</span>
+    </div>
+  </header>
+
+  <div class="bili-grid">
+    <!-- Left Pane: Favorites Organizer -->
+    <div class="pane organizer-pane">
+      <div class="pane-bar">
+        <div class="bar-left">
+          <span class="ext-dot" aria-hidden="true"></span>
+          <span class="bar-title">Bili Favs · 收藏夹视图</span>
+        </div>
+        <span class="uid-pill">DedeUserID 已核验</span>
+      </div>
+
+      <div class="folder-tabs" role="tablist" aria-label="收藏夹分类">
+        <button
+          type="button"
+          class="folder-tab is-active"
+          role="tab"
+          aria-selected="true"
+          data-folder="tech"
+        >
+          <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true">
+            <path
+              d="M2.8 5.2a1.6 1.6 0 0 1 1.6-1.6h3.4l1.5 1.7h6.3a1.6 1.6 0 0 1 1.6 1.6v7.9a1.6 1.6 0 0 1-1.6 1.6H4.4a1.6 1.6 0 0 1-1.6-1.6V5.2Z"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linejoin="round"
+            ></path>
+          </svg>
+          <span>硬核技术</span>
+          <span class="count-chip" data-count="tech">
+            18
+          </span>
+        </button>
+
+        <button
+          type="button"
+          class="folder-tab"
+          role="tab"
+          aria-selected="false"
+          data-folder="music"
+        >
+          <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true">
+            <path
+              d="M8 14.8V5.5l8-1.8v9.1"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            ></path>
+            <circle
+              cx="6"
+              cy="14.8"
+              r="2"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+            ></circle>
+            <circle
+              cx="14"
+              cy="12.8"
+              r="2"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+            ></circle>
+          </svg>
+          <span>音乐现场</span>
+          <span class="count-chip" data-count="music">
+            12
+          </span>
+        </button>
+
+        <button
+          type="button"
+          class="folder-tab is-warn"
+          role="tab"
+          aria-selected="false"
+          data-folder="invalid"
+        >
+          <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true">
+            <path
+              d="M10 3.2 17 15.8H3L10 3.2Z"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linejoin="round"
+            ></path>
+            <path
+              d="M10 8v3.6M10 13.8h.01"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+            ></path>
+          </svg>
+          <span>失效待清理</span>
+          <span class="count-chip warn-chip" data-count="invalid">
+            3
+          </span>
+        </button>
+      </div>
+
+      <div class="folder-subbar">
+        <span class="folder-meta" data-folder-meta>
+          自建 · 私密夹 · 每批 20 项操作
+        </span>
+        <div class="folder-actions">
+          <button type="button" class="action-btn primary-clean" data-clean-btn hidden>
+            <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true">
+              <path
+                d="M4.5 6h11M7.5 6V4.2h5V6M6.5 6l.7 9.8h5.6L13.5 6"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              ></path>
+            </svg>
+            一键清理失效
+          </button>
+          <button type="button" class="action-btn ghost-reset" data-reset-btn hidden>
+            还原演示
+          </button>
+        </div>
+      </div>
+
+      <!-- Folder: tech -->
+      <div class="fav-list" data-panel="tech" role="tabpanel">
+        <article class="fav-item">
+          <div class="thumb thumb-code" aria-hidden="true">
+            <svg viewBox="0 0 64 40" width="64" height="40">
+              <rect width="64" height="40" rx="6" fill="#13223a"></rect>
+              <path
+                d="M14 14l-5 6 5 6M26 14l5 6-5 6M22 12l-4 16"
+                stroke="#7dd3fc"
+                stroke-width="2"
+                fill="none"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              ></path>
+              <rect
+                x="37"
+                y="13"
+                width="17"
+                height="3"
+                rx="1.5"
+                fill="#f472b6"
+                opacity="0.85"
+              ></rect>
+              <rect
+                x="37"
+                y="19"
+                width="13"
+                height="3"
+                rx="1.5"
+                fill="#93c5fd"
+                opacity="0.7"
+              ></rect>
+              <rect
+                x="37"
+                y="25"
+                width="15"
+                height="3"
+                rx="1.5"
+                fill="#38bdf8"
+                opacity="0.5"
+              ></rect>
+            </svg>
+            <span class="dur">28:14</span>
+          </div>
+          <div class="fav-body">
+            <div class="fav-name">从零写一个无锁环形缓冲区与 SIMD 解析器</div>
+            <div class="fav-tags">
+              <span class="bv">BV1k94y1Q7cM</span>
+              <span class="up">UP · 底层工坊</span>
+            </div>
+          </div>
+          <span class="state-tag ok">有效</span>
+        </article>
+
+        <article class="fav-item">
+          <div class="thumb thumb-chip" aria-hidden="true">
+            <svg viewBox="0 0 64 40" width="64" height="40">
+              <rect width="64" height="40" rx="6" fill="#1b1c36"></rect>
+              <rect
+                x="20"
+                y="10"
+                width="24"
+                height="20"
+                rx="4"
+                fill="none"
+                stroke="#c084fc"
+                stroke-width="2"
+              ></rect>
+              <rect
+                x="26"
+                y="15"
+                width="12"
+                height="10"
+                rx="2"
+                fill="#e879f9"
+                opacity="0.75"
+              ></rect>
+              <path
+                d="M14 15h6M14 25h6M44 15h6M44 25h6"
+                stroke="#93c5fd"
+                stroke-width="2"
+                stroke-linecap="round"
+              ></path>
+            </svg>
+            <span class="dur">19:42</span>
+          </div>
+          <div class="fav-body">
+            <div class="fav-name">Chrome MV3 隔离世界与同源请求安全模型拆解</div>
+            <div class="fav-tags">
+              <span class="bv">BV12W421N7xP</span>
+              <span class="up">UP · 浏览器内核志</span>
+            </div>
+          </div>
+          <span class="state-tag ok">有效</span>
+        </article>
+
+        <article class="fav-item">
+          <div class="thumb thumb-net" aria-hidden="true">
+            <svg viewBox="0 0 64 40" width="64" height="40">
+              <rect width="64" height="40" rx="6" fill="#102937"></rect>
+              <circle cx="17" cy="20" r="4" fill="#34d399"></circle>
+              <circle cx="47" cy="12" r="4" fill="#38bdf8"></circle>
+              <circle cx="47" cy="28" r="4" fill="#fb7185"></circle>
+              <path d="M21 19l22-6M21 21l22 6" stroke="#94a3b8" stroke-width="1.8"></path>
+            </svg>
+            <span class="dur">41:05</span>
+          </div>
+          <div class="fav-body">
+            <div class="fav-name">游标分页与指数退避：高可用采集管线实践</div>
+            <div class="fav-tags">
+              <span class="bv">BV1zM4m1y7kA</span>
+              <span class="up">UP · 架构研习社</span>
+            </div>
+          </div>
+          <span class="state-tag ok">有效</span>
+        </article>
+      </div>
+
+      <!-- Folder: music -->
+      <div class="fav-list" data-panel="music" role="tabpanel" hidden>
+        <article class="fav-item">
+          <div class="thumb" aria-hidden="true">
+            <svg viewBox="0 0 64 40" width="64" height="40">
+              <rect width="64" height="40" rx="6" fill="#2a1628"></rect>
+              <path
+                d="M12 26v-6M19 28V12M26 26v-9M33 29V10M40 26v-8M47 28V15M54 25v-5"
+                stroke="#fb7185"
+                stroke-width="2.5"
+                stroke-linecap="round"
+              ></path>
+            </svg>
+            <span class="dur">06:38</span>
+          </div>
+          <div class="fav-body">
+            <div class="fav-name">东京武道馆不插电现场 · 48kHz 录音室直录</div>
+            <div class="fav-tags">
+              <span class="bv">BV19E421P7bQ</span>
+              <span class="up">UP · 声场档案馆</span>
+            </div>
+          </div>
+          <span class="state-tag ok">有效</span>
+        </article>
+
+        <article class="fav-item">
+          <div class="thumb" aria-hidden="true">
+            <svg viewBox="0 0 64 40" width="64" height="40">
+              <rect width="64" height="40" rx="6" fill="#1e1b38"></rect>
+              <circle cx="32" cy="20" r="12" fill="none" stroke="#a78bfa" stroke-width="2"></circle>
+              <circle
+                cx="32"
+                cy="20"
+                r="7"
+                fill="none"
+                stroke="#f472b6"
+                stroke-width="1.4"
+                stroke-dasharray="4 3"
+              ></circle>
+              <circle cx="32" cy="20" r="2.5" fill="#fde047"></circle>
+            </svg>
+            <span class="dur">14:20</span>
+          </div>
+          <div class="fav-body">
+            <div class="fav-name">合成器即兴：用模拟滤波器重现经典电影配乐</div>
+            <div class="fav-tags">
+              <span class="bv">BV1sT421r7vK</span>
+              <span class="up">UP · 模拟波形室</span>
+            </div>
+          </div>
+          <span class="state-tag ok">有效</span>
+        </article>
+
+        <article class="fav-item">
+          <div class="thumb" aria-hidden="true">
+            <svg viewBox="0 0 64 40" width="64" height="40">
+              <rect width="64" height="40" rx="6" fill="#172434"></rect>
+              <path
+                d="M8 24q8-12 16 0t16 0 16 0"
+                fill="none"
+                stroke="#38bdf8"
+                stroke-width="2.2"
+              ></path>
+              <path
+                d="M8 20q8 10 16 0t16 0 16 0"
+                fill="none"
+                stroke="#f472b6"
+                stroke-width="1.6"
+                opacity="0.8"
+              ></path>
+            </svg>
+            <span class="dur">09:11</span>
+          </div>
+          <div class="fav-body">
+            <div class="fav-name">雨夜爵士三重奏 · Live Session 全程无剪辑</div>
+            <div class="fav-tags">
+              <span class="bv">BV16u4y1W7dN</span>
+              <span class="up">UP · 蓝调唱片行</span>
+            </div>
+          </div>
+          <span class="state-tag ok">有效</span>
+        </article>
+      </div>
+
+      <!-- Folder: invalid -->
+      <div class="fav-list" data-panel="invalid" role="tabpanel" hidden>
+        <div class="invalid-items" data-invalid-list>
+          <article class="fav-item is-invalid" data-invalid-row="0">
+            <div class="thumb" aria-hidden="true">
+              <svg viewBox="0 0 64 40" width="64" height="40">
+                <rect width="64" height="40" rx="6" fill="#2b1b24"></rect>
+                <path
+                  d="M24 14l16 12M40 14L24 26"
+                  stroke="#fda4af"
+                  stroke-width="2.4"
+                  stroke-linecap="round"
+                ></path>
+              </svg>
+              <span class="dur">--:--</span>
+            </div>
+            <div class="fav-body">
+              <div class="fav-name">已失效视频 · 原稿件已被 UP 主删除</div>
+              <div class="fav-tags">
+                <span class="bv">BV1x4411c7R2</span>
+                <span class="up">attr: 9 (失效)</span>
+              </div>
+            </div>
+            <span class="state-tag bad">失效</span>
+          </article>
+
+          <article class="fav-item is-invalid" data-invalid-row="1">
+            <div class="thumb" aria-hidden="true">
+              <svg viewBox="0 0 64 40" width="64" height="40">
+                <rect width="64" height="40" rx="6" fill="#2b1b24"></rect>
+                <path
+                  d="M24 14l16 12M40 14L24 26"
+                  stroke="#fda4af"
+                  stroke-width="2.4"
+                  stroke-linecap="round"
+                ></path>
+              </svg>
+              <span class="dur">--:--</span>
+            </div>
+            <div class="fav-body">
+              <div class="fav-name">已失效视频 · 版权方下架</div>
+              <div class="fav-tags">
+                <span class="bv">BV1GJ411x7h7</span>
+                <span class="up">attr: 9 (失效)</span>
+              </div>
+            </div>
+            <span class="state-tag bad">失效</span>
+          </article>
+
+          <article class="fav-item is-invalid" data-invalid-row="2">
+            <div class="thumb" aria-hidden="true">
+              <svg viewBox="0 0 64 40" width="64" height="40">
+                <rect width="64" height="40" rx="6" fill="#2b1b24"></rect>
+                <path
+                  d="M24 14l16 12M40 14L24 26"
+                  stroke="#fda4af"
+                  stroke-width="2.4"
+                  stroke-linecap="round"
+                ></path>
+              </svg>
+              <span class="dur">--:--</span>
+            </div>
+            <div class="fav-body">
+              <div class="fav-name">已失效视频 · 稿件转入仅自己可见</div>
+              <div class="fav-tags">
+                <span class="bv">BV1fV411e7M9</span>
+                <span class="up">attr: 1 (不可访问)</span>
+              </div>
+            </div>
+            <span class="state-tag bad">失效</span>
+          </article>
+        </div>
+
+        <div class="clean-done" data-clean-done hidden>
+          <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
+            <circle
+              cx="12"
+              cy="12"
+              r="9.5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.9"
+            ></circle>
+            <path
+              d="m8.2 12.2 2.5 2.6 5.2-5.4"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            ></path>
+          </svg>
+          <div>
+            <strong>已清理 3 项失效视频</strong>
+            <span>源收藏夹 0 误删 · 临时标签页 8s 自动回收</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Pane: MV3 AI Command Console -->
+    <div class="pane console-pane">
+      <div class="console-bar">
+        <div class="console-dots" aria-hidden="true">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+        <span class="console-title">MV3 AI Command Console</span>
+        <span class="console-status">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          JSON CLI
+        </span>
+      </div>
+
+      <div class="cmd-chips" role="group" aria-label="AI 命令台预设指令">
+        <button type="button" class="cmd-chip is-active" data-cmd="status" aria-pressed="true">
+          status
+        </button>
+        <button type="button" class="cmd-chip" data-cmd="search" aria-pressed="false">
+          search --dry-run
+        </button>
+        <button type="button" class="cmd-chip" data-cmd="clean" aria-pressed="false">
+          clean-invalid
+        </button>
+        <button type="button" class="cmd-chip" data-cmd="export" aria-pressed="false">
+          export --cursor
+        </button>
+      </div>
+
+      <div class="prompt-line" aria-live="polite">
+        <span class="prompt-sig">$</span>
+        <code class="prompt-cmd" data-prompt-cmd>
+          bili status --account 34918204
+        </code>
+        <span class="cursor-block" aria-hidden="true"></span>
+      </div>
+
+      <pre class="json-view" data-json-out aria-live="polite"></pre>
+
+      <div class="console-foot">
+        <span class="foot-tag">ISOLATED 同源执行</span>
+        <span class="foot-tag">412/429 保留进度</span>
+        <span class="foot-tag">分段 JSON 协议</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .bili-stage {
+    padding: 36px 0 12px;
+  }
+  .stage-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px 16px;
+    margin-bottom: 18px;
+  }
+  .stage-title-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+  .stage-kicker {
+    font-family: var(--pixel);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    color: var(--body-accent);
+  }
+  .stage-head h2 {
+    font-size: clamp(20px, 2.6vw, 26px);
+    line-height: 1.25;
+    color: var(--ink);
+  }
+  .stage-badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .shield-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #0e5a44;
+    background: #e2f8f0;
+    border: 1px solid #8bdac0;
+  }
+  :global([data-theme='dark']) .shield-badge {
+    color: #8bf0cc;
+    background: #103229;
+    border-color: #2c6d59;
+  }
+  .meta-pill {
+    font-family: var(--pixel);
+    font-size: 12px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    color: var(--muted);
+    background: var(--card);
+    border: 1px solid var(--line);
+  }
+
+  .bili-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr);
+    gap: 16px;
+    align-items: stretch;
+  }
+  .pane {
+    min-width: 0;
+    border-radius: 16px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Left organizer pane */
+  .organizer-pane {
+    background: var(--card);
+    border: 1.5px solid var(--line);
+    box-shadow: 0 10px 28px -18px var(--shadow);
+  }
+  :global([data-theme='dark']) .organizer-pane {
+    background: #162238;
+    border-color: #2f4367;
+  }
+  .pane-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 12px 15px;
+    border-bottom: 1px solid var(--line);
+    background: color-mix(in srgb, var(--tint) 16%, var(--card));
+  }
+  :global([data-theme='dark']) .pane-bar {
+    background: color-mix(in srgb, var(--tint) 10%, #162238);
+    border-bottom-color: #2c3e5e;
+  }
+  .bar-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .ext-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #d94884;
+    box-shadow: 0 0 0 3px color-mix(in srgb, #d94884 24%, transparent);
+    flex: none;
+  }
+  .bar-title {
+    font-weight: 700;
+    font-size: 13.5px;
+    color: var(--ink);
+  }
+  .uid-pill {
+    font-family: var(--pixel);
+    font-size: 11.5px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    color: var(--body-accent);
+    background: var(--body-mix);
+  }
+
+  .folder-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    padding: 12px 14px 10px;
+    border-bottom: 1px solid var(--line);
+  }
+  .folder-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 11px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    background: color-mix(in srgb, var(--line) 32%, transparent);
+    border: 1.5px solid transparent;
+    transition:
+      background 0.18s ease,
+      color 0.18s ease,
+      border-color 0.18s ease,
+      transform 0.14s ease;
+  }
+  .folder-tab:hover {
+    color: var(--ink);
+    background: color-mix(in srgb, var(--line) 55%, transparent);
+  }
+  .folder-tab.is-active {
+    color: var(--ink);
+    background: var(--body-mix);
+    border-color: var(--body-accent);
+  }
+  .folder-tab.is-warn.is-active {
+    color: #9f1239;
+    background: #ffe4ea;
+    border-color: #e11d48;
+  }
+  :global([data-theme='dark']) .folder-tab.is-warn.is-active {
+    color: #fecdd3;
+    background: #3f1625;
+    border-color: #fb7185;
+  }
+  .folder-tab:focus-visible,
+  .action-btn:focus-visible,
+  .cmd-chip:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  .count-chip {
+    font-family: var(--pixel);
+    font-size: 11.5px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--ink);
+    border: 1px solid var(--line);
+  }
+  .warn-chip {
+    background: #be123c;
+    color: #fff;
+    border-color: transparent;
+  }
+  .warn-chip.is-zero {
+    background: #0f766e;
+  }
+
+  .folder-subbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 14px;
+    min-height: 44px;
+    border-bottom: 1px dashed var(--line);
+  }
+  .folder-meta {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .folder-actions {
+    display: flex;
+    gap: 6px;
+  }
+  .action-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 11px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    transition:
+      transform 0.14s ease,
+      opacity 0.16s ease,
+      background 0.16s ease;
+  }
+  .primary-clean {
+    background: #be123c;
+    color: #fff;
+  }
+  .primary-clean:hover {
+    background: #9f1239;
+    transform: translateY(-1px);
+  }
+  .primary-clean:disabled {
+    opacity: 0.6;
+    cursor: wait;
+  }
+  .ghost-reset {
+    color: var(--ink);
+    background: var(--body-mix);
+    border: 1px solid var(--line);
+  }
+  .ghost-reset:hover {
+    border-color: var(--body-accent);
+  }
+
+  .fav-list {
+    padding: 12px 14px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    flex: 1;
+  }
+  .fav-list[hidden],
+  .clean-done[hidden],
+  .action-btn[hidden] {
+    display: none;
+  }
+  .invalid-items {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .fav-item {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 11px;
+    padding: 9px 10px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: color-mix(in srgb, var(--page) 65%, var(--card));
+    transition:
+      opacity 0.28s ease,
+      transform 0.28s ease,
+      max-height 0.28s ease,
+      border-color 0.18s ease;
+  }
+  :global([data-theme='dark']) .fav-item {
+    background: #1b2a44;
+    border-color: #2f4367;
+  }
+  .fav-item:hover {
+    border-color: var(--body-accent);
+  }
+  .fav-item.is-invalid {
+    border-style: dashed;
+    border-color: #e11d4880;
+  }
+  .fav-item.is-cleaning {
+    opacity: 0;
+    transform: translateX(18px) scale(0.96);
+  }
+  .fav-item.is-removed {
+    display: none;
+  }
+
+  .thumb {
+    position: relative;
+    width: 64px;
+    height: 40px;
+    border-radius: 6px;
+    overflow: hidden;
+    flex: none;
+  }
+  .dur {
+    position: absolute;
+    right: 3px;
+    bottom: 2px;
+    font-family: var(--pixel);
+    font-size: 9.5px;
+    line-height: 1;
+    padding: 2px 4px;
+    border-radius: 4px;
+    color: #fff;
+    background: rgba(10, 16, 28, 0.82);
+  }
+  .fav-body {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .fav-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .fav-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .bv {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: var(--body-accent);
+  }
+  .state-tag {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 7px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+  .state-tag.ok {
+    color: #0e5a44;
+    background: #def7ec;
+  }
+  :global([data-theme='dark']) .state-tag.ok {
+    color: #8bf0cc;
+    background: #12362c;
+  }
+  .state-tag.bad {
+    color: #9f1239;
+    background: #ffe4ea;
+  }
+  :global([data-theme='dark']) .state-tag.bad {
+    color: #fecdd3;
+    background: #471525;
+  }
+
+  .clean-done {
+    margin: auto 0;
+    padding: 20px 14px;
+    border-radius: 12px;
+    border: 1.5px solid #2c8f73;
+    background: #e6faf3;
+    color: #0c523e;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  :global([data-theme='dark']) .clean-done {
+    background: #103229;
+    border-color: #2f7d67;
+    color: #98f5d5;
+  }
+  .clean-done div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .clean-done strong {
+    font-size: 14px;
+  }
+  .clean-done span {
+    font-size: 12px;
+    opacity: 0.9;
+  }
+
+  /* Right console pane (always sleek dark terminal) */
+  .console-pane {
+    background: #0d1526;
+    color: #e6f0ff;
+    border: 1.5px solid #27395c;
+    box-shadow: 0 12px 30px -18px rgba(7, 14, 32, 0.7);
+  }
+  :global([data-theme='dark']) .console-pane {
+    background: #0b1222;
+    border-color: #364e7a;
+  }
+  .console-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 11px 14px;
+    background: #131f38;
+    border-bottom: 1px solid #243556;
+  }
+  .console-dots {
+    display: inline-flex;
+    gap: 6px;
+  }
+  .console-dots span {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #3b4f75;
+  }
+  .console-dots span:nth-child(1) {
+    background: #fb7185;
+  }
+  .console-dots span:nth-child(2) {
+    background: #fbbf24;
+  }
+  .console-dots span:nth-child(3) {
+    background: #34d399;
+  }
+  .console-title {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    font-weight: 600;
+    color: #c5d7f5;
+  }
+  .console-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--pixel);
+    font-size: 11px;
+    color: #7ee3ff;
+  }
+  .pulse-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #34d399;
+    box-shadow: 0 0 8px #34d399;
+  }
+
+  .cmd-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    padding: 12px 14px 10px;
+    border-bottom: 1px solid #1e2d4b;
+  }
+  .cmd-chip {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    padding: 5px 10px;
+    border-radius: 8px;
+    color: #b7cbec;
+    background: #16233e;
+    border: 1px solid #2b3f66;
+    transition:
+      background 0.16s ease,
+      color 0.16s ease,
+      border-color 0.16s ease;
+  }
+  .cmd-chip:hover {
+    color: #ffffff;
+    border-color: #63b3ed;
+  }
+  .cmd-chip.is-active {
+    color: #0b1222;
+    background: #7ee3ff;
+    border-color: #7ee3ff;
+    font-weight: 700;
+  }
+
+  .prompt-line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px 6px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12.5px;
+    overflow-x: auto;
+  }
+  .prompt-sig {
+    color: #f472b6;
+    font-weight: 700;
+    flex: none;
+  }
+  .prompt-cmd {
+    color: #f8fbff;
+    white-space: nowrap;
+  }
+  .cursor-block {
+    width: 7px;
+    height: 14px;
+    background: #7ee3ff;
+    flex: none;
+    animation: bili-blink 1s steps(2, start) infinite;
+  }
+  @keyframes bili-blink {
+    0%,
+    49% {
+      opacity: 1;
+    }
+    50%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  .json-view {
+    margin: 0;
+    padding: 8px 14px 14px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12.2px;
+    line-height: 1.62;
+    flex: 1;
+    min-height: 204px;
+    overflow-x: auto;
+    color: #dbe8ff;
+  }
+  .json-view :global(.j-line) {
+    display: block;
+    animation: bili-line-in 0.2s ease both;
+  }
+  @keyframes bili-line-in {
+    from {
+      opacity: 0;
+      transform: translateY(3px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  .json-view :global(.j-key) {
+    color: #7dd3fc;
+  }
+  .json-view :global(.j-str) {
+    color: #fda4af;
+  }
+  .json-view :global(.j-num) {
+    color: #fcd34d;
+  }
+  .json-view :global(.j-bool) {
+    color: #6ee7b7;
+  }
+  .json-view :global(.j-punc) {
+    color: #94a3b8;
+  }
+
+  .console-foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 9px 14px;
+    background: #111c32;
+    border-top: 1px solid #1f3050;
+  }
+  .foot-tag {
+    font-size: 11px;
+    color: #9fb7de;
+    background: #192847;
+    padding: 3px 8px;
+    border-radius: 6px;
+  }
+
+  @media (max-width: 860px) {
+    .bili-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 480px) {
+    .fav-item {
+      grid-template-columns: 52px minmax(0, 1fr);
+      gap: 8px;
+    }
+    .thumb {
+      width: 52px;
+      height: 34px;
+    }
+    .thumb svg {
+      width: 52px;
+      height: 34px;
+    }
+    .state-tag {
+      grid-column: 2;
+      justify-self: start;
+    }
+    .json-view {
+      font-size: 11.5px;
+      min-height: 180px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cursor-block,
+    .json-view :global(.j-line) {
+      animation: none !important;
+    }
+    .fav-item,
+    .folder-tab,
+    .action-btn,
+    .cmd-chip {
+      transition: none !important;
+    }
+  }
+</style>
+
+<script>
+  const stages = document.querySelectorAll<HTMLElement>('[data-showcase="bili"]')
+
+  type CmdKey = 'status' | 'search' | 'clean' | 'export'
+
+  const FOLDER_META: Record<string, string> = {
+    tech: '自建 · 私密夹 · 每批 20 项操作',
+    music: '自建 · 公开夹 · 支持跨夹移动',
+    invalid: '失效扫描 · 按 attr 识别下架与删除稿件',
+  }
+
+  function escapeHtml(text: string): string {
+    return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  }
+
+  function highlightJson(obj: Record<string, unknown>): string {
+    const raw = JSON.stringify(obj, null, 2)
+    return raw
+      .split('\n')
+      .map((line, i) => {
+        const colored = escapeHtml(line).replace(
+          /"(?:\\.|[^"\\])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d+)?/g,
+          (match) => {
+            if (match.endsWith(':')) {
+              return `<span class="j-key">${match.slice(0, -1)}</span><span class="j-punc">:</span>`
+            }
+            if (match.startsWith('"')) {
+              return `<span class="j-str">${match}</span>`
+            }
+            if (match === 'true' || match === 'false' || match === 'null') {
+              return `<span class="j-bool">${match}</span>`
+            }
+            return `<span class="j-num">${match}</span>`
+          },
+        )
+        return `<span class="j-line" style="animation-delay:${i * 28}ms">${colored}</span>`
+      })
+      .join('')
+  }
+
+  stages.forEach((stage) => {
+    const folderTabs = stage.querySelectorAll<HTMLButtonElement>('[data-folder]')
+    const panels = stage.querySelectorAll<HTMLElement>('[data-panel]')
+    const folderMeta = stage.querySelector<HTMLElement>('[data-folder-meta]')
+    const cleanBtn = stage.querySelector<HTMLButtonElement>('[data-clean-btn]')
+    const resetBtn = stage.querySelector<HTMLButtonElement>('[data-reset-btn]')
+    const invalidCountChip = stage.querySelector<HTMLElement>('[data-count="invalid"]')
+    const invalidRows = Array.from(stage.querySelectorAll<HTMLElement>('[data-invalid-row]'))
+    const cleanDone = stage.querySelector<HTMLElement>('[data-clean-done]')
+
+    const cmdChips = stage.querySelectorAll<HTMLButtonElement>('[data-cmd]')
+    const promptCmd = stage.querySelector<HTMLElement>('[data-prompt-cmd]')
+    const jsonOut = stage.querySelector<HTMLElement>('[data-json-out]')
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    let activeFolder = 'tech'
+    let activeCmd: CmdKey = 'status'
+    let invalidRemaining = 3
+    let cleaning = false
+
+    const getCommandPayload = (cmd: CmdKey): { line: string; json: Record<string, unknown> } => {
+      if (cmd === 'status') {
+        return {
+          line: 'bili status --account 34918204',
+          json: {
+            ok: true,
+            world: 'ISOLATED',
+            cookieExport: false,
+            uidMatch: 'DedeUserID ✓',
+            csrf: 'bili_jct injected',
+            folders: 3,
+            invalidPending: invalidRemaining,
+          },
+        }
+      }
+      if (cmd === 'search') {
+        return {
+          line: 'bili search "SIMD|Live" --dry-run',
+          json: {
+            ok: true,
+            dryRun: true,
+            scope: 'all_folders',
+            matched: 5,
+            deduped: true,
+            writeOps: 0,
+            accountGuard: 'verified',
+          },
+        }
+      }
+      if (cmd === 'clean') {
+        return {
+          line: 'bili clean-invalid --folder "失效待清理"',
+          json: {
+            ok: true,
+            folder: '失效待清理',
+            batchSize: 20,
+            removed: 3 - invalidRemaining,
+            remaining: invalidRemaining,
+            writeUncertain: 0,
+            tempTabRecycle: '8s',
+          },
+        }
+      }
+      return {
+        line: 'bili export --max-pages 5 --cursor fav_p1',
+        json: {
+          ok: true,
+          format: 'json-chunked',
+          exportedItems: 100,
+          rateLimitGuard: '412/429/-352 safe',
+          paginationStalled: false,
+          nextCursor: 'fav_p6_9f2a',
+          hasMore: true,
+        },
+      }
+    }
+
+    const renderConsole = (cmd: CmdKey) => {
+      activeCmd = cmd
+      cmdChips.forEach((chip) => {
+        const on = chip.dataset.cmd === cmd
+        chip.classList.toggle('is-active', on)
+        chip.setAttribute('aria-pressed', String(on))
+      })
+      const payload = getCommandPayload(cmd)
+      if (promptCmd) promptCmd.textContent = payload.line
+      if (jsonOut) jsonOut.innerHTML = highlightJson(payload.json)
+    }
+
+    const syncButtons = () => {
+      const isInvalidTab = activeFolder === 'invalid'
+      if (cleanBtn) {
+        cleanBtn.hidden = !isInvalidTab || invalidRemaining === 0
+        cleanBtn.disabled = cleaning
+      }
+      if (resetBtn) {
+        resetBtn.hidden = !isInvalidTab || invalidRemaining > 0
+      }
+      if (invalidCountChip) {
+        invalidCountChip.textContent = String(invalidRemaining)
+        invalidCountChip.classList.toggle('is-zero', invalidRemaining === 0)
+      }
+    }
+
+    const selectFolder = (folder: string) => {
+      activeFolder = folder
+      folderTabs.forEach((tab) => {
+        const on = tab.dataset.folder === folder
+        tab.classList.toggle('is-active', on)
+        tab.setAttribute('aria-selected', String(on))
+      })
+      panels.forEach((panel) => {
+        panel.hidden = panel.dataset.panel !== folder
+      })
+      if (folderMeta) {
+        folderMeta.textContent = FOLDER_META[folder] || ''
+      }
+      syncButtons()
+    }
+
+    const runCleanup = () => {
+      if (cleaning || invalidRemaining === 0) {
+        renderConsole('clean')
+        return
+      }
+      cleaning = true
+      selectFolder('invalid')
+      syncButtons()
+
+      if (reducedMotion) {
+        invalidRows.forEach((row) => row.classList.add('is-removed'))
+        invalidRemaining = 0
+        cleaning = false
+        if (cleanDone) cleanDone.hidden = false
+        syncButtons()
+        renderConsole('clean')
+        return
+      }
+
+      invalidRows.forEach((row, idx) => {
+        window.setTimeout(() => {
+          row.classList.add('is-cleaning')
+          window.setTimeout(() => {
+            row.classList.add('is-removed')
+            invalidRemaining = Math.max(0, invalidRemaining - 1)
+            syncButtons()
+            if (idx === invalidRows.length - 1) {
+              cleaning = false
+              if (cleanDone) cleanDone.hidden = false
+              syncButtons()
+              renderConsole('clean')
+            }
+          }, 220)
+        }, idx * 170)
+      })
+    }
+
+    const resetCleanup = () => {
+      cleaning = false
+      invalidRemaining = 3
+      invalidRows.forEach((row) => {
+        row.classList.remove('is-cleaning', 'is-removed')
+      })
+      if (cleanDone) cleanDone.hidden = true
+      syncButtons()
+      renderConsole(activeCmd)
+    }
+
+    folderTabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const target = tab.dataset.folder
+        if (target) selectFolder(target)
+      })
+    })
+
+    cleanBtn?.addEventListener('click', runCleanup)
+    resetBtn?.addEventListener('click', resetCleanup)
+
+    cmdChips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const cmd = chip.dataset.cmd as CmdKey | undefined
+        if (!cmd) return
+        if (cmd === 'clean' && invalidRemaining > 0) {
+          runCleanup()
+        } else {
+          renderConsole(cmd)
+        }
+      })
+    })
+
+    renderConsole('status')
+    syncButtons()
+  })
+</script>

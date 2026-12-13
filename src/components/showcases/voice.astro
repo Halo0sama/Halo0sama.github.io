@@ -1,0 +1,941 @@
+---
+import type { Project } from '../../data/projects'
+
+interface Props {
+  p: Project
+}
+
+const { p } = Astro.props
+
+const modes = [
+  {
+    id: 'wake',
+    label: '唤醒模式',
+    state: '静音待命 · 唤醒词触发',
+    vad: '0.32',
+    tts: '待命',
+  },
+  {
+    id: 'restrained',
+    label: '克制旁听',
+    state: '结合语境 · 克制开口',
+    vad: '0.94',
+    tts: '择机播报',
+  },
+  {
+    id: 'listen',
+    label: '仅聆听',
+    state: '只记原话 · 静默归档',
+    vad: '0.88',
+    tts: '已静音',
+  },
+  {
+    id: 'quiet',
+    label: '安静打断',
+    state: '开口即停 · 零延迟让位',
+    vad: '0.91',
+    tts: '即刻中断',
+  },
+] as const
+
+const speakers = [
+  {
+    id: 'owner',
+    name: '主人',
+    span: '00:00 – 00:11',
+    flex: 38,
+    score: '0.96',
+    tag: '已核验本人',
+    lockText: '本人声纹核验 · 允许写入长期画像',
+    protected: false,
+    bars: [68, 92, 46, 84, 72, 95, 58, 79, 88, 62, 90, 52],
+  },
+  {
+    id: 'friend',
+    name: '朋友 A',
+    span: '00:11 – 00:22',
+    flex: 36,
+    score: '0.89',
+    tag: '外部说话人',
+    lockText: '旁人言论不写入主人画像',
+    protected: true,
+    bars: [42, 64, 88, 52, 94, 48, 76, 62, 44, 85, 58, 70],
+  },
+  {
+    id: 'media',
+    name: '视频旁白',
+    span: '00:22 – 00:30',
+    flex: 26,
+    score: '0.31',
+    tag: '媒体外放源',
+    lockText: '旁人言论不写入主人画像',
+    protected: true,
+    bars: [30, 52, 40, 74, 38, 60, 48, 82, 34, 56, 44, 66],
+  },
+] as const
+---
+
+<section
+  class="container bespoke-stage"
+  data-showcase="voice"
+  aria-label={p.title + ' 声学 VAD 与说话人分离交互控制台'}
+>
+  <div class="voice-console">
+    <header class="console-head">
+      <div class="console-title">
+        <span class="live-dot" aria-hidden="true"></span>
+        <span class="kicker">16 kHz PCM · SILERO VAD</span>
+        <span class="route-pill">独立录放绑定</span>
+      </div>
+      <div class="mode-pills" role="radiogroup" aria-label="旁听策略切换">
+        {modes.map((m, i) => (
+          <button
+            type="button"
+            class:list={['mode-pill', { active: i === 1 }]}
+            role="radio"
+            aria-checked={i === 1 ? 'true' : 'false'}
+            data-mode={m.id}
+            data-state={m.state}
+            data-vad={m.vad}
+            data-tts={m.tts}
+          >
+            {m.label}
+          </button>
+        ))}
+      </div>
+    </header>
+
+    <div class="wave-stage">
+      <div class="wave-hud" aria-live="polite">
+        <span class="hud-chip">
+          <span class="hud-key">VAD</span>
+          <strong data-vad-val>0.94</strong>
+        </span>
+        <span class="hud-chip">
+          <span class="hud-key">策略</span>
+          <strong data-mode-state>结合语境 · 克制开口</strong>
+        </span>
+        <span class="hud-chip hud-tts">
+          <span class="hud-key">TTS</span>
+          <strong data-tts-state>择机播报</strong>
+        </span>
+      </div>
+      <canvas class="wave-canvas" width="960" height="190" aria-hidden="true"></canvas>
+      <div class="wave-scale" aria-hidden="true">
+        <span>00s</span>
+        <span>08s · 人声切片</span>
+        <span>16s · DIAR 拆句</span>
+        <span>24s</span>
+        <span>≤30s 强切</span>
+      </div>
+    </div>
+
+    <div class="diar-grid">
+      <div class="timeline-panel">
+        <div class="sub-head">
+          <span class="sub-kicker">SPEAKER DIARIZATION</span>
+          <span class="sub-hint">点击切换说话人</span>
+        </div>
+
+        <div class="timeline-track" role="tablist" aria-label="说话人分离时间线">
+          {speakers.map((s, i) => (
+            <button
+              type="button"
+              class:list={['seg-btn', 'seg-' + s.id, { active: i === 0 }]}
+              style={'flex:' + s.flex}
+              role="tab"
+              aria-selected={i === 0 ? 'true' : 'false'}
+              data-speaker={s.id}
+              data-score={s.score}
+              data-tag={s.tag}
+              data-lock={s.lockText}
+              data-protected={s.protected ? 'true' : 'false'}
+              data-bars={s.bars.join(',')}
+            >
+              <span class="seg-name">{s.name}</span>
+              <span class="seg-time">{s.span}</span>
+            </button>
+          ))}
+        </div>
+
+        <div class="voiceprint-bar" data-voiceprint-panel data-protected="false">
+          <div class="vp-meta">
+            <span class="vp-badge">CAM++ 192-d</span>
+            <strong class="vp-score" data-vp-score>
+              0.96
+            </strong>
+            <span class="vp-tag" data-vp-tag>
+              已核验本人
+            </span>
+          </div>
+
+          <svg
+            class="vp-spark"
+            viewBox="0 0 132 30"
+            width="132"
+            height="30"
+            aria-hidden="true"
+            data-vp-spark
+          >
+            {speakers[0].bars.map((h, idx) => {
+              const bh = Math.max(4, Math.round((h / 100) * 26))
+              return (
+                <rect
+                  x={idx * 11 + 2}
+                  y={30 - bh}
+                  width="7"
+                  height={bh}
+                  rx="2.5"
+                  data-vp-bar={idx}
+                />
+              )
+            })}
+          </svg>
+
+          <div class="vp-lock" data-vp-lock>
+            <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+              <path
+                d="M10 2.5L4 5v4.6c0 3.7 2.5 6.9 6 7.9 3.5-1 6-4.2 6-7.9V5l-6-2.5z"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linejoin="round"
+              />
+              <path
+                class="lock-check"
+                d="M7.3 10.1l1.8 1.8 3.6-3.7"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                class="lock-cross"
+                d="M7.8 7.8l4.4 4.4M12.2 7.8l-4.4 4.4"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+              />
+            </svg>
+            <span data-lock-text>本人声纹核验 · 允许写入长期画像</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="vault-panel" data-vault data-blocked="false">
+        <div class="sub-head">
+          <span class="sub-kicker">MEMORY VAULT</span>
+          <span class="sub-hint">SQLite 事务压缩</span>
+        </div>
+        <div class="vault-flow">
+          <div class="vault-node active">
+            <span class="vault-step">01</span>
+            <strong>原话流</strong>
+            <small>双游标落库</small>
+          </div>
+          <span class="vault-arrow" aria-hidden="true">
+            →
+          </span>
+          <div class="vault-node active">
+            <span class="vault-step">02</span>
+            <strong>滚动摘要</strong>
+            <small>跨天窗口压缩</small>
+          </div>
+          <span class="vault-arrow vault-gate" aria-hidden="true">
+            <span class="gate-pass">→</span>
+            <span class="gate-block">拦截</span>
+          </span>
+          <div class="vault-node vault-profile" data-profile-node>
+            <span class="vault-step">03</span>
+            <strong>长期画像</strong>
+            <small data-profile-sub>已写入本人</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .bespoke-stage {
+    padding-block: 36px 8px;
+  }
+  .voice-console {
+    position: relative;
+    background: var(--card);
+    border: 2px solid var(--line);
+    border-radius: 18px;
+    box-shadow: 0 5px 0 var(--shadow);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-width: 100%;
+    overflow: hidden;
+  }
+  .console-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .console-title {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-width: 0;
+  }
+  .live-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--body-accent);
+    box-shadow: 0 0 0 4px var(--body-mix);
+    animation: voice-pulse 2.2s ease-in-out infinite;
+    flex: none;
+  }
+  @keyframes voice-pulse {
+    0%,
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+    50% {
+      transform: scale(1.18);
+      opacity: 0.72;
+    }
+  }
+  .kicker {
+    font:
+      700 11.5px/1 ui-monospace,
+      'SFMono-Regular',
+      monospace;
+    letter-spacing: 0.08em;
+    color: var(--body-accent);
+  }
+  .route-pill {
+    font-size: 11.5px;
+    font-weight: 650;
+    color: var(--muted);
+    background: color-mix(in srgb, var(--line) 42%, transparent);
+    border: 1px solid var(--line);
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+  .mode-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .mode-pill {
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 650;
+    color: var(--muted);
+    background: var(--page);
+    border: 1.5px solid var(--line);
+    transition:
+      background-color 150ms ease,
+      color 150ms ease,
+      border-color 150ms ease,
+      transform 140ms ease;
+  }
+  .mode-pill:hover {
+    color: var(--ink);
+    border-color: var(--body-accent);
+  }
+  .mode-pill:focus-visible,
+  .seg-btn:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+  .mode-pill.active {
+    color: #fff;
+    background: var(--body-accent);
+    border-color: var(--body-accent);
+    box-shadow: 0 2px 0 color-mix(in srgb, var(--body-accent) 45%, #000);
+  }
+  :global([data-theme='dark']) .mode-pill.active {
+    color: #091522;
+  }
+
+  .wave-stage {
+    position: relative;
+    border-radius: 14px;
+    border: 1.5px solid var(--line);
+    background:
+      radial-gradient(
+        ellipse at 50% 0%,
+        color-mix(in srgb, var(--tint) 18%, transparent),
+        transparent 68%
+      ),
+      color-mix(in srgb, var(--page) 78%, var(--card));
+    padding: 12px 14px 10px;
+    overflow: hidden;
+  }
+  :global([data-theme='dark']) .wave-stage {
+    background:
+      radial-gradient(
+        ellipse at 50% 0%,
+        color-mix(in srgb, var(--tint) 14%, transparent),
+        transparent 70%
+      ),
+      color-mix(in srgb, #0b1322 86%, var(--card));
+  }
+  .wave-hud {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .hud-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 8px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    color: var(--ink);
+  }
+  .hud-key {
+    font:
+      700 10.5px/1 ui-monospace,
+      'SFMono-Regular',
+      monospace;
+    color: var(--muted);
+  }
+  .hud-chip strong {
+    font-weight: 700;
+    color: var(--body-accent);
+  }
+  .hud-tts {
+    margin-left: auto;
+  }
+  .wave-canvas {
+    display: block;
+    width: 100%;
+    height: 128px;
+  }
+  .wave-scale {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px dashed var(--line);
+    font:
+      600 11px/1.2 ui-monospace,
+      'SFMono-Regular',
+      monospace;
+    color: var(--muted);
+  }
+
+  .diar-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 14px;
+  }
+  .timeline-panel,
+  .vault-panel {
+    background: color-mix(in srgb, var(--page) 64%, var(--card));
+    border: 1.5px solid var(--line);
+    border-radius: 14px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+  .sub-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .sub-kicker {
+    font:
+      700 10.5px/1 ui-monospace,
+      'SFMono-Regular',
+      monospace;
+    letter-spacing: 0.08em;
+    color: var(--body-accent);
+  }
+  .sub-hint {
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+
+  .timeline-track {
+    display: flex;
+    gap: 6px;
+    width: 100%;
+  }
+  .seg-btn {
+    min-width: 0;
+    padding: 9px 10px;
+    border-radius: 10px;
+    border: 1.5px solid var(--line);
+    background: var(--card);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    text-align: left;
+    transition:
+      border-color 150ms ease,
+      background-color 150ms ease,
+      transform 140ms ease;
+  }
+  .seg-btn:hover {
+    transform: translateY(-1px);
+    border-color: var(--body-accent);
+  }
+  .seg-name {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+  .seg-time {
+    font:
+      600 10.5px/1 ui-monospace,
+      'SFMono-Regular',
+      monospace;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .seg-owner.active {
+    border-color: var(--body-accent);
+    background: var(--body-mix);
+  }
+  .seg-friend.active {
+    border-color: #b45309;
+    background: color-mix(in srgb, #f59e0b 14%, var(--card));
+  }
+  .seg-media.active {
+    border-color: #64748b;
+    background: color-mix(in srgb, #64748b 16%, var(--card));
+  }
+  :global([data-theme='dark']) .seg-friend.active {
+    border-color: #fbbf24;
+    background: color-mix(in srgb, #fbbf24 16%, var(--card));
+  }
+  :global([data-theme='dark']) .seg-media.active {
+    border-color: #94a3b8;
+    background: color-mix(in srgb, #94a3b8 18%, var(--card));
+  }
+
+  .voiceprint-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 11px;
+    background: var(--card);
+    border: 1px solid var(--line);
+  }
+  .vp-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .vp-badge {
+    font:
+      700 11px/1 ui-monospace,
+      'SFMono-Regular',
+      monospace;
+    padding: 4px 7px;
+    border-radius: 6px;
+    background: var(--body-mix);
+    color: var(--body-accent);
+  }
+  .vp-score {
+    font:
+      700 15px/1 ui-monospace,
+      'SFMono-Regular',
+      monospace;
+    color: var(--ink);
+  }
+  .vp-tag {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .vp-spark {
+    fill: var(--body-accent);
+    flex: none;
+  }
+  .voiceprint-bar[data-protected='true'] .vp-spark {
+    fill: #b45309;
+  }
+  :global([data-theme='dark']) .voiceprint-bar[data-protected='true'] .vp-spark {
+    fill: #fbbf24;
+  }
+  .vp-spark rect {
+    transition:
+      height 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      y 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .vp-lock {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 650;
+    color: var(--body-accent);
+    background: var(--body-mix);
+    border: 1px solid color-mix(in srgb, var(--body-accent) 28%, transparent);
+  }
+  .vp-lock .lock-cross {
+    display: none;
+  }
+  .voiceprint-bar[data-protected='true'] .vp-lock {
+    color: #92400e;
+    background: color-mix(in srgb, #f59e0b 15%, var(--card));
+    border-color: color-mix(in srgb, #d97706 42%, transparent);
+  }
+  :global([data-theme='dark']) .voiceprint-bar[data-protected='true'] .vp-lock {
+    color: #fde68a;
+    background: color-mix(in srgb, #fbbf24 14%, var(--card));
+    border-color: color-mix(in srgb, #fbbf24 40%, transparent);
+  }
+  .voiceprint-bar[data-protected='true'] .lock-check {
+    display: none;
+  }
+  .voiceprint-bar[data-protected='true'] .lock-cross {
+    display: block;
+  }
+
+  .vault-flow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 6px;
+    flex: 1;
+  }
+  .vault-node {
+    padding: 12px 9px;
+    border-radius: 11px;
+    background: var(--card);
+    border: 1.5px solid var(--body-accent);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 4px;
+    min-width: 0;
+    transition:
+      border-color 180ms ease,
+      opacity 180ms ease,
+      background-color 180ms ease;
+  }
+  .vault-step {
+    font:
+      700 10px/1 ui-monospace,
+      'SFMono-Regular',
+      monospace;
+    color: var(--body-accent);
+  }
+  .vault-node strong {
+    font-size: 13px;
+    line-height: 1.2;
+    color: var(--ink);
+  }
+  .vault-node small {
+    font-size: 11px;
+    line-height: 1.25;
+    color: var(--muted);
+  }
+  .vault-arrow {
+    font:
+      700 13px/1 ui-monospace,
+      'SFMono-Regular',
+      monospace;
+    color: var(--body-accent);
+    text-align: center;
+  }
+  .gate-block {
+    display: none;
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 3px 6px;
+    border-radius: 6px;
+    color: #92400e;
+    background: color-mix(in srgb, #f59e0b 18%, var(--card));
+    border: 1px solid color-mix(in srgb, #d97706 45%, transparent);
+  }
+  :global([data-theme='dark']) .gate-block {
+    color: #fde68a;
+    background: color-mix(in srgb, #fbbf24 16%, var(--card));
+    border-color: color-mix(in srgb, #fbbf24 42%, transparent);
+  }
+  .vault-panel[data-blocked='true'] .gate-pass {
+    display: none;
+  }
+  .vault-panel[data-blocked='true'] .gate-block {
+    display: inline-block;
+  }
+  .vault-panel[data-blocked='true'] .vault-profile {
+    border-style: dashed;
+    border-color: var(--line);
+    opacity: 0.68;
+  }
+
+  @media (max-width: 900px) {
+    .diar-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 560px) {
+    .voice-console {
+      padding: 14px;
+    }
+    .hud-tts {
+      margin-left: 0;
+    }
+    .wave-canvas {
+      height: 108px;
+    }
+    .wave-scale span:nth-child(2),
+    .wave-scale span:nth-child(4) {
+      display: none;
+    }
+    .timeline-track {
+      flex-direction: column;
+    }
+    .vault-flow {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 6px;
+    }
+    .vault-arrow {
+      transform: rotate(90deg);
+    }
+    .vault-panel[data-blocked='true'] .vault-gate {
+      transform: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .live-dot {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-showcase="voice"]')
+  if (root) {
+    const canvas = root.querySelector<HTMLCanvasElement>('.wave-canvas')
+    const modeButtons = Array.from(root.querySelectorAll<HTMLButtonElement>('.mode-pill'))
+    const segButtons = Array.from(root.querySelectorAll<HTMLButtonElement>('.seg-btn'))
+    const vadEl = root.querySelector<HTMLElement>('[data-vad-val]')
+    const stateEl = root.querySelector<HTMLElement>('[data-mode-state]')
+    const ttsEl = root.querySelector<HTMLElement>('[data-tts-state]')
+    const vpPanel = root.querySelector<HTMLElement>('[data-voiceprint-panel]')
+    const vpScore = root.querySelector<HTMLElement>('[data-vp-score]')
+    const vpTag = root.querySelector<HTMLElement>('[data-vp-tag]')
+    const lockText = root.querySelector<HTMLElement>('[data-lock-text]')
+    const vpBars = Array.from(root.querySelectorAll<SVGRectElement>('[data-vp-bar]'))
+    const vault = root.querySelector<HTMLElement>('[data-vault]')
+    const profileSub = root.querySelector<HTMLElement>('[data-profile-sub]')
+
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    let currentMode = 'restrained'
+    let currentSpeaker = 'owner'
+    let phase = 0
+    let rafId = 0
+
+    const modeProfile: Record<
+      string,
+      { amp: number; speed: number; threshold: number; burst: [number, number] }
+    > = {
+      wake: { amp: 0.34, speed: 0.025, threshold: 0.72, burst: [0.1, 0.24] },
+      restrained: { amp: 0.84, speed: 0.045, threshold: 0.44, burst: [0.22, 0.68] },
+      listen: { amp: 0.66, speed: 0.036, threshold: 0.38, burst: [0.14, 0.84] },
+      quiet: { amp: 0.92, speed: 0.06, threshold: 0.52, burst: [0.42, 0.56] },
+    }
+
+    const speakerWindow: Record<string, [number, number]> = {
+      owner: [0.02, 0.37],
+      friend: [0.39, 0.73],
+      media: [0.75, 0.98],
+    }
+
+    function getPalette() {
+      const dark = document.documentElement.dataset.theme === 'dark'
+      const accent =
+        getComputedStyle(root!).getPropertyValue('--body-accent').trim() ||
+        (dark ? '#81cdb9' : '#166859')
+      return {
+        accent,
+        warn: dark ? '#fbbf24' : '#b45309',
+        idle: dark ? 'rgba(179, 196, 225, 0.26)' : 'rgba(82, 100, 130, 0.22)',
+        band: dark ? 'rgba(129, 205, 185, 0.14)' : 'rgba(22, 104, 89, 0.10)',
+        warnBand: dark ? 'rgba(251, 191, 36, 0.14)' : 'rgba(217, 119, 6, 0.12)',
+        grid: dark ? 'rgba(129, 155, 196, 0.16)' : 'rgba(36, 59, 93, 0.10)',
+      }
+    }
+
+    function drawWave(t: number) {
+      if (!canvas) return
+      const ctx = canvas.getContext('2d')
+      if (!ctx) return
+      const rect = canvas.getBoundingClientRect()
+      const w = Math.max(240, Math.round(rect.width))
+      const h = Math.max(96, Math.round(rect.height))
+      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr)
+        canvas.height = Math.round(h * dpr)
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      ctx.clearRect(0, 0, w, h)
+
+      const pal = getPalette()
+      const cfg = modeProfile[currentMode] || modeProfile.restrained
+      const [sStart, sEnd] = speakerWindow[currentSpeaker] || speakerWindow.owner
+      const isProtected = currentSpeaker !== 'owner'
+
+      // Active speaker highlight region
+      ctx.fillStyle = isProtected ? pal.warnBand : pal.band
+      ctx.fillRect(sStart * w, 6, (sEnd - sStart) * w, h - 12)
+
+      // Midline + VAD threshold guide
+      ctx.strokeStyle = pal.grid
+      ctx.lineWidth = 1
+      ctx.beginPath()
+      ctx.moveTo(0, h / 2)
+      ctx.lineTo(w, h / 2)
+      ctx.stroke()
+
+      const bars = Math.max(36, Math.min(72, Math.floor(w / 11)))
+      const step = w / bars
+      const barW = Math.max(3, step * 0.56)
+
+      for (let i = 0; i < bars; i++) {
+        const u = i / (bars - 1)
+        const inSpeaker = u >= sStart && u <= sEnd
+        const inBurst = u >= cfg.burst[0] && u <= cfg.burst[1]
+        const wave1 = Math.sin(u * 14 + t * 1.9) * 0.45 + 0.55
+        const wave2 = Math.cos(u * 27 - t * 2.6 + (inSpeaker ? 0.8 : 0)) * 0.35 + 0.65
+        const envelope = Math.sin(Math.PI * u) * 0.55 + 0.45
+        let energy = wave1 * wave2 * envelope * cfg.amp
+        if (inBurst) energy = Math.min(1, energy * 1.38 + 0.14)
+        if (currentMode === 'quiet' && u > 0.56) energy *= 0.24
+        if (inSpeaker) energy = Math.min(1, energy * 1.18 + 0.08)
+
+        const bh = Math.max(6, energy * (h - 20))
+        const x = i * step + (step - barW) / 2
+        const y = (h - bh) / 2
+
+        const active = inSpeaker || energy > cfg.threshold * 0.65
+        ctx.fillStyle = active ? (inSpeaker && isProtected ? pal.warn : pal.accent) : pal.idle
+        ctx.beginPath()
+        ctx.roundRect(x, y, barW, bh, barW / 2)
+        ctx.fill()
+      }
+
+      // Smooth Silero VAD probability ribbon
+      ctx.strokeStyle = isProtected ? pal.warn : pal.accent
+      ctx.lineWidth = 1.75
+      ctx.beginPath()
+      for (let i = 0; i <= 48; i++) {
+        const u = i / 48
+        const inSpeaker = u >= sStart && u <= sEnd
+        const pVal =
+          0.16 +
+          (inSpeaker ? 0.52 : 0.14) *
+            (0.65 + 0.35 * Math.sin(u * 11 + t * 1.5)) *
+            (currentMode === 'wake' ? 0.55 : 1)
+        const px = u * w
+        const py = h - 10 - pVal * (h - 24)
+        if (i === 0) ctx.moveTo(px, py)
+        else ctx.lineTo(px, py)
+      }
+      ctx.stroke()
+    }
+
+    function tick() {
+      const cfg = modeProfile[currentMode] || modeProfile.restrained
+      phase += cfg.speed
+      drawWave(phase)
+      if (!reduceMotion.matches) {
+        rafId = requestAnimationFrame(tick)
+      }
+    }
+
+    modeButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentMode = btn.dataset.mode || 'restrained'
+        modeButtons.forEach((b) => {
+          const active = b === btn
+          b.classList.toggle('active', active)
+          b.setAttribute('aria-checked', active ? 'true' : 'false')
+        })
+        if (vadEl) vadEl.textContent = btn.dataset.vad || '0.94'
+        if (stateEl) stateEl.textContent = btn.dataset.state || ''
+        if (ttsEl) ttsEl.textContent = btn.dataset.tts || ''
+        if (reduceMotion.matches) drawWave(phase + 0.7)
+      })
+    })
+
+    segButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentSpeaker = btn.dataset.speaker || 'owner'
+        const isProtected = btn.dataset.protected === 'true'
+        segButtons.forEach((b) => {
+          const active = b === btn
+          b.classList.toggle('active', active)
+          b.setAttribute('aria-selected', active ? 'true' : 'false')
+        })
+        if (vpPanel) vpPanel.dataset.protected = isProtected ? 'true' : 'false'
+        if (vpScore) vpScore.textContent = btn.dataset.score || ''
+        if (vpTag) vpTag.textContent = btn.dataset.tag || ''
+        if (lockText) lockText.textContent = btn.dataset.lock || ''
+        if (vault) vault.dataset.blocked = isProtected ? 'true' : 'false'
+        if (profileSub) profileSub.textContent = isProtected ? '已拦截写入' : '已写入本人'
+
+        const vals = (btn.dataset.bars || '').split(',').map((v) => Number(v) || 40)
+        vpBars.forEach((rect, i) => {
+          const h = Math.max(4, Math.round(((vals[i] ?? 50) / 100) * 26))
+          rect.setAttribute('height', String(h))
+          rect.setAttribute('y', String(30 - h))
+        })
+        if (reduceMotion.matches) drawWave(phase + 0.4)
+      })
+    })
+
+    const ro = new ResizeObserver(() => drawWave(phase))
+    if (canvas) ro.observe(canvas)
+
+    const mo = new MutationObserver(() => drawWave(phase))
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
+
+    drawWave(1.2)
+    if (!reduceMotion.matches) {
+      rafId = requestAnimationFrame(tick)
+    }
+
+    reduceMotion.addEventListener('change', () => {
+      cancelAnimationFrame(rafId)
+      if (reduceMotion.matches) drawWave(1.2)
+      else rafId = requestAnimationFrame(tick)
+    })
+  }
+</script>

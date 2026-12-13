@@ -1,0 +1,941 @@
+---
+import type { Project } from '../../data/projects'
+
+interface Props {
+  p: Project
+}
+
+const { p } = Astro.props
+
+const channels = [
+  { id: 'pc1', code: 'CH 01', name: '主台式机 · 音乐', proc: ':conn1', vol: 82 },
+  { id: 'pc2', code: 'CH 02', name: '游戏 PC · 对战', proc: ':conn2', vol: 68 },
+  { id: 'pc3', code: 'CH 03', name: 'MacBook · 会议', proc: ':conn3', vol: 54 },
+  { id: 'pc4', code: 'CH 04', name: '副机 · 播客', proc: ':conn4', vol: 40 },
+]
+---
+
+<section
+  class="container bespoke-stage"
+  data-showcase="moontone"
+  aria-label={`${p.title} 多机低延迟音频混音台交互演示`}
+>
+  <div class="mt-console">
+    <header class="mt-header">
+      <div class="mt-head-left">
+        <span class="mt-badge-title">MOONTONE · MULTI-PC MIXER</span>
+        <span class="mt-stat-chip" data-el="active-count">
+          4 / 32 路混音中
+        </span>
+        <span class="mt-stat-chip">40 ms ±0.5% 缓冲</span>
+      </div>
+
+      <div class="mt-head-actions">
+        <button type="button" class="mt-mini-btn" data-el="reset-all">
+          还原音量
+        </button>
+        <button type="button" class="mt-mini-btn" data-el="mute-all">
+          全部静音
+        </button>
+      </div>
+    </header>
+
+    <!-- 4 PC Channel Strips -->
+    <div class="mt-channels">
+      {channels.map((ch, idx) => (
+        <div class="mt-strip" data-channel={idx} data-muted="false">
+          <div class="mt-strip-head">
+            <div class="mt-ch-meta">
+              <span class="mt-ch-code">
+                <i class="mt-ch-led" aria-hidden="true" />
+                {ch.code}
+              </span>
+              <span class="mt-ch-proc">{ch.proc}</span>
+            </div>
+            <div class="mt-ch-name">{ch.name}</div>
+          </div>
+
+          <!-- Stereo VU Meter (L / R) -->
+          <div class="mt-vu-box" aria-hidden="true">
+            <div class="mt-vu-row">
+              <span class="mt-vu-ch">L</span>
+              <div class="mt-vu-track">
+                <div class="mt-vu-fill" data-vu-l={idx} style="width: 50%" />
+              </div>
+            </div>
+            <div class="mt-vu-row">
+              <span class="mt-vu-ch">R</span>
+              <div class="mt-vu-track">
+                <div class="mt-vu-fill" data-vu-r={idx} style="width: 46%" />
+              </div>
+            </div>
+            <div class="mt-vu-db" data-vu-db={idx}>
+              -6.2 dB
+            </div>
+          </div>
+
+          <!-- Tactile Slider -->
+          <div class="mt-fader-wrap">
+            <div class="mt-fader-top">
+              <label class="mt-fader-lbl" for={`mt-vol-${ch.id}`}>
+                音量
+              </label>
+              <span class="mt-fader-val" data-vol-label={idx}>
+                {ch.vol}%
+              </span>
+            </div>
+            <input
+              id={`mt-vol-${ch.id}`}
+              class="mt-slider"
+              type="range"
+              min="0"
+              max="100"
+              value={ch.vol}
+              data-vol-input={idx}
+              aria-label={`${ch.name} 音量`}
+            />
+          </div>
+
+          <!-- Mute Button -->
+          <button
+            type="button"
+            class="mt-mute-btn"
+            data-mute-btn={idx}
+            aria-pressed="false"
+            aria-label={`静音 ${ch.name}`}
+          >
+            <span class="mt-mute-dot" aria-hidden="true" />
+            <span data-mute-text={idx}>MUTE</span>
+          </button>
+        </div>
+      ))}
+    </div>
+
+    <!-- Animated MTPC LocalSocket Convergence Bus -->
+    <div class="mt-bus" aria-hidden="true">
+      <svg class="mt-bus-svg" viewBox="0 0 800 54" preserveAspectRatio="none">
+        <!-- 4 Channel converging paths -->
+        <path class="mt-bus-line" data-bus-line="0" d="M 100 0 C 100 30, 400 18, 400 54" />
+        <path class="mt-bus-line" data-bus-line="1" d="M 300 0 C 300 28, 400 22, 400 54" />
+        <path class="mt-bus-line" data-bus-line="2" d="M 500 0 C 500 28, 400 22, 400 54" />
+        <path class="mt-bus-line" data-bus-line="3" d="M 700 0 C 700 30, 400 18, 400 54" />
+
+        <!-- Animated binary PCM packet dots -->
+        <circle class="mt-pkt" data-bus-pkt="0" r="4" cx="100" cy="0" />
+        <circle class="mt-pkt" data-bus-pkt="1" r="4" cx="300" cy="0" />
+        <circle class="mt-pkt" data-bus-pkt="2" r="4" cx="500" cy="0" />
+        <circle class="mt-pkt" data-bus-pkt="3" r="4" cx="700" cy="0" />
+      </svg>
+      <span class="mt-bus-pill">MTPC LocalSocket · 二进制 PCM 汇聚</span>
+    </div>
+
+    <!-- Master Output Bus -->
+    <div class="mt-master" role="region" aria-label="主输出总线">
+      <div class="mt-master-info">
+        <div class="mt-master-icon" aria-hidden="true">
+          <svg
+            viewBox="0 0 24 24"
+            width="22"
+            height="22"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d="M4 14v-2a8 8 0 0 1 16 0v2" stroke-linecap="round" />
+            <rect x="2.5" y="13" width="4" height="7" rx="2" />
+            <rect x="17.5" y="13" width="4" height="7" rx="2" />
+          </svg>
+        </div>
+        <div class="mt-master-copy">
+          <div class="mt-master-title">48 kHz · 单副耳机</div>
+          <div class="mt-master-sub">AudioTrack 16-bit Stereo · 宽精度归一化混音</div>
+        </div>
+      </div>
+
+      <div class="mt-master-meters">
+        <div class="mt-m-row">
+          <span class="mt-m-ch">L</span>
+          <div class="mt-m-track">
+            <div class="mt-m-fill" data-el="master-l" style="width: 66%"></div>
+            <div class="mt-m-peak" data-el="peak-l" style="left: 72%"></div>
+          </div>
+        </div>
+        <div class="mt-m-row">
+          <span class="mt-m-ch">R</span>
+          <div class="mt-m-track">
+            <div class="mt-m-fill" data-el="master-r" style="width: 62%"></div>
+            <div class="mt-m-peak" data-el="peak-r" style="left: 69%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-master-readout">
+        <span class="mt-master-db" data-el="master-db">
+          -3.4 dBFS
+        </span>
+        <span class="mt-master-tag" data-el="master-tag">
+          OUT ACTIVE
+        </span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .bespoke-stage[data-showcase='moontone'] {
+    margin-block: 28px 10px;
+  }
+
+  .mt-console {
+    --mt-accent: var(--body-accent, #5548c8);
+    --mt-accent-soft: var(--body-mix, rgba(85, 72, 200, 0.12));
+    --mt-ok: #0e8a5c;
+    --mt-warn: #d97706;
+    --mt-hot: #dc2626;
+    --mt-sub: color-mix(in srgb, var(--ink) 4%, var(--card));
+
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 18px;
+    box-shadow: 0 12px 30px -14px var(--shadow);
+    padding: 20px;
+    display: grid;
+    gap: 14px;
+    overflow: hidden;
+  }
+
+  :global([data-theme='dark']) .mt-console {
+    --mt-accent: var(--body-accent, #a49dff);
+    --mt-accent-soft: var(--body-mix, rgba(164, 157, 255, 0.16));
+    --mt-ok: #34d399;
+    --mt-warn: #fbbf24;
+    --mt-hot: #f87171;
+    --mt-sub: color-mix(in srgb, #ffffff 5%, var(--card));
+  }
+
+  .mt-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 13px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .mt-head-left {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .mt-badge-title {
+    font-family: var(--pixel);
+    font-size: 13px;
+    letter-spacing: 0.05em;
+    color: var(--ink);
+    background: var(--mt-sub);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 5px 10px;
+  }
+
+  .mt-stat-chip {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    background: var(--mt-sub);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mt-head-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .mt-mini-btn {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+    background: var(--mt-sub);
+    border: 1.5px solid var(--line);
+    border-radius: 8px;
+    padding: 5px 11px;
+    transition:
+      border-color 150ms ease,
+      background-color 150ms ease;
+  }
+
+  .mt-mini-btn:hover {
+    border-color: var(--mt-accent);
+    background: var(--mt-accent-soft);
+  }
+
+  /* 4 Channel Strips */
+  .mt-channels {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .mt-strip {
+    background: var(--mt-sub);
+    border: 1.5px solid var(--line);
+    border-radius: 13px;
+    padding: 13px;
+    display: grid;
+    gap: 12px;
+    min-width: 0;
+    transition:
+      border-color 180ms ease,
+      opacity 180ms ease;
+  }
+
+  .mt-strip[data-muted='true'] {
+    opacity: 0.72;
+  }
+
+  .mt-strip-head {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .mt-ch-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .mt-ch-code {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--pixel);
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .mt-ch-led {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--mt-ok);
+    box-shadow: 0 0 7px var(--mt-ok);
+    transition:
+      background-color 160ms ease,
+      box-shadow 160ms ease;
+  }
+
+  .mt-strip[data-muted='true'] .mt-ch-led {
+    background: var(--muted);
+    box-shadow: none;
+  }
+
+  .mt-ch-proc {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .mt-ch-name {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Stereo VU Meter */
+  .mt-vu-box {
+    background: color-mix(in srgb, var(--ink) 6%, var(--card));
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    padding: 9px;
+    display: grid;
+    gap: 6px;
+  }
+
+  :global([data-theme='dark']) .mt-vu-box {
+    background: #0d1323;
+  }
+
+  .mt-vu-row {
+    display: grid;
+    grid-template-columns: 12px minmax(0, 1fr);
+    align-items: center;
+    gap: 6px;
+  }
+
+  .mt-vu-ch {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .mt-vu-track {
+    height: 8px;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--ink) 12%, transparent);
+    overflow: hidden;
+    position: relative;
+  }
+
+  .mt-vu-fill {
+    height: 100%;
+    border-radius: 4px;
+    background: linear-gradient(
+      90deg,
+      var(--mt-ok) 0%,
+      var(--mt-ok) 68%,
+      var(--mt-warn) 88%,
+      var(--mt-hot) 100%
+    );
+    transition: width 70ms linear;
+  }
+
+  .mt-vu-db {
+    text-align: right;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Slider */
+  .mt-fader-wrap {
+    display: grid;
+    gap: 6px;
+  }
+
+  .mt-fader-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+  }
+
+  .mt-fader-lbl {
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .mt-fader-val {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-weight: 800;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mt-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--line);
+    cursor: pointer;
+    accent-color: var(--mt-accent);
+  }
+
+  .mt-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--mt-accent);
+    border: 2px solid var(--card);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+  }
+
+  .mt-slider::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--mt-accent);
+    border: 2px solid var(--card);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+  }
+
+  /* Mute Switch */
+  .mt-mute-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    width: 100%;
+    padding: 7px 10px;
+    border-radius: 9px;
+    border: 1.5px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+    font-family: var(--pixel);
+    font-size: 11.5px;
+    letter-spacing: 0.05em;
+    transition:
+      border-color 150ms ease,
+      background-color 150ms ease,
+      color 150ms ease;
+  }
+
+  .mt-mute-btn:hover {
+    border-color: var(--mt-accent);
+  }
+
+  .mt-mute-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--line);
+  }
+
+  .mt-mute-btn[aria-pressed='true'] {
+    border-color: var(--mt-hot);
+    background: color-mix(in srgb, var(--mt-hot) 14%, var(--card));
+    color: var(--mt-hot);
+  }
+
+  .mt-mute-btn[aria-pressed='true'] .mt-mute-dot {
+    background: var(--mt-hot);
+    box-shadow: 0 0 7px var(--mt-hot);
+  }
+
+  /* Convergence Bus */
+  .mt-bus {
+    position: relative;
+    height: 54px;
+    display: grid;
+    place-items: center;
+  }
+
+  .mt-bus-svg {
+    width: 100%;
+    height: 54px;
+    overflow: visible;
+  }
+
+  .mt-bus-line {
+    fill: none;
+    stroke: var(--mt-accent);
+    stroke-width: 2;
+    stroke-opacity: 0.45;
+    transition: stroke-opacity 180ms ease;
+  }
+
+  .mt-bus-line.is-idle {
+    stroke: var(--line);
+    stroke-opacity: 0.6;
+  }
+
+  .mt-pkt {
+    fill: var(--mt-accent);
+    transition: opacity 180ms ease;
+  }
+
+  .mt-pkt.is-idle {
+    opacity: 0;
+  }
+
+  .mt-bus-pill {
+    position: absolute;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink);
+    background: var(--card);
+    border: 1.5px solid var(--mt-accent);
+    border-radius: 999px;
+    padding: 3px 12px;
+    box-shadow: 0 4px 12px -4px var(--shadow);
+    white-space: nowrap;
+  }
+
+  /* Master Output */
+  .mt-master {
+    background: linear-gradient(
+      135deg,
+      var(--mt-accent-soft),
+      color-mix(in srgb, var(--mt-ok) 7%, var(--card))
+    );
+    border: 1.5px solid var(--mt-accent);
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .mt-master-info {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+  }
+
+  .mt-master-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    display: grid;
+    place-items: center;
+    background: var(--card);
+    border: 1.5px solid var(--mt-accent);
+    color: var(--mt-accent);
+    flex: none;
+  }
+
+  .mt-master-copy {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .mt-master-title {
+    font-size: 14.5px;
+    font-weight: 800;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .mt-master-sub {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .mt-master-meters {
+    display: grid;
+    gap: 7px;
+    min-width: 0;
+  }
+
+  .mt-m-row {
+    display: grid;
+    grid-template-columns: 14px minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+  }
+
+  .mt-m-ch {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--ink);
+  }
+
+  .mt-m-track {
+    height: 11px;
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--ink) 12%, var(--card));
+    position: relative;
+    overflow: hidden;
+  }
+
+  :global([data-theme='dark']) .mt-m-track {
+    background: #0b1020;
+  }
+
+  .mt-m-fill {
+    height: 100%;
+    border-radius: 6px;
+    background: linear-gradient(
+      90deg,
+      var(--mt-ok) 0%,
+      var(--mt-accent) 65%,
+      var(--mt-warn) 88%,
+      var(--mt-hot) 100%
+    );
+    transition: width 70ms linear;
+  }
+
+  .mt-m-peak {
+    position: absolute;
+    top: 1px;
+    bottom: 1px;
+    width: 3px;
+    border-radius: 2px;
+    background: var(--ink);
+    transform: translateX(-100%);
+    transition: left 140ms ease-out;
+  }
+
+  .mt-master-readout {
+    display: grid;
+    justify-items: end;
+    gap: 3px;
+  }
+
+  .mt-master-db {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mt-master-tag {
+    font-family: var(--pixel);
+    font-size: 10.5px;
+    color: var(--mt-ok);
+    letter-spacing: 0.05em;
+  }
+
+  @media (max-width: 960px) {
+    .mt-channels {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .mt-master {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+    }
+
+    .mt-master-readout {
+      justify-items: start;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+  }
+
+  @media (max-width: 540px) {
+    .mt-console {
+      padding: 14px;
+    }
+
+    .mt-channels {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .mt-bus {
+      height: 36px;
+    }
+
+    .mt-bus-svg {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mt-vu-fill,
+    .mt-m-fill,
+    .mt-m-peak {
+      transition: none !important;
+    }
+  }
+</style>
+
+<script>
+  ;(function () {
+    const DEFAULTS = [82, 68, 54, 40]
+    const START_X = [100, 300, 500, 700]
+
+    function evalCubic(t: number, p0: number, p1: number, p2: number, p3: number) {
+      const u = 1 - t
+      return u * u * u * p0 + 3 * u * u * t * p1 + 3 * u * t * t * p2 + t * t * t * p3
+    }
+
+    function levelToDb(norm: number) {
+      if (norm <= 0.004) return '-∞ dB'
+      const db = Math.max(-48, 20 * Math.log10(norm))
+      return `${db.toFixed(1)} dB`
+    }
+
+    function initMoonTone() {
+      const roots = document.querySelectorAll<HTMLElement>('[data-showcase="moontone"]')
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+      roots.forEach((root) => {
+        if (root.dataset.bound === '1') return
+        root.dataset.bound = '1'
+
+        const strips = Array.from(root.querySelectorAll<HTMLElement>('.mt-strip'))
+        const sliders = Array.from(root.querySelectorAll<HTMLInputElement>('[data-vol-input]'))
+        const volLabels = Array.from(root.querySelectorAll<HTMLElement>('[data-vol-label]'))
+        const muteBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-mute-btn]'))
+        const muteTexts = Array.from(root.querySelectorAll<HTMLElement>('[data-mute-text]'))
+        const vuL = Array.from(root.querySelectorAll<HTMLElement>('[data-vu-l]'))
+        const vuR = Array.from(root.querySelectorAll<HTMLElement>('[data-vu-r]'))
+        const vuDb = Array.from(root.querySelectorAll<HTMLElement>('[data-vu-db]'))
+        const busLines = Array.from(root.querySelectorAll<SVGPathElement>('[data-bus-line]'))
+        const busPkts = Array.from(root.querySelectorAll<SVGCircleElement>('[data-bus-pkt]'))
+
+        const activeCountEl = root.querySelector<HTMLElement>('[data-el="active-count"]')
+        const masterL = root.querySelector<HTMLElement>('[data-el="master-l"]')
+        const masterR = root.querySelector<HTMLElement>('[data-el="master-r"]')
+        const peakL = root.querySelector<HTMLElement>('[data-el="peak-l"]')
+        const peakR = root.querySelector<HTMLElement>('[data-el="peak-r"]')
+        const masterDb = root.querySelector<HTMLElement>('[data-el="master-db"]')
+        const masterTag = root.querySelector<HTMLElement>('[data-el="master-tag"]')
+        const resetBtn = root.querySelector<HTMLButtonElement>('[data-el="reset-all"]')
+        const muteAllBtn = root.querySelector<HTMLButtonElement>('[data-el="mute-all"]')
+
+        const vols = [...DEFAULTS]
+        const muted = [false, false, false, false]
+        let holdL = 0
+        let holdR = 0
+
+        function syncControls() {
+          let active = 0
+          for (let i = 0; i < 4; i++) {
+            const isMuted = muted[i]
+            const on = !isMuted && vols[i] > 0
+            if (on) active++
+
+            if (strips[i]) strips[i].dataset.muted = String(isMuted)
+            if (sliders[i]) sliders[i].value = String(vols[i])
+            if (volLabels[i]) volLabels[i].textContent = `${vols[i]}%`
+            if (muteBtns[i]) muteBtns[i].setAttribute('aria-pressed', String(isMuted))
+            if (muteTexts[i]) muteTexts[i].textContent = isMuted ? '已静音' : 'MUTE'
+            if (busLines[i]) busLines[i].classList.toggle('is-idle', !on)
+            if (busPkts[i]) busPkts[i].classList.toggle('is-idle', !on)
+          }
+
+          if (activeCountEl) activeCountEl.textContent = `${active} / 32 路混音中`
+          if (masterTag) masterTag.textContent = active > 0 ? 'OUT ACTIVE' : 'SILENT'
+        }
+
+        sliders.forEach((slider, idx) => {
+          slider.addEventListener('input', () => {
+            vols[idx] = Number(slider.value)
+            if (vols[idx] > 0 && muted[idx]) muted[idx] = false
+            syncControls()
+            if (reduced) stepFrame(1.4)
+          })
+        })
+
+        muteBtns.forEach((btn, idx) => {
+          btn.addEventListener('click', () => {
+            muted[idx] = !muted[idx]
+            syncControls()
+            if (reduced) stepFrame(1.4)
+          })
+        })
+
+        resetBtn?.addEventListener('click', () => {
+          for (let i = 0; i < 4; i++) {
+            vols[i] = DEFAULTS[i]
+            muted[i] = false
+          }
+          syncControls()
+          if (reduced) stepFrame(1.4)
+        })
+
+        muteAllBtn?.addEventListener('click', () => {
+          for (let i = 0; i < 4; i++) muted[i] = true
+          syncControls()
+          if (reduced) stepFrame(1.4)
+        })
+
+        function channelEnvelope(idx: number, t: number) {
+          if (idx === 0) {
+            // Music: rhythmic bass + melodic mid
+            return 0.52 + 0.24 * Math.abs(Math.sin(t * 2.8)) + 0.16 * Math.sin(t * 6.3 + 0.7)
+          }
+          if (idx === 1) {
+            // Game: punchy bursts
+            const pulse = Math.pow(Math.max(0, Math.sin(t * 3.9 + 1.2)), 3)
+            return 0.34 + 0.48 * pulse + 0.1 * Math.sin(t * 9.1)
+          }
+          if (idx === 2) {
+            // Meeting: speech cadence with brief pauses
+            const cadence = Math.max(0, Math.sin(t * 1.9 + 2.1))
+            return cadence > 0.18 ? 0.44 + 0.32 * Math.abs(Math.sin(t * 7.2)) : 0.08
+          }
+          // Podcast: steady warm voice
+          return 0.46 + 0.24 * Math.abs(Math.sin(t * 4.5 + 0.4)) + 0.08 * Math.cos(t * 2.1)
+        }
+
+        function stepFrame(t: number) {
+          let sumL = 0
+          let sumR = 0
+
+          for (let i = 0; i < 4; i++) {
+            const gain = muted[i] ? 0 : vols[i] / 100
+            const env = gain > 0 ? channelEnvelope(i, t) : 0
+            const lvlL = Math.min(
+              1,
+              Math.max(0, env * gain * (0.94 + 0.06 * Math.sin(t * 5.2 + i))),
+            )
+            const lvlR = Math.min(
+              1,
+              Math.max(0, env * gain * (0.92 + 0.08 * Math.cos(t * 4.8 + i))),
+            )
+
+            if (vuL[i]) vuL[i].style.width = `${Math.round(lvlL * 100)}%`
+            if (vuR[i]) vuR[i].style.width = `${Math.round(lvlR * 100)}%`
+            if (vuDb[i]) vuDb[i].textContent = levelToDb(Math.max(lvlL, lvlR))
+
+            sumL += lvlL * lvlL
+            sumR += lvlR * lvlR
+
+            // Animate MTPC packet along cubic bezier curve
+            if (busPkts[i] && gain > 0) {
+              const p = (t * (0.7 + i * 0.11) + i * 0.27) % 1
+              const sx = START_X[i]
+              const x = evalCubic(p, sx, sx, 400, 400)
+              const y = evalCubic(
+                p,
+                0,
+                i === 0 || i === 3 ? 30 : 28,
+                i === 0 || i === 3 ? 18 : 22,
+                54,
+              )
+              busPkts[i].setAttribute('cx', x.toFixed(1))
+              busPkts[i].setAttribute('cy', y.toFixed(1))
+            }
+          }
+
+          // Master RMS soft-normalized mix
+          const mL = Math.min(0.98, Math.sqrt(sumL) * 0.72)
+          const mR = Math.min(0.98, Math.sqrt(sumR) * 0.72)
+
+          holdL = Math.max(mL, holdL - 0.012)
+          holdR = Math.max(mR, holdR - 0.012)
+
+          if (masterL) masterL.style.width = `${Math.round(mL * 100)}%`
+          if (masterR) masterR.style.width = `${Math.round(mR * 100)}%`
+          if (peakL) peakL.style.left = `${Math.max(2, Math.round(holdL * 100))}%`
+          if (peakR) peakR.style.left = `${Math.max(2, Math.round(holdR * 100))}%`
+          if (masterDb) {
+            const pk = Math.max(mL, mR)
+            masterDb.textContent =
+              pk <= 0.004 ? '-∞ dBFS' : `${Math.max(-48, 20 * Math.log10(pk)).toFixed(1)} dBFS`
+          }
+        }
+
+        syncControls()
+        stepFrame(1.4)
+
+        if (!reduced) {
+          let rafId = 0
+          const start = performance.now()
+          const tick = (now: number) => {
+            if (!root.isConnected) {
+              cancelAnimationFrame(rafId)
+              return
+            }
+            stepFrame((now - start) / 1000)
+            rafId = requestAnimationFrame(tick)
+          }
+          rafId = requestAnimationFrame(tick)
+        }
+      })
+    }
+
+    initMoonTone()
+    document.addEventListener('astro:page-load', initMoonTone)
+  })()
+</script>

@@ -1,0 +1,884 @@
+---
+import type { Project } from '../../data/projects'
+
+interface Props {
+  p: Project
+}
+
+const { p } = Astro.props
+
+const patches = [
+  {
+    id: 'blockpos',
+    title: 'BlockPos 24/16/24',
+    tag: 'ASM · 位宽重构',
+    threshold: 2048,
+    summary: 'PACKED_HORIZONTAL_LENGTH 26 → 24，为 Y 轴腾出完整 16-bit（[-32752, +32751]）',
+  },
+  {
+    id: 'dimension',
+    title: 'DimensionType',
+    tag: 'Mixin · 构造拦截',
+    threshold: 384,
+    summary: 'DimensionType.<init> 动态替换主世界 minY 与 height，零数据包即装即生效',
+  },
+  {
+    id: 'tagshort',
+    title: 'TAG_SHORT',
+    tag: 'ASM · 盘面存储',
+    threshold: 2048,
+    summary: 'SerializableChunkData Section Y 由 TAG_BYTE（±127）升级至 TAG_SHORT（±32767）',
+  },
+  {
+    id: 'chunknet',
+    title: '32 MiB Chunk',
+    tag: 'Mixin · 网络同步',
+    threshold: 384,
+    summary: 'ClientboundLevelChunkPacketData 单区块网络包上限由 2 MiB 扩至 32 MiB',
+  },
+] as const
+---
+
+<section
+  class="container bespoke-stage tallworld-stage"
+  data-showcase="tallworld"
+  aria-label={`${p.title}（${p.alias}）8,128 格破高蓝图交互演示`}
+>
+  <div class="blueprint-shell" data-mode="tall">
+    <div class="bp-head">
+      <div class="bp-title">
+        <span class="bp-kicker">HEIGHT-UNLOCK BLUEPRINT · MC 26.3 FABRIC</span>
+        <span class="bp-sub">切换原版与破高尺度，或拖动滑条实时突破四道引擎高墙</span>
+      </div>
+      <div class="mode-switch" role="group" aria-label="切换世界高度模式">
+        <button type="button" class="mode-btn" data-preset-height="384" aria-pressed="false">
+          原版 384 格
+        </button>
+        <button
+          type="button"
+          class="mode-btn is-active"
+          data-preset-height="8128"
+          aria-pressed="true"
+        >
+          TallWorld 8,128 格
+        </button>
+      </div>
+    </div>
+
+    <div class="slider-strip">
+      <label class="slider-label" for="tw-height-range">
+        <span>世界纵轴高度</span>
+        <output id="tw-height-out" data-out-height>
+          8,128 格（21.2×）
+        </output>
+      </label>
+      <input
+        id="tw-height-range"
+        class="height-range"
+        type="range"
+        min="384"
+        max="8128"
+        step="16"
+        value="8128"
+        data-height-range
+        aria-label="拖动调整世界总高度（384 至 8128 格）"
+      />
+      <div class="range-ticks" aria-hidden="true">
+        <span>384 原版</span>
+        <span>2,048 突破 TAG_BYTE</span>
+        <span>4,096</span>
+        <span>8,128 Voxy 对齐</span>
+      </div>
+    </div>
+
+    <div class="bp-grid">
+      <!-- Left: Animated Atmospheric World Column -->
+      <div class="shaft-panel" aria-label="主世界垂直高度与 Voxy 保护带可视化">
+        <div class="guard-band is-top is-lit" data-guard-top>
+          <span>VOXY 顶部保护带</span>
+          <code>+4064 .. +4095 (32 格)</code>
+        </div>
+
+        <div class="shaft-viewport">
+          <!-- Drafting altitude ruler -->
+          <div class="ruler-col" aria-hidden="true">
+            <span>+4063</span>
+            <span>+2048</span>
+            <span class="is-sea">0 海平面</span>
+            <span>-2048</span>
+            <span>-4064</span>
+          </div>
+
+          <div class="column-track">
+            <!-- Sea level datum line -->
+            <div class="sea-datum" aria-hidden="true">
+              <span>Y = 0</span>
+            </div>
+
+            <!-- Persistent Vanilla 384-block reference silhouette -->
+            <div class="vanilla-ghost" aria-hidden="true">
+              <span>原版 384</span>
+            </div>
+
+            <!-- Active Expanding Atmospheric Column -->
+            <div class="world-column" data-world-col>
+              <span class="col-cap cap-top" data-cap-top>
+                Y = +4,063
+              </span>
+              <div class="strata-tag" data-strata-badge>
+                <strong data-col-sections>508 Sections</strong>
+                <span data-col-ratio>21.2× 原版高度</span>
+              </div>
+              <span class="col-cap cap-bot" data-cap-bot>
+                Y = -4,064
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="guard-band is-bot is-lit" data-guard-bot>
+          <span>VOXY 底部保护带</span>
+          <code>-4096 .. -4065 (32 格)</code>
+        </div>
+      </div>
+
+      <!-- Right: Telemetry + 4 Surgical Mixin/ASM Chips + 64-bit BlockPos Bar -->
+      <div class="spec-panel">
+        <div class="hud-grid" aria-live="polite">
+          <div class="hud-cell">
+            <span>纵轴范围</span>
+            <strong data-hud-range>[-4064, +4063]</strong>
+          </div>
+          <div class="hud-cell">
+            <span>区块段数</span>
+            <strong data-hud-sections>508 Sections</strong>
+          </div>
+          <div class="hud-cell">
+            <span>Voxy 顶层节点</span>
+            <strong data-hud-voxy>16 层 / 列</strong>
+          </div>
+          <div class="hud-cell">
+            <span>硬上限潜力</span>
+            <strong>65,504 格</strong>
+          </div>
+        </div>
+
+        <div class="patch-section">
+          <div class="section-label">
+            <span>4 处定向 Mixin + ASM 补丁</span>
+            <span class="patch-status" data-patch-status>
+              4 / 4 已激活
+            </span>
+          </div>
+
+          <div class="patch-grid" role="group" aria-label="四处定向字节码补丁详情">
+            {patches.map((patch, idx) => (
+              <button
+                type="button"
+                class:list={['patch-chip', 'is-lit', { 'is-selected': idx === 0 }]}
+                data-patch-chip={patch.id}
+                data-threshold={String(patch.threshold)}
+                data-summary={patch.summary}
+                aria-pressed={idx === 0 ? 'true' : 'false'}
+              >
+                <span class="chip-top">
+                  <i class="led" aria-hidden="true" />
+                  <strong>{patch.title}</strong>
+                </span>
+                <span class="chip-tag">{patch.tag}</span>
+              </button>
+            ))}
+          </div>
+
+          <p class="patch-detail" data-patch-detail aria-live="polite">
+            {patches[0].summary}
+          </p>
+        </div>
+
+        <!-- 64-bit BlockPos Bit-Packing Bar -->
+        <div class="bit-panel" aria-label="64 位 BlockPos 位宽对比">
+          <div class="section-label">
+            <span>BlockPos 64-bit 位布局</span>
+            <code data-bit-mode>TallWorld · 24 / 16 / 24</code>
+          </div>
+          <div class="bit-bar" data-bit-bar>
+            <span class="bit-seg seg-x" data-seg-x>
+              X · 24b
+            </span>
+            <span class="bit-seg seg-y" data-seg-y>
+              Y · 16b (±32k)
+            </span>
+            <span class="bit-seg seg-z" data-seg-z>
+              Z · 24b
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-showcase="tallworld"]')
+  if (root) {
+    const shell = root.querySelector<HTMLElement>('.blueprint-shell')
+    const presetBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-preset-height]'))
+    const rangeInput = root.querySelector<HTMLInputElement>('[data-height-range]')
+    const outHeight = root.querySelector<HTMLOutputElement>('[data-out-height]')
+    const worldCol = root.querySelector<HTMLElement>('[data-world-col]')
+    const capTop = root.querySelector<HTMLElement>('[data-cap-top]')
+    const capBot = root.querySelector<HTMLElement>('[data-cap-bot]')
+    const colSections = root.querySelector<HTMLElement>('[data-col-sections]')
+    const colRatio = root.querySelector<HTMLElement>('[data-col-ratio]')
+    const hudRange = root.querySelector<HTMLElement>('[data-hud-range]')
+    const hudSections = root.querySelector<HTMLElement>('[data-hud-sections]')
+    const hudVoxy = root.querySelector<HTMLElement>('[data-hud-voxy]')
+    const guardTop = root.querySelector<HTMLElement>('[data-guard-top]')
+    const guardBot = root.querySelector<HTMLElement>('[data-guard-bot]')
+    const patchChips = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-patch-chip]'))
+    const patchStatus = root.querySelector<HTMLElement>('[data-patch-status]')
+    const patchDetail = root.querySelector<HTMLElement>('[data-patch-detail]')
+    const bitMode = root.querySelector<HTMLElement>('[data-bit-mode]')
+    const bitBar = root.querySelector<HTMLElement>('[data-bit-bar]')
+    const segX = root.querySelector<HTMLElement>('[data-seg-x]')
+    const segY = root.querySelector<HTMLElement>('[data-seg-y]')
+    const segZ = root.querySelector<HTMLElement>('[data-seg-z]')
+
+    const fmtSigned = (n: number) =>
+      n >= 0 ? `+${n.toLocaleString('en-US')}` : n.toLocaleString('en-US')
+
+    const applyHeight = (rawHeight: number) => {
+      const h = Math.max(384, Math.min(8128, Math.round(rawHeight / 16) * 16))
+      const t = (h - 384) / (8128 - 384)
+      const minY = h === 384 ? -64 : h === 8128 ? -4064 : Math.round((-64 + t * -4000) / 16) * 16
+      const maxY = minY + h - 1
+      const sections = h / 16
+      const ratio = (h / 384).toFixed(1)
+      const voxyLayers = h === 384 ? 2 : Math.min(16, Math.max(2, Math.ceil(h / 512)))
+
+      if (rangeInput && Number(rangeInput.value) !== h) {
+        rangeInput.value = String(h)
+      }
+
+      if (shell) {
+        shell.dataset.mode = h <= 384 ? 'vanilla' : 'tall'
+      }
+
+      presetBtns.forEach((btn) => {
+        const target = Number(btn.dataset.presetHeight)
+        const on = target === 384 ? h === 384 : h === 8128
+        btn.classList.toggle('is-active', on)
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false')
+      })
+
+      if (outHeight) {
+        outHeight.textContent =
+          h === 384 ? '384 格（1.0× 原版）' : `${h.toLocaleString('en-US')} 格（${ratio}×）`
+      }
+
+      // Map Y in [-4064, +4063] onto [0%, 100%] of column-track (top = +4063, bottom = -4064)
+      // Enforce minimum legible visual height for 384-block vanilla slice so strata & labels stay crisp
+      const topRawPct = ((4063 - maxY) / 8128) * 100
+      const botRawPct = ((minY - -4064) / 8128) * 100
+      const rawSpanPct = 100 - topRawPct - botRawPct
+      const minVisualPct = 20
+      let topPct = topRawPct
+      let heightPct = rawSpanPct
+      if (rawSpanPct < minVisualPct) {
+        const centerPct = topRawPct + rawSpanPct / 2
+        heightPct = minVisualPct
+        topPct = Math.max(0, Math.min(100 - minVisualPct, centerPct - minVisualPct / 2))
+      }
+
+      if (worldCol) {
+        worldCol.style.top = `${topPct.toFixed(2)}%`
+        worldCol.style.height = `${heightPct.toFixed(2)}%`
+        worldCol.classList.toggle('is-compact', h < 1800)
+      }
+
+      if (capTop) capTop.textContent = `Y = ${fmtSigned(maxY)}`
+      if (capBot) capBot.textContent = `Y = ${fmtSigned(minY)}`
+      if (colSections) colSections.textContent = `${sections} Sections`
+      if (colRatio) colRatio.textContent = h === 384 ? '原版默认范围' : `${ratio}× 原版高度`
+
+      if (hudRange) hudRange.textContent = `[${minY}, +${maxY}]`
+      if (hudSections) hudSections.textContent = `${sections} Sections`
+      if (hudVoxy) hudVoxy.textContent = `${voxyLayers} 层 / 列`
+
+      const guardLit = h >= 6400
+      guardTop?.classList.toggle('is-lit', guardLit)
+      guardBot?.classList.toggle('is-lit', guardLit)
+
+      let activePatches = 0
+      patchChips.forEach((chip) => {
+        const threshold = Number(chip.dataset.threshold || 384)
+        const lit = h > threshold
+        if (lit) activePatches++
+        chip.classList.toggle('is-lit', lit)
+      })
+      if (patchStatus) {
+        patchStatus.textContent =
+          activePatches === 0 ? '0 / 4 原版未修补' : `${activePatches} / 4 已激活`
+      }
+
+      const wideBlockPos = h > 2048
+      bitBar?.classList.toggle('is-vanilla', !wideBlockPos)
+      if (bitMode) {
+        bitMode.textContent = wideBlockPos ? 'TallWorld · 24 / 16 / 24' : 'Vanilla · 26 / 12 / 26'
+      }
+      if (segX) segX.textContent = wideBlockPos ? 'X · 24b' : 'X · 26b'
+      if (segY) segY.textContent = wideBlockPos ? 'Y · 16b (±32k)' : 'Y · 12b (±2k)'
+      if (segZ) segZ.textContent = wideBlockPos ? 'Z · 24b' : 'Z · 26b'
+    }
+
+    presetBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const h = Number(btn.dataset.presetHeight)
+        if (!Number.isNaN(h)) applyHeight(h)
+      })
+    })
+
+    rangeInput?.addEventListener('input', () => {
+      applyHeight(Number(rangeInput.value))
+    })
+
+    patchChips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        patchChips.forEach((c) => {
+          const on = c === chip
+          c.classList.toggle('is-selected', on)
+          c.setAttribute('aria-pressed', on ? 'true' : 'false')
+        })
+        if (patchDetail) patchDetail.textContent = chip.dataset.summary || ''
+      })
+    })
+
+    applyHeight(8128)
+  }
+</script>
+
+<style>
+  .tallworld-stage {
+    --tw-blue: #185c8c;
+    --tw-blue-bright: #257bb8;
+    --tw-blue-soft: color-mix(in srgb, #2874a6 13%, var(--card));
+    --tw-guard: #0e6f63;
+    --tw-guard-bg: color-mix(in srgb, #14b8a6 14%, var(--card));
+    --tw-chip-bg: color-mix(in srgb, var(--line) 32%, var(--card));
+    margin-block: clamp(24px, 4vw, 44px);
+  }
+  :global([data-theme='dark']) .tallworld-stage {
+    --tw-blue: #7ec5fa;
+    --tw-blue-bright: #5fb0f0;
+    --tw-blue-soft: color-mix(in srgb, #60a5fa 18%, var(--card));
+    --tw-guard: #7ce8d8;
+    --tw-guard-bg: color-mix(in srgb, #2dd4bf 16%, var(--card));
+    --tw-chip-bg: color-mix(in srgb, var(--line) 46%, var(--card));
+  }
+
+  .blueprint-shell {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    box-shadow: 0 6px 0 var(--shadow);
+    padding: clamp(14px, 2.4vw, 22px);
+    display: grid;
+    gap: 16px;
+    min-width: 0;
+  }
+
+  .bp-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .bp-title {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+  }
+
+  .bp-kicker {
+    font-family: var(--pixel);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    color: var(--tw-blue);
+  }
+
+  .bp-sub {
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .mode-switch {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    background: color-mix(in srgb, var(--page) 75%, var(--card));
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    padding: 4px;
+  }
+
+  .mode-btn {
+    padding: 7px 14px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+    transition:
+      background 0.18s ease,
+      color 0.18s ease;
+  }
+  .mode-btn.is-active {
+    background: #175987;
+    color: #ffffff;
+  }
+  :global([data-theme='dark']) .mode-btn.is-active {
+    background: #7ec5fa;
+    color: #0b182a;
+  }
+
+  .slider-strip {
+    display: grid;
+    gap: 6px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1.5px solid var(--line);
+    background: color-mix(in srgb, var(--page) 65%, var(--card));
+  }
+
+  .slider-label {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .slider-label output {
+    font-family: var(--pixel);
+    font-size: 13px;
+    color: var(--tw-blue);
+  }
+
+  .height-range {
+    width: 100%;
+    accent-color: #185c8c;
+    cursor: pointer;
+  }
+  :global([data-theme='dark']) .height-range {
+    accent-color: #7ec5fa;
+  }
+
+  .range-ticks {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11px;
+    font-family: monospace;
+    color: var(--muted);
+  }
+
+  .bp-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.15fr);
+    gap: 18px;
+    align-items: stretch;
+  }
+
+  .shaft-panel {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: 8px;
+    background: #0e1828;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 10px;
+    min-width: 0;
+  }
+
+  .guard-band {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 8px;
+    padding: 5px 10px;
+    border-radius: 6px;
+    border: 1px dashed #476082;
+    background: rgba(25, 42, 66, 0.55);
+    color: #93abc9;
+    font-size: 11px;
+    font-weight: 600;
+    transition:
+      border-color 0.25s ease,
+      background 0.25s ease,
+      color 0.25s ease;
+  }
+  .guard-band code {
+    font-family: monospace;
+    font-size: 11px;
+  }
+  .guard-band.is-lit {
+    border-color: #5eead4;
+    background: rgba(20, 184, 166, 0.18);
+    color: #ccfbf1;
+  }
+
+  .shaft-viewport {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr);
+    gap: 8px;
+    min-height: 288px;
+    position: relative;
+  }
+
+  .ruler-col {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding-right: 6px;
+    border-right: 1px solid #2b4162;
+    font-family: monospace;
+    font-size: 11px;
+    color: #95b1d1;
+  }
+  .ruler-col .is-sea {
+    color: #7dd3fc;
+    font-weight: 700;
+  }
+
+  .column-track {
+    position: relative;
+    border-radius: 8px;
+    overflow: hidden;
+    background:
+      linear-gradient(rgba(126, 197, 250, 0.08) 1px, transparent 1px) 0 0 / 100% 24px,
+      linear-gradient(90deg, rgba(126, 197, 250, 0.06) 1px, transparent 1px) 0 0 / 24px 100%,
+      #0a1322;
+    border: 1px solid #263b5a;
+  }
+
+  .sea-datum {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    border-top: 1px dashed rgba(125, 211, 252, 0.5);
+    z-index: 2;
+    pointer-events: none;
+  }
+  .sea-datum span {
+    position: absolute;
+    right: 6px;
+    top: -15px;
+    font-family: monospace;
+    font-size: 10px;
+    color: #93c5fd;
+    background: rgba(10, 19, 34, 0.85);
+    padding: 0 4px;
+    border-radius: 3px;
+  }
+
+  .vanilla-ghost {
+    position: absolute;
+    left: 8px;
+    width: 68px;
+    top: 45%;
+    height: 10%;
+    border: 1px dashed rgba(251, 191, 36, 0.72);
+    background: rgba(251, 191, 36, 0.1);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 3;
+    pointer-events: none;
+  }
+  .vanilla-ghost span {
+    font-family: var(--pixel);
+    font-size: 10px;
+    color: #fde68a;
+  }
+
+  .world-column {
+    position: absolute;
+    left: 86px;
+    right: 10px;
+    top: 0%;
+    height: 100%;
+    border-radius: 7px;
+    border: 1.5px solid #7dd3fc;
+    background: linear-gradient(
+      180deg,
+      #0d2852 0%,
+      #1f619c 26%,
+      #4da1dc 47%,
+      #2f7a58 50%,
+      #475569 55%,
+      #273244 78%,
+      #131b2b 100%
+    );
+    box-shadow: inset 0 0 18px rgba(125, 211, 252, 0.2);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 8px;
+    z-index: 4;
+    transition:
+      top 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+      height 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .col-cap {
+    font-family: monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: #f0f9ff;
+    background: rgba(9, 17, 30, 0.72);
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+
+  .strata-tag {
+    text-align: center;
+    background: rgba(9, 17, 30, 0.76);
+    border: 1px solid rgba(125, 211, 252, 0.4);
+    border-radius: 8px;
+    padding: 5px 10px;
+    display: grid;
+    gap: 1px;
+  }
+  .strata-tag strong {
+    font-family: var(--pixel);
+    font-size: 13px;
+    color: #ffffff;
+  }
+  .strata-tag span {
+    font-size: 11px;
+    color: #bae6fd;
+  }
+  .world-column.is-compact .strata-tag span {
+    display: none;
+  }
+  .world-column.is-compact {
+    padding: 3px 6px;
+  }
+
+  .spec-panel {
+    display: grid;
+    gap: 14px;
+    align-content: space-between;
+    min-width: 0;
+  }
+
+  .hud-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .hud-cell {
+    background: color-mix(in srgb, var(--page) 65%, var(--card));
+    border: 1.5px solid var(--line);
+    border-radius: 9px;
+    padding: 9px 11px;
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+  .hud-cell span {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .hud-cell strong {
+    font-family: monospace;
+    font-size: 14px;
+    color: var(--ink);
+  }
+
+  .patch-section,
+  .bit-panel {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .section-label {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .section-label code,
+  .patch-status {
+    font-family: monospace;
+    font-size: 11px;
+    color: var(--tw-blue);
+  }
+
+  .patch-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .patch-chip {
+    text-align: left;
+    padding: 9px 10px;
+    border-radius: 9px;
+    border: 1.5px solid var(--line);
+    background: var(--tw-chip-bg);
+    color: var(--muted);
+    display: grid;
+    gap: 3px;
+    min-width: 0;
+    opacity: 0.72;
+    transition:
+      border-color 0.2s ease,
+      background 0.2s ease,
+      opacity 0.2s ease,
+      color 0.2s ease;
+  }
+  .patch-chip.is-lit {
+    opacity: 1;
+    color: var(--ink);
+    border-color: color-mix(in srgb, var(--tw-blue) 60%, var(--line));
+    background: var(--tw-blue-soft);
+  }
+  .patch-chip.is-selected {
+    border-color: var(--tw-blue);
+    box-shadow: inset 0 0 0 1px var(--tw-blue);
+  }
+
+  .chip-top {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .chip-top strong {
+    font-family: monospace;
+    font-size: 12px;
+    color: inherit;
+  }
+
+  .led {
+    width: 8px;
+    height: 8px;
+    border-radius: 99px;
+    background: var(--line);
+    flex: none;
+    transition:
+      background 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+  .patch-chip.is-lit .led {
+    background: #10b981;
+    box-shadow: 0 0 8px rgba(16, 185, 129, 0.75);
+  }
+
+  .chip-tag {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .patch-detail {
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--ink);
+    background: color-mix(in srgb, var(--page) 70%, var(--card));
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--tw-blue);
+    border-radius: 6px;
+    padding: 8px 10px;
+  }
+
+  .bit-bar {
+    display: grid;
+    grid-template-columns: 24fr 16fr 24fr;
+    gap: 4px;
+    transition: grid-template-columns 0.28s ease;
+  }
+  .bit-bar.is-vanilla {
+    grid-template-columns: 26fr 12fr 26fr;
+  }
+
+  .bit-seg {
+    padding: 7px 6px;
+    border-radius: 6px;
+    text-align: center;
+    font-family: monospace;
+    font-size: 11px;
+    font-weight: 700;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .seg-x,
+  .seg-z {
+    background: var(--tw-chip-bg);
+    color: var(--ink);
+    border: 1px solid var(--line);
+  }
+  .seg-y {
+    background: #175987;
+    color: #ffffff;
+    border: 1px solid #0e3d5e;
+  }
+  :global([data-theme='dark']) .seg-y {
+    background: #7ec5fa;
+    color: #0b182a;
+    border-color: #bae6fd;
+  }
+  .bit-bar.is-vanilla .seg-y {
+    background: #9a5b00;
+    color: #ffffff;
+    border-color: #704200;
+  }
+  :global([data-theme='dark']) .bit-bar.is-vanilla .seg-y {
+    background: #fbbf24;
+    color: #1c1304;
+    border-color: #fde68a;
+  }
+
+  @media (max-width: 860px) {
+    .bp-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .shaft-viewport {
+      min-height: 260px;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .vanilla-ghost {
+      width: 52px;
+      left: 5px;
+    }
+    .world-column {
+      left: 64px;
+      right: 6px;
+    }
+    .patch-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .range-ticks span:nth-child(2),
+    .range-ticks span:nth-child(3) {
+      display: none;
+    }
+  }
+</style>

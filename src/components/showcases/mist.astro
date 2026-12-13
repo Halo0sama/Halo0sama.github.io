@@ -1,0 +1,834 @@
+---
+import type { Project } from '../../data/projects'
+
+interface Props {
+  p: Project
+}
+
+const { p } = Astro.props
+---
+
+<section
+  class="container bespoke-stage mist-stage"
+  data-showcase="mist"
+  aria-label={`${p.title} 交互式水面涟漪与擦雾翻译体验`}
+>
+  <div class="mist-shell" data-mist-theme="internal" data-mist-level="mid">
+    <!-- Tactile mini controls bar -->
+    <div class="mist-bar">
+      <div class="mist-theme-group" role="group" aria-label="切换雾境主题">
+        <button
+          type="button"
+          class="mist-pill is-active"
+          data-theme-pick="internal"
+          aria-pressed="true"
+        >
+          <span class="swatch swatch-deep" aria-hidden="true"></span>
+          Internal 深蓝
+        </button>
+        <button type="button" class="mist-pill" data-theme-pick="infernal" aria-pressed="false">
+          <span class="swatch swatch-light" aria-hidden="true"></span>
+          Infernal 浅雾
+        </button>
+      </div>
+
+      <div class="mist-actions">
+        <button type="button" class="mist-ctrl" data-intensity-btn aria-label="切换水波与雾气强度">
+          <span class="ctrl-dot" aria-hidden="true"></span>
+          <span data-intensity-label>雾纹 · 中</span>
+        </button>
+        <button type="button" class="mist-ctrl" data-verse-btn>
+          换一首译诗
+        </button>
+        <button type="button" class="mist-ctrl mist-ctrl-reset" data-reset-mist>
+          重置雾气
+        </button>
+      </div>
+    </div>
+
+    <!-- Real interactive dual-canvas stage -->
+    <div class="mist-viewport" data-mist-viewport>
+      <!-- Layer 1: Float32Array 2D wave height-field canvas -->
+      <canvas class="mist-canvas water-canvas" data-water-canvas aria-hidden="true"></canvas>
+
+      <!-- Layer 2: Crisp bilingual translated poetry revealed beneath the glass mist -->
+      <div class="mist-poetry" aria-live="polite">
+        <div class="poetry-meta">
+          <span class="poetry-lang" data-poetry-lang>
+            EN → ZH · Stream
+          </span>
+          <span class="poetry-sep" aria-hidden="true">
+            ·
+          </span>
+          <span class="poetry-tag">Beyond Mist</span>
+        </div>
+        <p class="poetry-en" data-poetry-en>
+          Still waters keep the twilight, until a fingertip wakes the horizon.
+        </p>
+        <p class="poetry-zh" data-poetry-zh>
+          静水收留暮色，直至指尖轻触，唤醒彼岸涟漪。
+        </p>
+      </div>
+
+      <!-- Layer 3: Real erasable frosted glass-mist canvas -->
+      <canvas
+        class="mist-canvas fog-canvas"
+        data-fog-canvas
+        role="img"
+        aria-label="可交互水面涟漪与可擦拭玻璃雾层，移动或拖动指针即可拨水擦雾"
+      ></canvas>
+
+      <!-- Subtle floating interaction cue -->
+      <div class="mist-cue" data-mist-cue aria-hidden="true">
+        <span>滑动拨水 · 拖动擦雾</span>
+        <span class="cue-meter" data-clear-meter>
+          清晰度 18%
+        </span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const stages = document.querySelectorAll<HTMLElement>('[data-showcase="mist"]')
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+  interface Verse {
+    lang: string
+    en: string
+    zh: string
+  }
+
+  const VERSES: Verse[] = [
+    {
+      lang: 'EN → ZH · Stream',
+      en: 'Still waters keep the twilight, until a fingertip wakes the horizon.',
+      zh: '静水收留暮色，直至指尖轻触，唤醒彼岸涟漪。',
+    },
+    {
+      lang: 'EN → ZH · Stream',
+      en: 'Through frosted glass the quiet words arrive like rain on cobalt sea.',
+      zh: '穿透霜雾玻璃，安静的译文如雨落入深蓝海面。',
+    },
+    {
+      lang: 'ZH → EN · Stream',
+      en: 'Wipe the mist away, and let every sentence breathe in open blue.',
+      zh: '拂去窗面薄雾，让每一行字在澄澈蔚蓝中自由呼吸。',
+    },
+  ]
+
+  interface LevelCfg {
+    key: 'low' | 'mid' | 'high'
+    label: string
+    rainChance: number
+    ripplePower: number
+    mistAlpha: number
+    brushRadius: number
+  }
+
+  const LEVELS: LevelCfg[] = [
+    {
+      key: 'low',
+      label: '雾纹 · 轻',
+      rainChance: 0.014,
+      ripplePower: 220,
+      mistAlpha: 0.64,
+      brushRadius: 42,
+    },
+    {
+      key: 'mid',
+      label: '雾纹 · 中',
+      rainChance: 0.036,
+      ripplePower: 340,
+      mistAlpha: 0.8,
+      brushRadius: 50,
+    },
+    {
+      key: 'high',
+      label: '雾纹 · 浓',
+      rainChance: 0.075,
+      ripplePower: 480,
+      mistAlpha: 0.91,
+      brushRadius: 58,
+    },
+  ]
+
+  stages.forEach((root) => {
+    const shell = root.querySelector<HTMLElement>('.mist-shell')
+    const viewport = root.querySelector<HTMLElement>('[data-mist-viewport]')
+    const waterCanvas = root.querySelector<HTMLCanvasElement>('[data-water-canvas]')
+    const fogCanvas = root.querySelector<HTMLCanvasElement>('[data-fog-canvas]')
+    const themeBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-theme-pick]'))
+    const intensityBtn = root.querySelector<HTMLButtonElement>('[data-intensity-btn]')
+    const intensityLabel = root.querySelector<HTMLElement>('[data-intensity-label]')
+    const resetBtn = root.querySelector<HTMLButtonElement>('[data-reset-mist]')
+    const verseBtn = root.querySelector<HTMLButtonElement>('[data-verse-btn]')
+    const poetryLang = root.querySelector<HTMLElement>('[data-poetry-lang]')
+    const poetryEn = root.querySelector<HTMLElement>('[data-poetry-en]')
+    const poetryZh = root.querySelector<HTMLElement>('[data-poetry-zh]')
+    const clearMeter = root.querySelector<HTMLElement>('[data-clear-meter]')
+
+    if (!shell || !viewport || !waterCanvas || !fogCanvas) return
+
+    const wCtx = waterCanvas.getContext('2d')
+    const fCtx = fogCanvas.getContext('2d')
+    if (!wCtx || !fCtx) return
+
+    // Simulation grid for real-time 2D Float32Array wave height field
+    const simW = 180
+    const simH = 100
+    const simLen = simW * simH
+    let bufPrev = new Float32Array(simLen)
+    let bufCurr = new Float32Array(simLen)
+    let basePixels = new Uint8ClampedArray(simLen * 4)
+
+    const simCanvas = document.createElement('canvas')
+    simCanvas.width = simW
+    simCanvas.height = simH
+    const simCtx = simCanvas.getContext('2d')
+    if (!simCtx) return
+    const simImg = simCtx.createImageData(simW, simH)
+
+    let theme: 'internal' | 'infernal' = 'internal'
+    let levelIdx = 1
+    let verseIdx = 0
+    let isDragging = false
+    let inView = true
+    let rafId = 0
+    let lastPt: { x: number; y: number } | null = null
+    let clearedEstimate = 18
+
+    const buildBaseBackdrop = () => {
+      for (let y = 0; y < simH; y++) {
+        const ny = y / (simH - 1)
+        for (let x = 0; x < simW; x++) {
+          const nx = x / (simW - 1)
+          const idx = (y * simW + x) * 4
+
+          // Soft atmospheric radial glow near upper-right horizon
+          const dx = nx - 0.72
+          const dy = ny - 0.24
+          const glow = Math.exp(-(dx * dx * 3.8 + dy * dy * 5.2))
+
+          // Subtle horizontal water horizon reflection band
+          const band = Math.exp(-Math.pow((ny - 0.62) * 5.5, 2)) * 0.45
+
+          if (theme === 'internal') {
+            // Deep cobalt midnight ocean
+            const r = 7 + ny * 14 + glow * 34 + band * 16
+            const g = 21 + ny * 32 + glow * 62 + band * 34
+            const b = 46 + ny * 54 + glow * 94 + band * 52
+            basePixels[idx] = Math.min(255, r)
+            basePixels[idx + 1] = Math.min(255, g)
+            basePixels[idx + 2] = Math.min(255, b)
+            basePixels[idx + 3] = 255
+          } else {
+            // Infernal misty dawn alabaster-cerulean water
+            const r = 198 + (1 - ny) * 26 + glow * 20 - band * 10
+            const g = 216 + (1 - ny) * 22 + glow * 16 - band * 6
+            const b = 236 + (1 - ny) * 14 + glow * 12
+            basePixels[idx] = Math.min(255, r)
+            basePixels[idx + 1] = Math.min(255, g)
+            basePixels[idx + 2] = Math.min(255, b)
+            basePixels[idx + 3] = 255
+          }
+        }
+      }
+    }
+
+    const disturb = (normX: number, normY: number, strength?: number, radius = 3) => {
+      const cx = Math.floor(normX * (simW - 1))
+      const cy = Math.floor(normY * (simH - 1))
+      const pwr = strength ?? LEVELS[levelIdx].ripplePower
+      for (let dy = -radius; dy <= radius; dy++) {
+        const py = cy + dy
+        if (py <= 1 || py >= simH - 2) continue
+        for (let dx = -radius; dx <= radius; dx++) {
+          const px = cx + dx
+          if (px <= 1 || px >= simW - 2) continue
+          const dist2 = dx * dx + dy * dy
+          if (dist2 <= radius * radius) {
+            const falloff = 1 - Math.sqrt(dist2) / (radius + 0.5)
+            bufPrev[py * simW + px] += pwr * falloff
+          }
+        }
+      }
+    }
+
+    const stepWaves = () => {
+      const damping = 0.968
+      const out = simImg.data
+      const isDeep = theme === 'internal'
+
+      for (let y = 1; y < simH - 1; y++) {
+        const row = y * simW
+        for (let x = 1; x < simW - 1; x++) {
+          const i = row + x
+          const val =
+            ((bufPrev[i - 1] + bufPrev[i + 1] + bufPrev[i - simW] + bufPrev[i + simW]) * 0.5 -
+              bufCurr[i]) *
+            damping
+          bufCurr[i] = val
+
+          // Specular normal from height gradient
+          const gx = bufCurr[i - 1] - bufCurr[i + 1]
+          const gy = bufCurr[i - simW] - bufCurr[i + simW]
+          const shade = gx * 0.16 + gy * 0.22
+
+          // Subtle UV refraction offset
+          const rx = Math.max(0, Math.min(simW - 1, (x + Math.round(gx * 0.015)) | 0))
+          const ry = Math.max(0, Math.min(simH - 1, (y + Math.round(gy * 0.015)) | 0))
+          const srcIdx = (ry * simW + rx) * 4
+          const dstIdx = i * 4
+
+          if (isDeep) {
+            out[dstIdx] = Math.max(0, Math.min(255, basePixels[srcIdx] + shade * 0.85))
+            out[dstIdx + 1] = Math.max(0, Math.min(255, basePixels[srcIdx + 1] + shade * 1.15))
+            out[dstIdx + 2] = Math.max(0, Math.min(255, basePixels[srcIdx + 2] + shade * 1.45))
+            out[dstIdx + 3] = 255
+          } else {
+            out[dstIdx] = Math.max(0, Math.min(255, basePixels[srcIdx] + shade * 0.65))
+            out[dstIdx + 1] = Math.max(0, Math.min(255, basePixels[srcIdx + 1] + shade * 0.8))
+            out[dstIdx + 2] = Math.max(0, Math.min(255, basePixels[srcIdx + 2] + shade * 0.95))
+            out[dstIdx + 3] = 255
+          }
+        }
+      }
+
+      // Swap wave buffers
+      const tmp = bufPrev
+      bufPrev = bufCurr
+      bufCurr = tmp
+
+      simCtx.putImageData(simImg, 0, 0)
+      wCtx.imageSmoothingEnabled = true
+      wCtx.drawImage(simCanvas, 0, 0, waterCanvas.width, waterCanvas.height)
+    }
+
+    const updateMeter = () => {
+      if (clearMeter) {
+        clearMeter.textContent = `清晰度 ${Math.min(100, Math.round(clearedEstimate))}%`
+      }
+    }
+
+    const paintFullMist = (withGlimpse = true) => {
+      const w = fogCanvas.width
+      const h = fogCanvas.height
+      if (w === 0 || h === 0) return
+
+      fCtx.save()
+      fCtx.globalCompositeOperation = 'source-over'
+      fCtx.clearRect(0, 0, w, h)
+
+      const alpha = LEVELS[levelIdx].mistAlpha
+      const grad = fCtx.createLinearGradient(0, 0, w, h)
+      if (theme === 'internal') {
+        grad.addColorStop(0, `rgba(18, 38, 68, ${alpha})`)
+        grad.addColorStop(0.5, `rgba(26, 52, 86, ${Math.min(0.95, alpha + 0.05)})`)
+        grad.addColorStop(1, `rgba(14, 30, 56, ${alpha})`)
+      } else {
+        grad.addColorStop(0, `rgba(232, 240, 250, ${alpha})`)
+        grad.addColorStop(0.5, `rgba(244, 248, 253, ${Math.min(0.96, alpha + 0.06)})`)
+        grad.addColorStop(1, `rgba(218, 231, 246, ${alpha})`)
+      }
+      fCtx.fillStyle = grad
+      fCtx.fillRect(0, 0, w, h)
+
+      // Soft condensation frost blooms for glass tactility
+      for (let i = 0; i < 14; i++) {
+        const bx = ((i * 73 + 19) % 100) * 0.01 * w
+        const by = ((i * 41 + 11) % 100) * 0.01 * h
+        const br = Math.max(w, h) * (0.12 + (i % 4) * 0.04)
+        const rad = fCtx.createRadialGradient(bx, by, 0, bx, by, br)
+        if (theme === 'internal') {
+          rad.addColorStop(0, 'rgba(155, 206, 255, 0.14)')
+          rad.addColorStop(1, 'rgba(155, 206, 255, 0)')
+        } else {
+          rad.addColorStop(0, 'rgba(255, 255, 255, 0.36)')
+          rad.addColorStop(1, 'rgba(255, 255, 255, 0)')
+        }
+        fCtx.fillStyle = rad
+        fCtx.fillRect(bx - br, by - br, br * 2, br * 2)
+      }
+
+      // Gentle initial peek window over the center verse so users see mist is erasable
+      if (withGlimpse) {
+        fCtx.globalCompositeOperation = 'destination-out'
+        const gx = w * 0.5
+        const gy = h * 0.49
+        const gr = Math.min(w, h) * 0.42
+        const peek = fCtx.createRadialGradient(gx, gy, gr * 0.12, gx, gy, gr)
+        peek.addColorStop(0, 'rgba(0, 0, 0, 0.72)')
+        peek.addColorStop(0.65, 'rgba(0, 0, 0, 0.25)')
+        peek.addColorStop(1, 'rgba(0, 0, 0, 0)')
+        fCtx.fillStyle = peek
+        fCtx.beginPath()
+        fCtx.arc(gx, gy, gr, 0, Math.PI * 2)
+        fCtx.fill()
+        clearedEstimate = 18
+      } else {
+        clearedEstimate = 0
+      }
+
+      fCtx.restore()
+      updateMeter()
+    }
+
+    const eraseMistAt = (x: number, y: number, strong: boolean) => {
+      const cfg = LEVELS[levelIdx]
+      const r = strong ? cfg.brushRadius * 1.15 : cfg.brushRadius * 0.72
+      fCtx.save()
+      fCtx.globalCompositeOperation = 'destination-out'
+      const g = fCtx.createRadialGradient(x, y, r * 0.15, x, y, r)
+      g.addColorStop(0, strong ? 'rgba(0, 0, 0, 0.88)' : 'rgba(0, 0, 0, 0.26)')
+      g.addColorStop(0.6, strong ? 'rgba(0, 0, 0, 0.45)' : 'rgba(0, 0, 0, 0.1)')
+      g.addColorStop(1, 'rgba(0, 0, 0, 0)')
+      fCtx.fillStyle = g
+      fCtx.beginPath()
+      fCtx.arc(x, y, r, 0, Math.PI * 2)
+      fCtx.fill()
+      fCtx.restore()
+
+      clearedEstimate = Math.min(100, clearedEstimate + (strong ? 1.35 : 0.35))
+      updateMeter()
+    }
+
+    const resize = () => {
+      const rect = viewport.getBoundingClientRect()
+      const w = Math.max(1, Math.round(rect.width))
+      const h = Math.max(1, Math.round(rect.height))
+      waterCanvas.width = w
+      waterCanvas.height = h
+      fogCanvas.width = w
+      fogCanvas.height = h
+      paintFullMist(true)
+      // Render initial visible water ripples immediately
+      disturb(0.32, 0.42, 320, 4)
+      disturb(0.68, 0.56, 260, 3)
+      for (let k = 0; k < 10; k++) stepWaves()
+    }
+
+    const getCanvasPos = (e: PointerEvent) => {
+      const rect = fogCanvas.getBoundingClientRect()
+      const x = ((e.clientX - rect.left) / rect.width) * fogCanvas.width
+      const y = ((e.clientY - rect.top) / rect.height) * fogCanvas.height
+      return {
+        x,
+        y,
+        nx: Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)),
+        ny: Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height)),
+      }
+    }
+
+    const handlePointerInteract = (e: PointerEvent, strong: boolean) => {
+      const pt = getCanvasPos(e)
+      if (lastPt) {
+        const dist = Math.hypot(pt.x - lastPt.x, pt.y - lastPt.y)
+        const steps = Math.max(1, Math.min(8, Math.floor(dist / 14)))
+        for (let s = 1; s <= steps; s++) {
+          const t = s / steps
+          eraseMistAt(lastPt.x + (pt.x - lastPt.x) * t, lastPt.y + (pt.y - lastPt.y) * t, strong)
+        }
+      } else {
+        eraseMistAt(pt.x, pt.y, strong)
+      }
+      lastPt = { x: pt.x, y: pt.y }
+
+      disturb(
+        pt.nx,
+        pt.ny,
+        strong ? LEVELS[levelIdx].ripplePower * 1.15 : LEVELS[levelIdx].ripplePower * 0.55,
+        strong ? 4 : 2,
+      )
+      if (reducedMotion) {
+        for (let k = 0; k < 4; k++) stepWaves()
+      }
+    }
+
+    fogCanvas.addEventListener('pointerdown', (e) => {
+      isDragging = true
+      lastPt = null
+      fogCanvas.setPointerCapture(e.pointerId)
+      handlePointerInteract(e, true)
+    })
+
+    fogCanvas.addEventListener('pointermove', (e) => {
+      if (isDragging) {
+        handlePointerInteract(e, true)
+      } else if (e.pointerType === 'mouse') {
+        handlePointerInteract(e, false)
+      }
+    })
+
+    const endDrag = () => {
+      isDragging = false
+      lastPt = null
+    }
+    fogCanvas.addEventListener('pointerup', endDrag)
+    fogCanvas.addEventListener('pointercancel', endDrag)
+    fogCanvas.addEventListener('pointerleave', endDrag)
+
+    const setTheme = (next: 'internal' | 'infernal') => {
+      theme = next
+      shell.dataset.mistTheme = theme
+      themeBtns.forEach((btn) => {
+        const active = btn.dataset.themePick === theme
+        btn.classList.toggle('is-active', active)
+        btn.setAttribute('aria-pressed', String(active))
+      })
+      buildBaseBackdrop()
+      paintFullMist(true)
+      disturb(0.5, 0.5, 360, 4)
+      for (let k = 0; k < 6; k++) stepWaves()
+    }
+
+    themeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const picked = btn.dataset.themePick
+        if (picked === 'internal' || picked === 'infernal') setTheme(picked)
+      })
+    })
+
+    intensityBtn?.addEventListener('click', () => {
+      levelIdx = (levelIdx + 1) % LEVELS.length
+      const cfg = LEVELS[levelIdx]
+      shell.dataset.mistLevel = cfg.key
+      if (intensityLabel) intensityLabel.textContent = cfg.label
+      paintFullMist(true)
+      disturb(0.5, 0.48, cfg.ripplePower, 4)
+      if (reducedMotion) {
+        for (let k = 0; k < 6; k++) stepWaves()
+      }
+    })
+
+    resetBtn?.addEventListener('click', () => {
+      paintFullMist(false)
+      disturb(0.5, 0.5, LEVELS[levelIdx].ripplePower * 1.2, 4)
+      if (reducedMotion) {
+        for (let k = 0; k < 6; k++) stepWaves()
+      }
+    })
+
+    verseBtn?.addEventListener('click', () => {
+      verseIdx = (verseIdx + 1) % VERSES.length
+      const v = VERSES[verseIdx]
+      if (poetryLang) poetryLang.textContent = v.lang
+      if (poetryEn) poetryEn.textContent = v.en
+      if (poetryZh) poetryZh.textContent = v.zh
+      disturb(0.5, 0.5, 300, 3)
+      if (reducedMotion) {
+        for (let k = 0; k < 5; k++) stepWaves()
+      }
+    })
+
+    const loop = () => {
+      if (inView) {
+        if (Math.random() < LEVELS[levelIdx].rainChance) {
+          disturb(
+            0.1 + Math.random() * 0.8,
+            0.1 + Math.random() * 0.8,
+            LEVELS[levelIdx].ripplePower * 0.72,
+            2,
+          )
+        }
+        stepWaves()
+      }
+      rafId = window.requestAnimationFrame(loop)
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        inView = entries.some((entry) => entry.isIntersecting)
+      },
+      { threshold: 0.05 },
+    )
+    observer.observe(viewport)
+
+    const ro = new ResizeObserver(() => resize())
+    ro.observe(viewport)
+
+    buildBaseBackdrop()
+    resize()
+    if (!reducedMotion) {
+      rafId = window.requestAnimationFrame(loop)
+    }
+
+    window.addEventListener('pagehide', () => {
+      if (rafId) window.cancelAnimationFrame(rafId)
+      observer.disconnect()
+      ro.disconnect()
+    })
+  })
+</script>
+
+<style>
+  .mist-stage {
+    margin-block: clamp(20px, 3vw, 34px);
+    max-width: 100%;
+  }
+
+  .mist-shell {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    box-shadow: 0 12px 32px color-mix(in srgb, var(--shadow) 45%, transparent);
+    overflow: hidden;
+    max-width: 100%;
+  }
+
+  :global([data-theme='dark']) .mist-shell {
+    background: #142034;
+    border-color: #4f6c96;
+    box-shadow: 0 14px 38px rgba(4, 10, 24, 0.58);
+  }
+
+  .mist-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 12px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--line);
+    background: color-mix(in srgb, var(--card) 92%, #8dccff 8%);
+  }
+
+  :global([data-theme='dark']) .mist-bar {
+    background: #101b2c;
+    border-bottom-color: #293e5d;
+  }
+
+  .mist-theme-group,
+  .mist-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+    max-width: 100%;
+  }
+
+  .mist-pill,
+  .mist-ctrl {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--ink);
+    background: var(--page);
+    border: 1.5px solid var(--line);
+    transition:
+      background-color 150ms ease,
+      border-color 150ms ease,
+      color 150ms ease,
+      transform 120ms ease;
+  }
+
+  .mist-pill:hover,
+  .mist-ctrl:hover {
+    border-color: var(--border);
+  }
+
+  .mist-pill.is-active {
+    background: #12284a;
+    color: #eef6ff;
+    border-color: #12284a;
+  }
+
+  :global([data-theme='dark']) .mist-pill,
+  :global([data-theme='dark']) .mist-ctrl {
+    background: #1a2840;
+    border-color: #354c70;
+    color: #e4f0ff;
+  }
+
+  :global([data-theme='dark']) .mist-pill.is-active {
+    background: #23477a;
+    border-color: #8dccff;
+    color: #f4faff;
+  }
+
+  .mist-ctrl-reset {
+    color: #12458a;
+    border-color: #9ec0e8;
+    background: #eef6ff;
+  }
+
+  :global([data-theme='dark']) .mist-ctrl-reset {
+    color: #b4dcff;
+    border-color: #4c77ad;
+    background: #152b47;
+  }
+
+  .swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex: none;
+  }
+  .swatch-deep {
+    background: linear-gradient(135deg, #0b1f42, #3c7ac4);
+    border: 1px solid #8dccff;
+  }
+  .swatch-light {
+    background: linear-gradient(135deg, #eef5fc, #a9c7e8);
+    border: 1px solid #6b8bb3;
+  }
+
+  .ctrl-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #256bd6;
+  }
+
+  :global([data-theme='dark']) .ctrl-dot {
+    background: #8dccff;
+  }
+
+  /* Interactive Canvas Viewport */
+  .mist-viewport {
+    position: relative;
+    height: clamp(300px, 44vw, 410px);
+    width: 100%;
+    overflow: hidden;
+    isolation: isolate;
+    user-select: none;
+    background: #0a1b36;
+  }
+
+  .mist-shell[data-mist-theme='infernal'] .mist-viewport {
+    background: #dce8f6;
+  }
+
+  .mist-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .water-canvas {
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .fog-canvas {
+    z-index: 3;
+    cursor: crosshair;
+    touch-action: none;
+  }
+
+  /* Bilingual Poetry Layer revealed under the glass mist */
+  .mist-poetry {
+    position: relative;
+    z-index: 2;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: clamp(18px, 4vw, 40px);
+    pointer-events: none;
+    gap: 10px;
+  }
+
+  .poetry-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font: 600 11px/1.1 var(--pixel);
+    letter-spacing: 0.04em;
+    color: #cde8ff;
+    background: rgba(8, 22, 46, 0.56);
+    border: 1px solid rgba(141, 204, 255, 0.36);
+  }
+
+  .poetry-en {
+    max-width: 560px;
+    font-size: clamp(16px, 2.2vw, 22px);
+    font-weight: 600;
+    line-height: 1.45;
+    color: #f4faff;
+    text-shadow: 0 2px 14px rgba(5, 14, 34, 0.72);
+  }
+
+  .poetry-zh {
+    max-width: 520px;
+    font-size: clamp(14px, 1.8vw, 17px);
+    line-height: 1.55;
+    color: #c2e3ff;
+    text-shadow: 0 1px 10px rgba(5, 14, 34, 0.72);
+  }
+
+  /* Infernal Light-Mist Theme Typography Contrast (>= 7:1) */
+  .mist-shell[data-mist-theme='infernal'] .poetry-meta {
+    color: #163460;
+    background: rgba(255, 255, 255, 0.74);
+    border-color: rgba(20, 52, 96, 0.25);
+  }
+
+  .mist-shell[data-mist-theme='infernal'] .poetry-en {
+    color: #0f2242;
+    text-shadow: 0 1px 10px rgba(255, 255, 255, 0.78);
+  }
+
+  .mist-shell[data-mist-theme='infernal'] .poetry-zh {
+    color: #21406e;
+    text-shadow: 0 1px 8px rgba(255, 255, 255, 0.78);
+  }
+
+  /* Subtle floating cue badge */
+  .mist-cue {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    z-index: 4;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 10px;
+    pointer-events: none;
+  }
+
+  .mist-cue > span {
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    color: #eef6ff;
+    background: rgba(8, 22, 46, 0.72);
+    border: 1px solid rgba(141, 204, 255, 0.34);
+    backdrop-filter: blur(6px);
+  }
+
+  .mist-shell[data-mist-theme='infernal'] .mist-cue > span {
+    color: #142b52;
+    background: rgba(255, 255, 255, 0.84);
+    border-color: rgba(20, 52, 96, 0.24);
+  }
+
+  .cue-meter {
+    font-family: var(--pixel);
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (max-width: 560px) {
+    .mist-bar {
+      padding: 10px 12px;
+    }
+
+    .mist-viewport {
+      height: 310px;
+    }
+  }
+</style>

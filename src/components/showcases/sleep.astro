@@ -1,0 +1,968 @@
+---
+import type { Project } from '../../data/projects'
+
+interface Props {
+  p: Project
+}
+
+const { p } = Astro.props
+
+const presets = [
+  { id: '6h', label: '6h', sub: '4 周期', mins: 360, nap: false },
+  { id: '7.5h', label: '7.5h', sub: '5 周期', mins: 450, nap: false },
+  { id: '9h', label: '9h', sub: '6 周期', mins: 540, nap: false },
+  { id: 'nap', label: '小睡 25m', sub: '午间防沉睡', mins: 25, nap: true },
+] as const
+
+const hourTicks = Array.from({ length: 24 }, (_, h) => {
+  const deg = (h / 24) * 360 - 90
+  const rad = (deg * Math.PI) / 180
+  const major = h % 3 === 0
+  const r1 = major ? 142 : 148
+  const r2 = 154
+  const rl = 166
+  return {
+    h,
+    major,
+    label: String(h).padStart(2, '0'),
+    x1: (180 + Math.cos(rad) * r1).toFixed(1),
+    y1: (180 + Math.sin(rad) * r1).toFixed(1),
+    x2: (180 + Math.cos(rad) * r2).toFixed(1),
+    y2: (180 + Math.sin(rad) * r2).toFixed(1),
+    lx: (180 + Math.cos(rad) * rl).toFixed(1),
+    ly: (180 + Math.sin(rad) * rl).toFixed(1),
+  }
+})
+
+const stars = [
+  { cx: 74, cy: 82, r: 1.2 },
+  { cx: 288, cy: 96, r: 1.4 },
+  { cx: 64, cy: 238, r: 1.1 },
+  { cx: 294, cy: 252, r: 1.2 },
+  { cx: 132, cy: 52, r: 0.9 },
+  { cx: 236, cy: 56, r: 1.1 },
+  { cx: 108, cy: 292, r: 1.0 },
+  { cx: 258, cy: 296, r: 0.9 },
+]
+---
+
+<section
+  class="container bespoke-stage"
+  data-showcase="sleep"
+  aria-label={p.title + ' 24 小时夜空睡眠周期表盘'}
+>
+  <div class="sleep-stage">
+    <div class="dial-wrap">
+      <div class="dial-shell">
+        <svg
+          class="sleep-dial"
+          viewBox="0 0 360 360"
+          role="img"
+          aria-label="24 小时睡眠周期与闹钟校准表盘"
+        >
+          <defs>
+            <radialGradient id="sleep-sky" cx="50%" cy="38%" r="68%">
+              <stop offset="0%" stop-color="#1e2756"></stop>
+              <stop offset="68%" stop-color="#111734"></stop>
+              <stop offset="100%" stop-color="#0a0e24"></stop>
+            </radialGradient>
+            <linearGradient id="sleep-alarm-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fde68a"></stop>
+              <stop offset="100%" stop-color="#f59e0b"></stop>
+            </linearGradient>
+            <marker
+              id="sleep-shift-arrow"
+              viewBox="0 0 10 10"
+              refX="6"
+              refY="5"
+              markerWidth="6"
+              markerHeight="6"
+              orient="auto-start-reverse"
+            >
+              <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#5eead4"></path>
+            </marker>
+          </defs>
+
+          <circle
+            cx="180"
+            cy="180"
+            r="174"
+            fill="url(#sleep-sky)"
+            stroke="#2b376e"
+            stroke-width="2"
+          ></circle>
+          <circle
+            cx="180"
+            cy="180"
+            r="138"
+            fill="none"
+            stroke="#263266"
+            stroke-width="1"
+            stroke-dasharray="3 5"
+          ></circle>
+          <circle cx="180" cy="180" r="116" fill="none" stroke="#1e2854" stroke-width="16"></circle>
+          <circle cx="180" cy="180" r="88" fill="none" stroke="#28356b" stroke-width="1"></circle>
+
+          {stars.map((st) => (
+            <circle class="dial-star" cx={st.cx} cy={st.cy} r={st.r} fill="#c7d6ff" />
+          ))}
+
+          {hourTicks.map((t) => (
+            <g>
+              <line
+                x1={t.x1}
+                y1={t.y1}
+                x2={t.x2}
+                y2={t.y2}
+                stroke={t.major ? '#8ea4e6' : '#3a4982'}
+                stroke-width={t.major ? '1.8' : '1'}
+                stroke-linecap="round"
+              />
+              {t.major && (
+                <text
+                  x={t.lx}
+                  y={t.ly}
+                  text-anchor="middle"
+                  dominant-baseline="central"
+                  class="dial-hour"
+                >
+                  {t.label}
+                </text>
+              )}
+            </g>
+          ))}
+
+          <!-- Dynamic WakeUp ICS morning class buffer arc & marker -->
+          <g data-ics-group>
+            <path class="ics-buffer" data-ics-buffer d="" />
+            <line class="ics-pin" data-ics-pin x1="180" y1="180" x2="180" y2="180" />
+            <circle class="ics-dot" data-ics-dot cx="180" cy="180" r="4" />
+          </g>
+
+          <!-- Dynamic 90m sleep cycle arcs container -->
+          <g data-cycles-group></g>
+
+          <!-- Dynamic Health Connect backward calibration shift arrow -->
+          <g data-hc-group>
+            <path class="hc-shift-arc" data-hc-arc d="" marker-end="url(#sleep-shift-arrow)" />
+          </g>
+
+          <!-- Dynamic Band DND onset marker -->
+          <g data-dnd-marker>
+            <circle class="dnd-halo" data-dnd-halo cx="180" cy="42" r="9" />
+            <circle class="dnd-dot" data-dnd-dot cx="180" cy="42" r="4.5" />
+          </g>
+
+          <!-- Dynamic Bypass-DND alarm arc & pin -->
+          <g data-alarm-group>
+            <path class="alarm-arc" data-alarm-arc d="" />
+            <circle class="alarm-halo" data-alarm-halo cx="296" cy="180" r="10" />
+            <circle class="alarm-dot" data-alarm-dot cx="296" cy="180" r="5" />
+          </g>
+
+          <!-- Center Horology Readout -->
+          <g class="dial-center">
+            <text x="180" y="142" text-anchor="middle" class="center-kicker" data-center-status>
+              穿透勿扰响铃
+            </text>
+            <text x="180" y="183" text-anchor="middle" class="center-wake" data-center-wake>
+              06:42
+            </text>
+            <text x="180" y="207" text-anchor="middle" class="center-span" data-center-span>
+              23:12 → 06:42
+            </text>
+            <text x="180" y="227" text-anchor="middle" class="center-cycle" data-center-cycle>
+              5 × 90m 周期
+            </text>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <div class="control-panel">
+      <div class="panel-head">
+        <span class="sleep-kicker">NOCTURNAL SLEEP DIAL</span>
+        <span class="guard-pill" data-guard-badge>
+          ICS 缓冲 · 78m
+        </span>
+      </div>
+
+      <div class="preset-grid" role="radiogroup" aria-label="睡眠时长模式">
+        {presets.map((pr, idx) => (
+          <button
+            type="button"
+            class:list={['preset-btn', { active: idx === 1 }]}
+            role="radio"
+            aria-checked={idx === 1 ? 'true' : 'false'}
+            data-preset={pr.id}
+            data-mins={pr.mins}
+            data-nap={pr.nap ? 'true' : 'false'}
+          >
+            <strong>{pr.label}</strong>
+            <span>{pr.sub}</span>
+          </button>
+        ))}
+      </div>
+
+      <div class="slider-card">
+        <div class="slider-head">
+          <label for="sleep-onset-range" data-slider-label>
+            手环勿扰入睡时刻
+          </label>
+          <strong class="slider-val" data-onset-val>
+            23:30
+          </strong>
+        </div>
+        <input
+          id="sleep-onset-range"
+          class="onset-slider"
+          type="range"
+          min="1260"
+          max="1560"
+          step="5"
+          value="1410"
+          aria-label="调整入睡时刻"
+        />
+        <div class="slider-ticks" aria-hidden="true">
+          <span data-tick-start>21:00</span>
+          <span data-tick-mid>23:30</span>
+          <span data-tick-end>02:00</span>
+        </div>
+      </div>
+
+      <div class="toggle-row">
+        <button type="button" class="toggle-chip active" data-toggle-hc aria-pressed="true">
+          <span class="chip-dot dot-hc" aria-hidden="true"></span>
+          <span>Health Connect 校准</span>
+          <strong data-hc-val>-18m</strong>
+        </button>
+        <button type="button" class="toggle-chip active" data-toggle-ics aria-pressed="true">
+          <span class="chip-dot dot-ics" aria-hidden="true"></span>
+          <span>WakeUp 早课缓冲</span>
+          <strong>08:00</strong>
+        </button>
+      </div>
+
+      <div class="signal-strip" aria-label="睡眠触发与校准链路">
+        <div class="sig-step">
+          <span class="sig-dot dot-dnd"></span>
+          <strong>手环勿扰</strong>
+          <small data-sig-dnd>23:30</small>
+        </div>
+        <span class="sig-arrow" aria-hidden="true">
+          →
+        </span>
+        <div class="sig-step">
+          <span class="sig-dot dot-hc"></span>
+          <strong>HC 校准</strong>
+          <small data-sig-hc>23:12</small>
+        </div>
+        <span class="sig-arrow" aria-hidden="true">
+          →
+        </span>
+        <div class="sig-step">
+          <span class="sig-dot dot-ics"></span>
+          <strong>ICS 缓冲</strong>
+          <small data-sig-ics>08:00 课</small>
+        </div>
+        <span class="sig-arrow" aria-hidden="true">
+          →
+        </span>
+        <div class="sig-step">
+          <span class="sig-dot dot-alarm"></span>
+          <strong>穿透勿扰</strong>
+          <small data-sig-alarm>06:42</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .bespoke-stage {
+    padding-block: 36px 8px;
+  }
+  .sleep-stage {
+    background: var(--card);
+    border: 2px solid var(--line);
+    border-radius: 18px;
+    box-shadow: 0 5px 0 var(--shadow);
+    padding: 20px;
+    display: grid;
+    grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+    align-items: center;
+    gap: 24px;
+    max-width: 100%;
+    overflow: hidden;
+  }
+
+  .dial-wrap {
+    display: grid;
+    place-items: center;
+    min-width: 0;
+  }
+  .dial-shell {
+    width: 100%;
+    max-width: 332px;
+    padding: 8px;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #253064, #0d1229);
+    box-shadow:
+      0 14px 32px rgba(10, 15, 38, 0.34),
+      inset 0 1px 1px rgba(196, 212, 255, 0.22);
+  }
+  .sleep-dial {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .dial-star {
+    opacity: 0.65;
+    animation: star-twinkle 4.2s ease-in-out infinite alternate;
+  }
+  .dial-star:nth-of-type(even) {
+    animation-delay: 1.6s;
+  }
+  @keyframes star-twinkle {
+    from {
+      opacity: 0.32;
+    }
+    to {
+      opacity: 0.92;
+    }
+  }
+  .dial-hour {
+    font:
+      700 10.5px/1 ui-monospace,
+      'SFMono-Regular',
+      monospace;
+    fill: #b9c9f5;
+  }
+  .ics-buffer {
+    fill: none;
+    stroke: rgba(251, 146, 60, 0.42);
+    stroke-width: 14;
+    stroke-dasharray: 4 3;
+  }
+  .ics-pin {
+    stroke: #fb923c;
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+  .ics-dot {
+    fill: #fb923c;
+  }
+  .hc-shift-arc {
+    fill: none;
+    stroke: #5eead4;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-dasharray: 4 3;
+  }
+  .dnd-halo {
+    fill: rgba(165, 180, 252, 0.25);
+  }
+  .dnd-dot {
+    fill: #c7d2fe;
+    stroke: #0e1430;
+    stroke-width: 1.5;
+  }
+  .alarm-arc {
+    fill: none;
+    stroke: url(#sleep-alarm-grad);
+    stroke-width: 16;
+    stroke-linecap: round;
+  }
+  .alarm-halo {
+    fill: rgba(253, 224, 71, 0.26);
+    animation: alarm-glow 2.4s ease-in-out infinite;
+  }
+  @keyframes alarm-glow {
+    0%,
+    100% {
+      opacity: 0.55;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+  .alarm-dot {
+    fill: #fde68a;
+    stroke: #0e1430;
+    stroke-width: 1.6;
+  }
+
+  .center-kicker {
+    font: 700 10.5px/1 var(--font);
+    fill: #a5b4fc;
+    letter-spacing: 0.04em;
+  }
+  .center-kicker.warn {
+    fill: #fdba74;
+  }
+  .center-wake {
+    font:
+      700 38px/1 ui-monospace,
+      'SFMono-Regular',
+      monospace;
+    fill: #f8fafc;
+    letter-spacing: -0.02em;
+  }
+  .center-span {
+    font:
+      600 12px/1 ui-monospace,
+      'SFMono-Regular',
+      monospace;
+    fill: #cbd5f5;
+  }
+  .center-cycle {
+    font:
+      700 11px/1 ui-monospace,
+      'SFMono-Regular',
+      monospace;
+    fill: #5eead4;
+  }
+
+  .control-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+  }
+  .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sleep-kicker {
+    font:
+      700 11.5px/1 ui-monospace,
+      'SFMono-Regular',
+      monospace;
+    letter-spacing: 0.08em;
+    color: var(--body-accent);
+  }
+  .guard-pill {
+    font:
+      700 11.5px/1 ui-monospace,
+      'SFMono-Regular',
+      monospace;
+    color: var(--body-accent);
+    background: var(--body-mix);
+    border: 1px solid color-mix(in srgb, var(--body-accent) 32%, transparent);
+    padding: 5px 10px;
+    border-radius: 999px;
+  }
+  .guard-pill.warn {
+    color: #9a3412;
+    background: color-mix(in srgb, #fb923c 18%, var(--card));
+    border-color: color-mix(in srgb, #ea580c 44%, transparent);
+  }
+  :global([data-theme='dark']) .guard-pill.warn {
+    color: #fed7aa;
+    background: color-mix(in srgb, #fb923c 18%, var(--card));
+    border-color: color-mix(in srgb, #fb923c 44%, transparent);
+  }
+
+  .preset-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .preset-btn {
+    padding: 10px 8px;
+    border-radius: 12px;
+    background: var(--page);
+    border: 1.5px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    transition:
+      border-color 150ms ease,
+      background-color 150ms ease,
+      transform 140ms ease;
+  }
+  .preset-btn strong {
+    font-size: 14px;
+    color: var(--ink);
+  }
+  .preset-btn span {
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .preset-btn:hover {
+    border-color: var(--body-accent);
+    transform: translateY(-1px);
+  }
+  .preset-btn:focus-visible,
+  .toggle-chip:focus-visible,
+  .onset-slider:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+  .preset-btn.active {
+    background: var(--body-accent);
+    border-color: var(--body-accent);
+    box-shadow: 0 2px 0 color-mix(in srgb, var(--body-accent) 45%, #000);
+  }
+  .preset-btn.active strong,
+  .preset-btn.active span {
+    color: #fff;
+  }
+  :global([data-theme='dark']) .preset-btn.active strong,
+  :global([data-theme='dark']) .preset-btn.active span {
+    color: #0b1124;
+  }
+
+  .slider-card {
+    padding: 13px 14px;
+    border-radius: 13px;
+    background: color-mix(in srgb, var(--page) 70%, var(--card));
+    border: 1.5px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .slider-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .slider-head label {
+    font-size: 13px;
+    font-weight: 650;
+    color: var(--ink);
+  }
+  .slider-val {
+    font:
+      700 18px/1 ui-monospace,
+      'SFMono-Regular',
+      monospace;
+    color: var(--body-accent);
+  }
+  .onset-slider {
+    width: 100%;
+    accent-color: var(--body-accent);
+    cursor: pointer;
+    margin: 0;
+  }
+  .slider-ticks {
+    display: flex;
+    justify-content: space-between;
+    font:
+      600 11px/1 ui-monospace,
+      'SFMono-Regular',
+      monospace;
+    color: var(--muted);
+  }
+
+  .toggle-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .toggle-chip {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 11px;
+    border-radius: 11px;
+    background: var(--page);
+    border: 1.5px solid var(--line);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--muted);
+    text-align: left;
+    min-width: 0;
+    transition:
+      border-color 150ms ease,
+      background-color 150ms ease,
+      color 150ms ease;
+  }
+  .toggle-chip span:nth-child(2) {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .toggle-chip strong {
+    margin-left: auto;
+    font:
+      700 11.5px/1 ui-monospace,
+      'SFMono-Regular',
+      monospace;
+    flex: none;
+  }
+  .toggle-chip.active {
+    color: var(--ink);
+    background: var(--body-mix);
+    border-color: var(--body-accent);
+  }
+  .toggle-chip:disabled {
+    opacity: 0.48;
+    cursor: not-allowed;
+  }
+  .chip-dot,
+  .sig-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex: none;
+  }
+  .dot-dnd {
+    background: #818cf8;
+  }
+  .dot-hc {
+    background: #14b8a6;
+  }
+  .dot-ics {
+    background: #f97316;
+  }
+  .dot-alarm {
+    background: #eab308;
+  }
+
+  .signal-strip {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(
+        0,
+        1fr
+      );
+    align-items: center;
+    gap: 6px;
+    padding: 11px 12px;
+    border-radius: 13px;
+    background: color-mix(in srgb, var(--page) 70%, var(--card));
+    border: 1.5px solid var(--line);
+  }
+  .sig-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    text-align: center;
+    min-width: 0;
+  }
+  .sig-step strong {
+    font-size: 11.5px;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .sig-step small {
+    font:
+      700 11px/1 ui-monospace,
+      'SFMono-Regular',
+      monospace;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .sig-arrow {
+    font:
+      700 12px/1 ui-monospace,
+      'SFMono-Regular',
+      monospace;
+    color: var(--muted);
+  }
+
+  @media (max-width: 900px) {
+    .sleep-stage {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 18px;
+    }
+    .dial-shell {
+      max-width: 300px;
+    }
+  }
+  @media (max-width: 560px) {
+    .sleep-stage {
+      padding: 14px;
+    }
+    .preset-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .toggle-row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .signal-strip {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 8px;
+    }
+    .sig-arrow {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .dial-star,
+    .alarm-halo {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-showcase="sleep"]')
+  if (root) {
+    const SVG_NS = 'http://www.w3.org/2000/svg'
+    const presetBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-preset]'))
+    const slider = root.querySelector<HTMLInputElement>('#sleep-onset-range')
+    const sliderLabel = root.querySelector<HTMLElement>('[data-slider-label]')
+    const onsetVal = root.querySelector<HTMLElement>('[data-onset-val]')
+    const tickStart = root.querySelector<HTMLElement>('[data-tick-start]')
+    const tickMid = root.querySelector<HTMLElement>('[data-tick-mid]')
+    const tickEnd = root.querySelector<HTMLElement>('[data-tick-end]')
+    const toggleHc = root.querySelector<HTMLButtonElement>('[data-toggle-hc]')
+    const toggleIcs = root.querySelector<HTMLButtonElement>('[data-toggle-ics]')
+    const hcValEl = root.querySelector<HTMLElement>('[data-hc-val]')
+    const guardBadge = root.querySelector<HTMLElement>('[data-guard-badge]')
+
+    const cyclesGroup = root.querySelector<SVGGElement>('[data-cycles-group]')
+    const icsGroup = root.querySelector<SVGGElement>('[data-ics-group]')
+    const icsBuffer = root.querySelector<SVGPathElement>('[data-ics-buffer]')
+    const icsPin = root.querySelector<SVGLineElement>('[data-ics-pin]')
+    const icsDot = root.querySelector<SVGCircleElement>('[data-ics-dot]')
+    const hcGroup = root.querySelector<SVGGElement>('[data-hc-group]')
+    const hcArc = root.querySelector<SVGPathElement>('[data-hc-arc]')
+    const dndHalo = root.querySelector<SVGCircleElement>('[data-dnd-halo]')
+    const dndDot = root.querySelector<SVGCircleElement>('[data-dnd-dot]')
+    const alarmArc = root.querySelector<SVGPathElement>('[data-alarm-arc]')
+    const alarmHalo = root.querySelector<SVGCircleElement>('[data-alarm-halo]')
+    const alarmDot = root.querySelector<SVGCircleElement>('[data-alarm-dot]')
+
+    const centerStatus = root.querySelector<SVGTextElement>('[data-center-status]')
+    const centerWake = root.querySelector<SVGTextElement>('[data-center-wake]')
+    const centerSpan = root.querySelector<SVGTextElement>('[data-center-span]')
+    const centerCycle = root.querySelector<SVGTextElement>('[data-center-cycle]')
+
+    const sigDnd = root.querySelector<HTMLElement>('[data-sig-dnd]')
+    const sigHc = root.querySelector<HTMLElement>('[data-sig-hc]')
+    const sigIcs = root.querySelector<HTMLElement>('[data-sig-ics]')
+    const sigAlarm = root.querySelector<HTMLElement>('[data-sig-alarm]')
+
+    let durationMins = 450
+    let isNap = false
+    let hcEnabled = true
+    let icsEnabled = true
+    let dndMin = 1410 // 23:30
+    const CLASS_MIN = 480 // 08:00
+    const HC_SHIFT = 18
+
+    function mod1440(m: number) {
+      return ((m % 1440) + 1440) % 1440
+    }
+
+    function fmtTime(m: number) {
+      const mm = mod1440(Math.round(m))
+      const h = Math.floor(mm / 60)
+      const min = mm % 60
+      return String(h).padStart(2, '0') + ':' + String(min).padStart(2, '0')
+    }
+
+    function polar(mins: number, r: number) {
+      const deg = (mod1440(mins) / 1440) * 360 - 90
+      const rad = (deg * Math.PI) / 180
+      return {
+        x: 180 + Math.cos(rad) * r,
+        y: 180 + Math.sin(rad) * r,
+      }
+    }
+
+    function arcPath(startMins: number, spanMins: number, r: number, sweep = 1) {
+      const clampedSpan = Math.max(2, Math.min(1438, Math.abs(spanMins)))
+      const endMins = sweep === 1 ? startMins + clampedSpan : startMins - clampedSpan
+      const p1 = polar(startMins, r)
+      const p2 = polar(endMins, r)
+      const largeArc = clampedSpan > 720 ? 1 : 0
+      return `M ${p1.x.toFixed(1)} ${p1.y.toFixed(1)} A ${r} ${r} 0 ${largeArc} ${sweep} ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`
+    }
+
+    const cycleColors = ['#6366f1', '#818cf8', '#a78bfa', '#7c8cf8', '#93c5fd', '#a5b4fc']
+
+    function render() {
+      const effectiveShift = hcEnabled && !isNap ? HC_SHIFT : 0
+      const startMin = dndMin - effectiveShift
+      const wakeMin = startMin + durationMins
+
+      if (onsetVal) onsetVal.textContent = fmtTime(dndMin)
+      if (centerWake) centerWake.textContent = fmtTime(wakeMin)
+      if (centerSpan) centerSpan.textContent = fmtTime(startMin) + ' → ' + fmtTime(wakeMin)
+      if (centerCycle) {
+        centerCycle.textContent = isNap
+          ? '午间小睡 · 25m 防沉睡'
+          : `${Math.round(durationMins / 90)} × 90m 周期`
+      }
+
+      // Draw 90-minute cycle arcs
+      if (cyclesGroup) {
+        cyclesGroup.textContent = ''
+        if (isNap) {
+          const p = document.createElementNS(SVG_NS, 'path')
+          p.setAttribute('d', arcPath(startMin, 32, 116, 1))
+          p.setAttribute('fill', 'none')
+          p.setAttribute('stroke', '#c4b5fd')
+          p.setAttribute('stroke-width', '16')
+          p.setAttribute('stroke-linecap', 'round')
+          cyclesGroup.appendChild(p)
+        } else {
+          const count = Math.round(durationMins / 90)
+          for (let i = 0; i < count; i++) {
+            const segStart = startMin + i * 90 + 3
+            const segSpan = 84
+            const p = document.createElementNS(SVG_NS, 'path')
+            p.setAttribute('d', arcPath(segStart, segSpan, 116, 1))
+            p.setAttribute('fill', 'none')
+            p.setAttribute('stroke', cycleColors[i % cycleColors.length])
+            p.setAttribute('stroke-width', '16')
+            p.setAttribute('stroke-linecap', 'round')
+            cyclesGroup.appendChild(p)
+          }
+        }
+      }
+
+      // Band DND onset marker on outer ring (r=138)
+      const dndPt = polar(dndMin, 138)
+      dndHalo?.setAttribute('cx', dndPt.x.toFixed(1))
+      dndHalo?.setAttribute('cy', dndPt.y.toFixed(1))
+      dndDot?.setAttribute('cx', dndPt.x.toFixed(1))
+      dndDot?.setAttribute('cy', dndPt.y.toFixed(1))
+
+      // Health Connect backward shift arrow
+      if (hcGroup && hcArc) {
+        if (effectiveShift > 0) {
+          hcGroup.style.display = ''
+          hcArc.setAttribute('d', arcPath(dndMin - 4, effectiveShift + 22, 138, 0))
+        } else {
+          hcGroup.style.display = 'none'
+        }
+      }
+
+      // Bypass-DND alarm arc & pin
+      const alarmPt = polar(wakeMin, 116)
+      alarmArc?.setAttribute('d', arcPath(wakeMin - 4, 18, 116, 1))
+      alarmHalo?.setAttribute('cx', alarmPt.x.toFixed(1))
+      alarmHalo?.setAttribute('cy', alarmPt.y.toFixed(1))
+      alarmDot?.setAttribute('cx', alarmPt.x.toFixed(1))
+      alarmDot?.setAttribute('cy', alarmPt.y.toFixed(1))
+
+      // WakeUp ICS morning class buffer (08:00)
+      const wakeDayMin = mod1440(wakeMin)
+      const bufferMins = CLASS_MIN - wakeDayMin
+      const showIcs = icsEnabled && !isNap
+
+      if (icsGroup && icsBuffer && icsPin && icsDot) {
+        if (showIcs) {
+          icsGroup.style.display = ''
+          const pinIn = polar(CLASS_MIN, 102)
+          const pinOut = polar(CLASS_MIN, 134)
+          icsPin.setAttribute('x1', pinIn.x.toFixed(1))
+          icsPin.setAttribute('y1', pinIn.y.toFixed(1))
+          icsPin.setAttribute('x2', pinOut.x.toFixed(1))
+          icsPin.setAttribute('y2', pinOut.y.toFixed(1))
+          icsDot.setAttribute('cx', pinOut.x.toFixed(1))
+          icsDot.setAttribute('cy', pinOut.y.toFixed(1))
+
+          if (bufferMins > 10 && bufferMins < 360) {
+            icsBuffer.setAttribute('d', arcPath(wakeDayMin + 6, bufferMins - 8, 116, 1))
+          } else {
+            icsBuffer.setAttribute('d', '')
+          }
+        } else {
+          icsGroup.style.display = 'none'
+        }
+      }
+
+      // Status & guard badges
+      const tight = showIcs && bufferMins < 25
+      if (centerStatus) {
+        centerStatus.classList.toggle('warn', tight)
+        centerStatus.textContent = isNap
+          ? '短时穿透勿扰'
+          : tight
+            ? '早课紧迫 · 建议早睡'
+            : '穿透勿扰响铃'
+      }
+      if (guardBadge) {
+        guardBadge.classList.toggle('warn', tight)
+        if (isNap) {
+          guardBadge.textContent = '午休磁贴 · 免误判'
+        } else if (!showIcs) {
+          guardBadge.textContent = '自由作息 · 90m 对齐'
+        } else if (bufferMins < 0) {
+          guardBadge.textContent = `超早课 ${Math.abs(bufferMins)}m`
+        } else if (bufferMins < 25) {
+          guardBadge.textContent = `早课余量 ${bufferMins}m`
+        } else {
+          guardBadge.textContent = `早课缓冲 ${bufferMins}m`
+        }
+      }
+
+      // Bottom signal strip
+      if (sigDnd) sigDnd.textContent = fmtTime(dndMin)
+      if (sigHc) sigHc.textContent = effectiveShift > 0 ? fmtTime(startMin) : '未前移'
+      if (sigIcs) sigIcs.textContent = showIcs ? '08:00 课' : '已暂停'
+      if (sigAlarm) sigAlarm.textContent = fmtTime(wakeMin)
+      if (hcValEl) hcValEl.textContent = isNap ? '小睡跳过' : hcEnabled ? '-18m' : '关闭'
+    }
+
+    presetBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextNap = btn.dataset.nap === 'true'
+        durationMins = Number(btn.dataset.mins) || 450
+        presetBtns.forEach((b) => {
+          const active = b === btn
+          b.classList.toggle('active', active)
+          b.setAttribute('aria-checked', active ? 'true' : 'false')
+        })
+
+        if (nextNap !== isNap && slider) {
+          isNap = nextNap
+          if (isNap) {
+            slider.min = '720'
+            slider.max = '960'
+            slider.value = '800' // 13:20
+            dndMin = 800
+            if (sliderLabel) sliderLabel.textContent = '午休磁贴 / 勿扰时刻'
+            if (tickStart) tickStart.textContent = '12:00'
+            if (tickMid) tickMid.textContent = '14:00'
+            if (tickEnd) tickEnd.textContent = '16:00'
+          } else {
+            slider.min = '1260'
+            slider.max = '1560'
+            slider.value = '1410' // 23:30
+            dndMin = 1410
+            if (sliderLabel) sliderLabel.textContent = '手环勿扰入睡时刻'
+            if (tickStart) tickStart.textContent = '21:00'
+            if (tickMid) tickMid.textContent = '23:30'
+            if (tickEnd) tickEnd.textContent = '02:00'
+          }
+          if (toggleHc) toggleHc.disabled = isNap
+          if (toggleIcs) toggleIcs.disabled = isNap
+        }
+        render()
+      })
+    })
+
+    slider?.addEventListener('input', () => {
+      dndMin = Number(slider.value)
+      render()
+    })
+
+    toggleHc?.addEventListener('click', () => {
+      hcEnabled = !hcEnabled
+      toggleHc.classList.toggle('active', hcEnabled)
+      toggleHc.setAttribute('aria-pressed', hcEnabled ? 'true' : 'false')
+      render()
+    })
+
+    toggleIcs?.addEventListener('click', () => {
+      icsEnabled = !icsEnabled
+      toggleIcs.classList.toggle('active', icsEnabled)
+      toggleIcs.setAttribute('aria-pressed', icsEnabled ? 'true' : 'false')
+      render()
+    })
+
+    render()
+  }
+</script>

@@ -1,0 +1,995 @@
+---
+import type { Project } from '../../data/projects'
+
+interface Props {
+  p: Project
+}
+
+const { p } = Astro.props
+
+interface ChannelRow {
+  id: string
+  name: string
+  channelId: string
+  group: 'noise' | 'vital'
+  weight: number
+  dailyCount: number
+  tag: string
+  initialOn: boolean
+}
+
+const channels: ChannelRow[] = [
+  {
+    id: 'promo',
+    name: '营销推广',
+    channelId: 'ch_marketing_push',
+    group: 'noise',
+    weight: 38,
+    dailyCount: 16,
+    tag: '高频噪音',
+    initialOn: false,
+  },
+  {
+    id: 'coupon',
+    name: '活动优惠',
+    channelId: 'ch_promo_offer',
+    group: 'noise',
+    weight: 30,
+    dailyCount: 13,
+    tag: '促销推送',
+    initialOn: false,
+  },
+  {
+    id: 'express',
+    name: '物流动态',
+    channelId: 'ch_logistics_node',
+    group: 'vital',
+    weight: 10,
+    dailyCount: 4,
+    tag: '重要提醒',
+    initialOn: true,
+  },
+  {
+    id: 'pay',
+    name: '支付提醒',
+    channelId: 'ch_billing_alert',
+    group: 'vital',
+    weight: 8,
+    dailyCount: 4,
+    tag: '金融关键',
+    initialOn: true,
+  },
+  {
+    id: 'schedule',
+    name: '日程提醒',
+    channelId: 'ch_calendar_event',
+    group: 'vital',
+    weight: 8,
+    dailyCount: 3,
+    tag: '时间敏感',
+    initialOn: true,
+  },
+  {
+    id: 'security',
+    name: '系统安全',
+    channelId: 'ch_auth_security',
+    group: 'vital',
+    weight: 6,
+    dailyCount: 2,
+    tag: '安全底线',
+    initialOn: true,
+  },
+]
+---
+
+<section
+  class="container bespoke-stage"
+  data-showcase="notice"
+  aria-label={`${p.title} 通知降噪开关台演示`}
+>
+  <div class="ntc-shell">
+    <header class="ntc-head">
+      <div class="ntc-title-group">
+        <span class="ntc-kicker">NOTIFICATION SWITCHBOARD · {p.alias.toUpperCase()}</span>
+        <h2>通知降噪控制台 · 情景预设与写后回读</h2>
+      </div>
+      <div class="ntc-trust-badge">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path
+            d="M8 1.8 13.2 4v3.8c0 3.2-2.2 5.4-5.2 6.4-3-1-5.2-3.2-5.2-6.4V4L8 1.8Z"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linejoin="round"
+          ></path>
+          <path
+            d="M5.7 8.1 7.3 9.7 10.6 6.4"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          ></path>
+        </svg>
+        零正文读取 · Shizuku 写后回读
+      </div>
+    </header>
+
+    <div class="ntc-controls">
+      <div class="ntc-presets" role="group" aria-label="通知治理预设模式">
+        <button type="button" class="ntc-preset-btn" aria-pressed="false" data-ntc-preset="messy">
+          默认杂乱
+        </button>
+        <button
+          type="button"
+          class="ntc-preset-btn is-active"
+          aria-pressed="true"
+          data-ntc-preset="quiet"
+        >
+          减少打扰
+        </button>
+        <button type="button" class="ntc-preset-btn" aria-pressed="false" data-ntc-preset="recover">
+          找回重要
+        </button>
+      </div>
+
+      <button type="button" class="ntc-undo-btn" data-ntc-undo>
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path
+            d="M4.5 5.5H10a3.5 3.5 0 1 1 0 7H6.5M4.5 5.5 7 3M4.5 5.5 7 8"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          ></path>
+        </svg>
+        <span>撤销上次改动</span>
+      </button>
+    </div>
+
+    <div class="ntc-grid">
+      <div class="ntc-channels" role="list" aria-label="系统通知通道开关列表">
+        {channels.map((ch) => (
+          <button
+            type="button"
+            role="switch"
+            aria-checked={ch.initialOn ? 'true' : 'false'}
+            class:list={[
+              'ntc-row',
+              `is-${ch.group}`,
+              { 'is-on': ch.initialOn, 'is-off': !ch.initialOn },
+            ]}
+            data-ntc-row={ch.id}
+            data-group={ch.group}
+            data-weight={ch.weight}
+            data-daily={ch.dailyCount}
+          >
+            <span class="ntc-row-left">
+              <span class="ntc-row-dot" aria-hidden="true"></span>
+              <span class="ntc-row-text">
+                <strong class="ntc-row-name">{ch.name}</strong>
+                <span class="ntc-row-id">{ch.channelId}</span>
+              </span>
+            </span>
+
+            <span class="ntc-row-right">
+              <span class="ntc-row-tag">
+                {ch.group === 'noise' ? `${ch.weight}% 打扰` : ch.tag}
+              </span>
+              <span class="ntc-switch" aria-hidden="true">
+                <span class="ntc-thumb"></span>
+              </span>
+            </span>
+          </button>
+        ))}
+      </div>
+
+      <aside class="ntc-meter-col" aria-label="实时降噪仪表与回读状态">
+        <div class="ntc-meter-card" data-ntc-meter-card>
+          <div class="ntc-meter-top">
+            <span class="ntc-mini-kicker">LIVE NOISE REDUCTION</span>
+            <span class="ntc-state-pill" data-ntc-state-pill>
+              已静默 2 项噪音
+            </span>
+          </div>
+
+          <div class="ntc-big-metric">
+            <strong class="ntc-pct" data-ntc-pct>
+              -68%
+            </strong>
+            <span class="ntc-pct-label">打扰降幅</span>
+          </div>
+
+          <div class="ntc-bar-wrap" aria-hidden="true">
+            <div class="ntc-bar-track">
+              <span class="ntc-bar-fill" data-ntc-bar style="--bar-w:68%"></span>
+            </div>
+            <div class="ntc-bar-scale">
+              <span>0% 杂乱</span>
+              <span>-68% 平衡</span>
+              <span>-100%</span>
+            </div>
+          </div>
+
+          <div class="ntc-stats-pair">
+            <div class="ntc-stat-box">
+              <span class="ntc-stat-k">日均弹窗</span>
+              <strong class="ntc-stat-v" data-ntc-daily>
+                13 条/天
+              </strong>
+            </div>
+            <div class="ntc-stat-box">
+              <span class="ntc-stat-k">重要守护</span>
+              <strong class="ntc-stat-v" data-ntc-vital>
+                4 / 4 开启
+              </strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="ntc-audit-card">
+          <div class="ntc-audit-head">
+            <span class="ntc-audit-dot" aria-hidden="true"></span>
+            <span class="ntc-mini-kicker">SHIZUKU 写后回读校验</span>
+          </div>
+          <p class="ntc-audit-msg" data-ntc-audit>
+            已应用「减少打扰」· 6/6 通道回读一致，未误开已关通道。
+          </p>
+          <div class="ntc-audit-pills">
+            <span>不申请通知读取权限</span>
+            <span>状态感知可逆</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<script>
+  type ChannelMap = Record<string, boolean>
+  interface Snapshot {
+    label: string
+    preset: string
+    states: ChannelMap
+  }
+
+  const stages = document.querySelectorAll<HTMLElement>('[data-showcase="notice"]')
+
+  stages.forEach((root) => {
+    const rows = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-ntc-row]'))
+    const presetBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-ntc-preset]'))
+    const undoBtn = root.querySelector<HTMLButtonElement>('[data-ntc-undo]')
+
+    const pctEl = root.querySelector<HTMLElement>('[data-ntc-pct]')
+    const barEl = root.querySelector<HTMLElement>('[data-ntc-bar]')
+    const pillEl = root.querySelector<HTMLElement>('[data-ntc-state-pill]')
+    const dailyEl = root.querySelector<HTMLElement>('[data-ntc-daily]')
+    const vitalEl = root.querySelector<HTMLElement>('[data-ntc-vital]')
+    const auditEl = root.querySelector<HTMLElement>('[data-ntc-audit]')
+    const meterCard = root.querySelector<HTMLElement>('[data-ntc-meter-card]')
+
+    const readCurrent = (): ChannelMap => {
+      const map: ChannelMap = {}
+      rows.forEach((row) => {
+        const id = row.dataset.ntcRow || ''
+        map[id] = row.getAttribute('aria-checked') === 'true'
+      })
+      return map
+    }
+
+    let activePreset = 'quiet'
+    const history: Snapshot[] = [
+      {
+        label: '默认杂乱',
+        preset: 'messy',
+        states: {
+          promo: true,
+          coupon: true,
+          express: true,
+          pay: true,
+          schedule: true,
+          security: true,
+        },
+      },
+    ]
+
+    const setPresetUI = (preset: string) => {
+      activePreset = preset
+      presetBtns.forEach((btn) => {
+        const active = btn.dataset.ntcPreset === preset
+        btn.classList.toggle('is-active', active)
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false')
+      })
+    }
+
+    const syncMetrics = (auditMsg?: string) => {
+      let reduced = 0
+      let daily = 0
+      let vitalOn = 0
+      let vitalTotal = 0
+      let noiseOff = 0
+
+      rows.forEach((row) => {
+        const on = row.getAttribute('aria-checked') === 'true'
+        const weight = Number(row.dataset.weight || '0')
+        const count = Number(row.dataset.daily || '0')
+        const group = row.dataset.group
+        if (!on) {
+          reduced += weight
+          if (group === 'noise') noiseOff += 1
+        } else {
+          daily += count
+        }
+        if (group === 'vital') {
+          vitalTotal += 1
+          if (on) vitalOn += 1
+        }
+      })
+
+      if (pctEl) pctEl.textContent = reduced === 0 ? '0%' : `-${reduced}%`
+      if (barEl) barEl.style.setProperty('--bar-w', `${reduced}%`)
+      if (dailyEl) dailyEl.textContent = `${daily} 条/天`
+      if (vitalEl) vitalEl.textContent = `${vitalOn} / ${vitalTotal} 开启`
+      if (pillEl) {
+        if (reduced === 0) pillEl.textContent = '全通道放行 · 噪音偏高'
+        else if (vitalOn < vitalTotal) pillEl.textContent = `重要通道缺 ${vitalTotal - vitalOn} 项`
+        else pillEl.textContent = `已静默 ${noiseOff} 项噪音`
+      }
+      if (meterCard) {
+        meterCard.classList.toggle('is-noisy', reduced === 0)
+        meterCard.classList.toggle('is-warn', vitalOn < vitalTotal)
+      }
+      if (auditEl && auditMsg) {
+        auditEl.textContent = auditMsg
+      }
+      if (undoBtn) {
+        undoBtn.disabled = history.length === 0
+      }
+    }
+
+    const applyStates = (
+      states: ChannelMap,
+      presetName: string,
+      auditMsg: string,
+      highlightIds: string[] = [],
+    ) => {
+      rows.forEach((row) => {
+        const id = row.dataset.ntcRow || ''
+        const nextOn = Boolean(states[id])
+        row.setAttribute('aria-checked', nextOn ? 'true' : 'false')
+        row.classList.toggle('is-on', nextOn)
+        row.classList.toggle('is-off', !nextOn)
+        row.classList.remove('is-flash')
+        if (highlightIds.includes(id)) {
+          void row.offsetWidth
+          row.classList.add('is-flash')
+        }
+      })
+      setPresetUI(presetName)
+      syncMetrics(auditMsg)
+    }
+
+    const pushHistory = (label: string) => {
+      history.push({ label, preset: activePreset, states: readCurrent() })
+      if (history.length > 12) history.shift()
+    }
+
+    presetBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.ntcPreset || 'quiet'
+        const prev = readCurrent()
+        pushHistory(btn.textContent?.trim() || mode)
+
+        if (mode === 'messy') {
+          const next: ChannelMap = {}
+          rows.forEach((r) => {
+            next[r.dataset.ntcRow || ''] = true
+          })
+          applyStates(next, 'messy', '已切至「默认杂乱」· 6/6 通道回读一致（全量开启）。')
+          return
+        }
+
+        if (mode === 'quiet') {
+          // Respect already-off vital channels ("不误开已关通道") while silencing noise
+          const next: ChannelMap = { ...prev, promo: false, coupon: false }
+          applyStates(
+            next,
+            'quiet',
+            '已应用「减少打扰」· 静默营销与优惠通道，写后回读 6/6 一致。',
+            ['promo', 'coupon'],
+          )
+          return
+        }
+
+        if (mode === 'recover') {
+          const recovered: string[] = []
+          const next: ChannelMap = { ...prev }
+          rows.forEach((r) => {
+            const id = r.dataset.ntcRow || ''
+            if (r.dataset.group === 'vital') {
+              if (!next[id]) recovered.push(id)
+              next[id] = true
+            }
+          })
+          const msg =
+            recovered.length > 0
+              ? `已执行「找回重要」· 恢复 ${recovered.length} 项关键通道并完成回读。`
+              : '已核验「找回重要」· 4/4 关键通道均处于放行状态。'
+          applyStates(
+            next,
+            'recover',
+            msg,
+            recovered.length > 0 ? recovered : ['express', 'pay', 'schedule', 'security'],
+          )
+        }
+      })
+    })
+
+    rows.forEach((row) => {
+      row.addEventListener('click', () => {
+        const id = row.dataset.ntcRow || ''
+        const name = row.querySelector('.ntc-row-name')?.textContent || id
+        const prev = readCurrent()
+        pushHistory(`单通道 ${name}`)
+        const nextOn = !prev[id]
+        const next: ChannelMap = { ...prev, [id]: nextOn }
+        applyStates(
+          next,
+          'custom',
+          `已手动${nextOn ? '开启' : '关闭'}「${name}」· Shizuku 写后回读校验通过。`,
+          [id],
+        )
+      })
+    })
+
+    undoBtn?.addEventListener('click', () => {
+      const snap = history.pop()
+      if (!snap) return
+      applyStates(snap.states, snap.preset, '已反向撤销上次改动 · 6/6 通道已恢复至前序快照。')
+    })
+
+    syncMetrics()
+  })
+</script>
+
+<style>
+  .bespoke-stage {
+    padding-block: 36px 12px;
+  }
+
+  .ntc-shell {
+    background: var(--card);
+    border: 2px solid var(--line);
+    border-radius: 18px;
+    box-shadow: 0 5px 0 var(--shadow);
+    padding: clamp(16px, 2.6vw, 28px);
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    max-width: 100%;
+    overflow: hidden;
+  }
+
+  .ntc-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px 18px;
+    flex-wrap: wrap;
+  }
+
+  .ntc-title-group {
+    min-width: 0;
+  }
+
+  .ntc-kicker {
+    display: block;
+    font:
+      700 11px/1.2 ui-monospace,
+      'SFMono-Regular',
+      monospace;
+    letter-spacing: 0.11em;
+    color: var(--body-accent);
+    margin-bottom: 6px;
+  }
+
+  .ntc-head h2 {
+    font-size: clamp(20px, 2.1vw, 26px);
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  .ntc-trust-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--body-accent);
+    background: var(--body-mix);
+    border: 1.5px solid color-mix(in srgb, var(--body-accent) 32%, transparent);
+  }
+
+  .ntc-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-bottom: 14px;
+    border-bottom: 1px dashed var(--line);
+  }
+
+  .ntc-presets {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .ntc-preset-btn {
+    padding: 8px 14px;
+    border-radius: 11px;
+    border: 1.5px solid var(--line);
+    background: var(--page);
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 700;
+    transition:
+      background 160ms ease,
+      color 160ms ease,
+      border-color 160ms ease,
+      transform 140ms ease;
+  }
+
+  .ntc-preset-btn:hover {
+    border-color: var(--body-accent);
+    color: var(--ink);
+  }
+
+  .ntc-preset-btn.is-active {
+    background: var(--body-accent);
+    border-color: var(--body-accent);
+    color: #ffffff;
+    box-shadow: 0 2px 0 var(--shadow);
+  }
+
+  :global([data-theme='dark']) .ntc-preset-btn.is-active {
+    color: #0e1726;
+  }
+
+  .ntc-undo-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 13px;
+    border-radius: 11px;
+    border: 1.5px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 700;
+    transition:
+      border-color 150ms ease,
+      transform 140ms ease,
+      opacity 150ms ease;
+  }
+
+  .ntc-undo-btn:hover:not(:disabled) {
+    border-color: var(--body-accent);
+    transform: translateY(-1px);
+  }
+
+  .ntc-undo-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .ntc-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.32fr) minmax(0, 0.92fr);
+    gap: 18px;
+    align-items: start;
+  }
+
+  /* 6 Channel Rows */
+  .ntc-channels {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    min-width: 0;
+  }
+
+  .ntc-row {
+    width: 100%;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 14px;
+    border-radius: 13px;
+    border: 2px solid var(--line);
+    background: var(--page);
+    transition:
+      border-color 180ms ease,
+      background 180ms ease,
+      opacity 180ms ease,
+      transform 160ms ease;
+  }
+
+  .ntc-row:hover {
+    border-color: color-mix(in srgb, var(--body-accent) 60%, var(--line));
+  }
+
+  .ntc-row.is-off {
+    opacity: 0.72;
+  }
+
+  .ntc-row.is-vital.is-on {
+    background: color-mix(in srgb, var(--body-accent) 6%, var(--card));
+    border-color: color-mix(in srgb, var(--body-accent) 44%, var(--line));
+  }
+
+  .ntc-row.is-noise.is-on {
+    border-color: color-mix(in srgb, #d97706 55%, var(--line));
+    background: color-mix(in srgb, #d97706 7%, var(--card));
+  }
+
+  :global([data-theme='dark']) .ntc-row.is-noise.is-on {
+    border-color: color-mix(in srgb, #fbbf24 55%, var(--line));
+    background: color-mix(in srgb, #fbbf24 10%, var(--card));
+  }
+
+  .ntc-row.is-flash {
+    animation: ntc-flash 420ms ease;
+  }
+
+  .ntc-row-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .ntc-row-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    flex: none;
+    background: var(--line);
+    transition: background 180ms ease;
+  }
+
+  .ntc-row.is-vital.is-on .ntc-row-dot {
+    background: var(--body-accent);
+  }
+
+  .ntc-row.is-noise.is-on .ntc-row-dot {
+    background: #d97706;
+  }
+
+  :global([data-theme='dark']) .ntc-row.is-noise.is-on .ntc-row-dot {
+    background: #fbbf24;
+  }
+
+  .ntc-row-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .ntc-row-name {
+    font-size: 14.5px;
+    color: var(--ink);
+    line-height: 1.25;
+  }
+
+  .ntc-row-id {
+    font:
+      500 11px/1.2 ui-monospace,
+      'SFMono-Regular',
+      monospace;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .ntc-row-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex: none;
+  }
+
+  .ntc-row-tag {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    color: var(--muted);
+    background: var(--card);
+    border: 1px solid var(--line);
+  }
+
+  .ntc-row.is-vital.is-on .ntc-row-tag {
+    color: var(--body-accent);
+    background: var(--body-mix);
+    border-color: color-mix(in srgb, var(--body-accent) 28%, transparent);
+  }
+
+  .ntc-row.is-noise.is-on .ntc-row-tag {
+    color: #9a3412;
+    background: color-mix(in srgb, #d97706 16%, transparent);
+    border-color: color-mix(in srgb, #d97706 34%, transparent);
+  }
+
+  :global([data-theme='dark']) .ntc-row.is-noise.is-on .ntc-row-tag {
+    color: #fde68a;
+  }
+
+  /* Tactile Pill Switch */
+  .ntc-switch {
+    width: 42px;
+    height: 24px;
+    border-radius: 999px;
+    padding: 3px;
+    background: var(--line);
+    display: flex;
+    align-items: center;
+    transition: background 200ms ease;
+  }
+
+  .ntc-row.is-vital.is-on .ntc-switch {
+    background: var(--body-accent);
+  }
+
+  .ntc-row.is-noise.is-on .ntc-switch {
+    background: #d97706;
+  }
+
+  :global([data-theme='dark']) .ntc-row.is-noise.is-on .ntc-switch {
+    background: #f59e0b;
+  }
+
+  .ntc-thumb {
+    width: 18px;
+    height: 18px;
+    border-radius: 999px;
+    background: #ffffff;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    transform: translateX(0);
+    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .ntc-row.is-on .ntc-thumb {
+    transform: translateX(18px);
+  }
+
+  /* Right: Meter + Readback Audit */
+  .ntc-meter-col {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  .ntc-meter-card,
+  .ntc-audit-card {
+    border-radius: 14px;
+    border: 2px solid var(--line);
+    background: var(--page);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .ntc-meter-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .ntc-mini-kicker {
+    font:
+      700 11px/1.2 ui-monospace,
+      'SFMono-Regular',
+      monospace;
+    letter-spacing: 0.09em;
+    color: var(--muted);
+  }
+
+  .ntc-state-pill {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    color: var(--body-accent);
+    background: var(--body-mix);
+  }
+
+  .ntc-meter-card.is-noisy .ntc-state-pill,
+  .ntc-meter-card.is-warn .ntc-state-pill {
+    color: #9a3412;
+    background: color-mix(in srgb, #d97706 16%, transparent);
+  }
+
+  :global([data-theme='dark']) .ntc-meter-card.is-noisy .ntc-state-pill,
+  :global([data-theme='dark']) .ntc-meter-card.is-warn .ntc-state-pill {
+    color: #fde68a;
+  }
+
+  .ntc-big-metric {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .ntc-pct {
+    font-family: ui-monospace, 'SFMono-Regular', monospace;
+    font-size: clamp(34px, 3.6vw, 44px);
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: var(--body-accent);
+    transition: color 200ms ease;
+  }
+
+  .ntc-meter-card.is-noisy .ntc-pct {
+    color: #b45309;
+  }
+
+  :global([data-theme='dark']) .ntc-meter-card.is-noisy .ntc-pct {
+    color: #fbbf24;
+  }
+
+  .ntc-pct-label {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .ntc-bar-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .ntc-bar-track {
+    height: 10px;
+    border-radius: 999px;
+    background: var(--line);
+    overflow: hidden;
+  }
+
+  .ntc-bar-fill {
+    display: block;
+    height: 100%;
+    width: var(--bar-w, 0%);
+    border-radius: 999px;
+    background: var(--body-accent);
+    transition: width 360ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .ntc-bar-scale {
+    display: flex;
+    justify-content: space-between;
+    font:
+      600 10.5px/1 ui-monospace,
+      'SFMono-Regular',
+      monospace;
+    color: var(--muted);
+  }
+
+  .ntc-stats-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .ntc-stat-box {
+    padding: 9px 10px;
+    border-radius: 10px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .ntc-stat-k {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .ntc-stat-v {
+    font-family: ui-monospace, 'SFMono-Regular', monospace;
+    font-size: 13.5px;
+    color: var(--ink);
+  }
+
+  .ntc-audit-head {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .ntc-audit-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--body-accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--body-accent) 22%, transparent);
+  }
+
+  .ntc-audit-msg {
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--ink);
+  }
+
+  .ntc-audit-pills {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .ntc-audit-pills span {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    color: var(--muted);
+  }
+
+  @keyframes ntc-flash {
+    0% {
+      box-shadow: 0 0 0 0 color-mix(in srgb, var(--body-accent) 45%, transparent);
+    }
+    100% {
+      box-shadow: 0 0 0 8px transparent;
+    }
+  }
+
+  @media (max-width: 880px) {
+    .ntc-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 480px) {
+    .ntc-shell {
+      padding: 14px;
+    }
+    .ntc-row-tag {
+      display: none;
+    }
+    .ntc-undo-btn {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ntc-preset-btn,
+    .ntc-undo-btn,
+    .ntc-row,
+    .ntc-switch,
+    .ntc-thumb,
+    .ntc-bar-fill,
+    .ntc-pct {
+      transition: none;
+    }
+    .ntc-row.is-flash {
+      animation: none;
+    }
+  }
+</style>

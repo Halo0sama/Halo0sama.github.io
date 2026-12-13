@@ -1,0 +1,1237 @@
+---
+import type { Project } from '../../data/projects'
+
+interface Props {
+  p: Project
+}
+
+const { p } = Astro.props
+---
+
+<section
+  class="container bespoke-stage"
+  data-showcase="purelisten"
+  aria-label={`${p.title} 独占音频直通交互台`}
+>
+  <div class="pl-deck" data-playing="true" data-hog="true" data-rate="192">
+    <header class="pl-topbar">
+      <div class="pl-brand-group">
+        <span class="pl-chip-brand">PURELISTEN · HI-FI DECK</span>
+        <div class="pl-editions" aria-label="双端架构">
+          <span class="pl-ed-badge is-pub">
+            <i class="pl-ed-dot" aria-hidden="true"></i>
+            macOS 公开版 · Core Audio
+          </span>
+          <span class="pl-ed-badge is-local">
+            <i class="pl-ed-dot" aria-hidden="true"></i>
+            Android UAC2 本地版 · usbfs
+          </span>
+        </div>
+      </div>
+
+      <div class="pl-led-pill" data-led="bitperfect" role="status" aria-live="polite">
+        <span class="pl-led-lamp" aria-hidden="true"></span>
+        <span class="pl-led-text" data-el="led-label">
+          BIT-PERFECT
+        </span>
+        <span class="pl-led-sub" data-el="led-sub">
+          0 SRC
+        </span>
+      </div>
+    </header>
+
+    <div class="pl-stage">
+      <!-- Left: Interactive Spinning Vinyl Platter & Tonearm -->
+      <div class="pl-turntable-bay">
+        <button
+          type="button"
+          class="pl-platter-btn"
+          data-el="play-toggle"
+          aria-pressed="true"
+          aria-label="暂停或继续唱片播放"
+        >
+          <svg
+            class="pl-turntable-svg"
+            viewBox="0 0 280 280"
+            width="280"
+            height="280"
+            aria-hidden="true"
+          >
+            <defs>
+              <radialGradient id="pl-vinyl-body" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#1d202b" />
+                <stop offset="48%" stop-color="#11131b" />
+                <stop offset="76%" stop-color="#1a1d28" />
+                <stop offset="100%" stop-color="#0b0d14" />
+              </radialGradient>
+              <linearGradient id="pl-vinyl-sheen" x1="15%" y1="10%" x2="85%" y2="90%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.16" />
+                <stop offset="32%" stop-color="#ff89ad" stop-opacity="0.06" />
+                <stop offset="50%" stop-color="#ffffff" stop-opacity="0" />
+                <stop offset="72%" stop-color="#ff89ad" stop-opacity="0.08" />
+                <stop offset="100%" stop-color="#ffffff" stop-opacity="0.14" />
+              </linearGradient>
+              <radialGradient id="pl-label-grad" cx="35%" cy="30%" r="72%">
+                <stop offset="0%" stop-color="#ffb6cd" />
+                <stop offset="55%" stop-color="#ff79a4" />
+                <stop offset="100%" stop-color="#a83361" />
+              </radialGradient>
+              <linearGradient id="pl-arm-metal" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#8b96ad" />
+                <stop offset="50%" stop-color="#f2f6ff" />
+                <stop offset="100%" stop-color="#6b768f" />
+              </linearGradient>
+            </defs>
+
+            <!-- Platter outer machined rim -->
+            <circle cx="132" cy="144" r="118" fill="#181c28" stroke="#363f58" stroke-width="2" />
+            <circle
+              cx="132"
+              cy="144"
+              r="113"
+              fill="none"
+              stroke="#5a6684"
+              stroke-width="1.5"
+              stroke-dasharray="2 6"
+              opacity="0.55"
+            />
+
+            <!-- Spinning vinyl record group -->
+            <g class="pl-vinyl-rotor">
+              <circle
+                cx="132"
+                cy="144"
+                r="106"
+                fill="url(#pl-vinyl-body)"
+                stroke="#2b3145"
+                stroke-width="1"
+              />
+              <!-- Microgrooves -->
+              <circle
+                cx="132"
+                cy="144"
+                r="97"
+                fill="none"
+                stroke="#ffffff"
+                stroke-opacity="0.06"
+                stroke-width="0.9"
+              />
+              <circle
+                cx="132"
+                cy="144"
+                r="88"
+                fill="none"
+                stroke="#ffffff"
+                stroke-opacity="0.07"
+                stroke-width="0.8"
+              />
+              <circle
+                cx="132"
+                cy="144"
+                r="79"
+                fill="none"
+                stroke="#ffffff"
+                stroke-opacity="0.05"
+                stroke-width="0.9"
+              />
+              <circle
+                cx="132"
+                cy="144"
+                r="70"
+                fill="none"
+                stroke="#ffffff"
+                stroke-opacity="0.08"
+                stroke-width="0.8"
+              />
+              <circle
+                cx="132"
+                cy="144"
+                r="61"
+                fill="none"
+                stroke="#ffffff"
+                stroke-opacity="0.05"
+                stroke-width="0.9"
+              />
+              <circle
+                cx="132"
+                cy="144"
+                r="52"
+                fill="none"
+                stroke="#ffffff"
+                stroke-opacity="0.07"
+                stroke-width="0.8"
+              />
+              <!-- Specular vinyl light sweep -->
+              <circle cx="132" cy="144" r="105" fill="url(#pl-vinyl-sheen)" />
+              <!-- Spin reference index dot on label -->
+              <circle
+                cx="132"
+                cy="144"
+                r="39"
+                fill="url(#pl-label-grad)"
+                stroke="#2a1120"
+                stroke-width="1.5"
+              />
+              <circle
+                cx="132"
+                cy="144"
+                r="33"
+                fill="none"
+                stroke="#ffffff"
+                stroke-opacity="0.35"
+                stroke-width="0.8"
+                stroke-dasharray="14 6"
+              />
+              <circle cx="132" cy="116" r="2.2" fill="#ffffff" opacity="0.85" />
+              <text
+                x="132"
+                y="138"
+                text-anchor="middle"
+                fill="#1d0914"
+                font-size="9.5"
+                font-weight="800"
+                letter-spacing="0.8"
+                data-el="vinyl-rate"
+              >
+                192 kHz
+              </text>
+              <text
+                x="132"
+                y="162"
+                text-anchor="middle"
+                fill="#290d1b"
+                font-size="8"
+                font-weight="700"
+                letter-spacing="0.5"
+                data-el="vinyl-depth"
+              >
+                24-BIT MASTER
+              </text>
+              <!-- Center spindle -->
+              <circle cx="132" cy="144" r="5.5" fill="#d9e2f5" stroke="#1b2030" stroke-width="2" />
+            </g>
+
+            <!-- Tonearm base & articulated arm -->
+            <g class="pl-tonearm-pivot">
+              <circle cx="242" cy="54" r="22" fill="#202636" stroke="#475372" stroke-width="1.8" />
+              <circle cx="242" cy="54" r="11" fill="#323b52" stroke="#7d8ba8" stroke-width="1.2" />
+              <g class="pl-tonearm-arm">
+                <!-- Counterweight -->
+                <rect
+                  x="236"
+                  y="24"
+                  width="12"
+                  height="16"
+                  rx="3"
+                  fill="#4f5b78"
+                  stroke="#8f9db9"
+                  stroke-width="1"
+                />
+                <!-- Main tube -->
+                <path
+                  d="M242 40 L242 152 L222 184"
+                  fill="none"
+                  stroke="url(#pl-arm-metal)"
+                  stroke-width="4.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <!-- Headshell & stylus -->
+                <g transform="translate(222 184) rotate(32)">
+                  <rect
+                    x="-5"
+                    y="-2"
+                    width="10"
+                    height="22"
+                    rx="2.5"
+                    fill="#23293a"
+                    stroke="#98a7c7"
+                    stroke-width="1.1"
+                  />
+                  <circle cx="0" cy="18" r="2.2" fill="#ff89ad" class="pl-stylus-led" />
+                </g>
+              </g>
+            </g>
+          </svg>
+
+          <span class="pl-play-pill">
+            <span class="pl-play-dot" aria-hidden="true"></span>
+            <span data-el="play-state">播放中 · 点击暂停</span>
+          </span>
+        </button>
+      </div>
+
+      <!-- Right: Source Selector, Hog Mode Switch & Live Signal Path -->
+      <div class="pl-controls-col">
+        <!-- Control Strip 1: Source Sample-Rate Switcher -->
+        <div class="pl-panel">
+          <div class="pl-panel-head">
+            <span class="pl-label">音源采样率</span>
+            <span class="pl-mono-tag" data-el="bitrate-readout">
+              9216 kbps · Float32 PCM
+            </span>
+          </div>
+
+          <div class="pl-rate-grid" role="radiogroup" aria-label="选择音源采样率">
+            <button
+              type="button"
+              class="pl-rate-btn"
+              role="radio"
+              aria-checked="false"
+              data-rate-btn="44.1"
+            >
+              <span class="pl-rate-main">44.1 kHz</span>
+              <span class="pl-rate-sub">16-bit FLAC</span>
+            </button>
+
+            <button
+              type="button"
+              class="pl-rate-btn"
+              role="radio"
+              aria-checked="false"
+              data-rate-btn="96"
+            >
+              <span class="pl-rate-main">96 kHz</span>
+              <span class="pl-rate-sub">24-bit Hi-Res</span>
+            </button>
+
+            <button
+              type="button"
+              class="pl-rate-btn is-active"
+              role="radio"
+              aria-checked="true"
+              data-rate-btn="192"
+            >
+              <span class="pl-rate-main">192 kHz</span>
+              <span class="pl-rate-sub">24-bit Master</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Control Strip 2: Core Audio Hog Mode Switch -->
+        <div class="pl-panel pl-hog-row">
+          <div class="pl-hog-info">
+            <span class="pl-label">Core Audio Hog Mode</span>
+            <span class="pl-hog-desc" data-el="hog-desc">
+              硬件独占锁定 · 逐曲对齐原生采样率
+            </span>
+          </div>
+
+          <button
+            type="button"
+            class="pl-switch"
+            role="switch"
+            aria-checked="true"
+            data-el="hog-toggle"
+            aria-label="切换 Core Audio Hog Mode 独占直通"
+          >
+            <span class="pl-switch-track">
+              <span class="pl-switch-thumb"></span>
+            </span>
+            <span class="pl-switch-label" data-el="hog-state">
+              ON
+            </span>
+          </button>
+        </div>
+
+        <!-- Live Signal Chain Strip -->
+        <div class="pl-chain-wrap" aria-label="实时音频信号链路">
+          <div class="pl-chain-grid">
+            <!-- Node 1: Source -->
+            <div class="pl-node">
+              <div class="pl-node-top">
+                <span class="pl-node-idx">01</span>
+                <span class="pl-node-name">音源</span>
+              </div>
+              <div class="pl-node-val" data-el="chain-src">
+                192 kHz
+              </div>
+              <div class="pl-node-meta" data-el="chain-fmt">
+                24-bit FLAC
+              </div>
+            </div>
+
+            <div class="pl-flow-arrow" aria-hidden="true">
+              <span class="pl-flow-pulse"></span>
+            </div>
+
+            <!-- Node 2: SPSC Lock-Free Ring Buffer -->
+            <div class="pl-node">
+              <div class="pl-node-top">
+                <span class="pl-node-idx">02</span>
+                <span class="pl-node-name">SPSC 无锁缓冲</span>
+              </div>
+              <div class="pl-buf-bar" aria-hidden="true">
+                <div class="pl-buf-fill" data-el="spsc-fill" style="width: 78%"></div>
+              </div>
+              <div class="pl-node-meta pl-split-meta">
+                <span>64B 对齐</span>
+                <strong data-el="spsc-pct">78%</strong>
+              </div>
+            </div>
+
+            <div class="pl-flow-arrow" aria-hidden="true">
+              <span class="pl-flow-pulse"></span>
+            </div>
+
+            <!-- Node 3: libebur128 Loudness -->
+            <div class="pl-node">
+              <div class="pl-node-top">
+                <span class="pl-node-idx">03</span>
+                <span class="pl-node-name">libebur128</span>
+              </div>
+              <div class="pl-node-val">-18 LUFS</div>
+              <div class="pl-node-meta" data-el="lufs-meta">
+                只降不升 · -2.4 dB
+              </div>
+            </div>
+
+            <div class="pl-flow-arrow" aria-hidden="true">
+              <span class="pl-flow-pulse"></span>
+            </div>
+
+            <!-- Node 4: DAC Hardware Level -->
+            <div class="pl-node pl-node-dac" data-el="dac-node">
+              <div class="pl-node-top">
+                <span class="pl-node-idx">04</span>
+                <span class="pl-node-name">DAC 硬件电平</span>
+              </div>
+              <div class="pl-node-val" data-el="chain-dac">
+                192.0 kHz
+              </div>
+              <div class="pl-node-meta" data-el="chain-dac-meta">
+                硬件租约 · 直出
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .bespoke-stage[data-showcase='purelisten'] {
+    margin-block: 28px 10px;
+  }
+
+  .pl-deck {
+    --pl-accent: var(--body-accent, #be3b6a);
+    --pl-accent-soft: var(--body-mix, rgba(190, 59, 106, 0.12));
+    --pl-ok: #0f8a5f;
+    --pl-ok-bg: rgba(15, 138, 95, 0.12);
+    --pl-warn: #b45309;
+    --pl-warn-bg: rgba(180, 83, 9, 0.13);
+    --pl-surface: var(--card);
+    --pl-sub: color-mix(in srgb, var(--ink) 4%, var(--card));
+    --pl-bay: #121520;
+    --pl-bay-edge: #2c3550;
+
+    background: var(--pl-surface);
+    border: 2px solid var(--border);
+    border-radius: 18px;
+    box-shadow: 0 12px 30px -14px var(--shadow);
+    padding: 20px;
+    display: grid;
+    gap: 18px;
+    overflow: hidden;
+  }
+
+  :global([data-theme='dark']) .pl-deck {
+    --pl-accent: var(--body-accent, #ff89ad);
+    --pl-accent-soft: var(--body-mix, rgba(255, 137, 173, 0.16));
+    --pl-ok: #4ade80;
+    --pl-ok-bg: rgba(74, 222, 128, 0.14);
+    --pl-warn: #fbbf24;
+    --pl-warn-bg: rgba(251, 191, 36, 0.16);
+    --pl-sub: color-mix(in srgb, #ffffff 5%, var(--card));
+    --pl-bay: #0c0f18;
+    --pl-bay-edge: #384668;
+  }
+
+  .pl-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .pl-brand-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .pl-chip-brand {
+    font-family: var(--pixel);
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    color: var(--ink);
+    background: var(--pl-sub);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 5px 10px;
+  }
+
+  .pl-editions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .pl-ed-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    background: var(--pl-sub);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 4px 10px;
+  }
+
+  .pl-ed-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex: none;
+  }
+
+  .pl-ed-badge.is-pub .pl-ed-dot {
+    background: var(--pl-ok);
+  }
+
+  .pl-ed-badge.is-local .pl-ed-dot {
+    background: var(--pl-accent);
+  }
+
+  .pl-led-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 13px;
+    border-radius: 999px;
+    font-family: var(--pixel);
+    font-size: 12px;
+    letter-spacing: 0.05em;
+    border: 1.5px solid var(--pl-ok);
+    background: var(--pl-ok-bg);
+    color: var(--pl-ok);
+    transition:
+      border-color 200ms ease,
+      background-color 200ms ease,
+      color 200ms ease;
+  }
+
+  .pl-led-pill[data-led='src'] {
+    border-color: var(--pl-warn);
+    background: var(--pl-warn-bg);
+    color: var(--pl-warn);
+  }
+
+  .pl-led-pill[data-led='paused'] {
+    border-color: var(--line);
+    background: var(--pl-sub);
+    color: var(--muted);
+  }
+
+  .pl-led-lamp {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 10px currentColor;
+    flex: none;
+  }
+
+  .pl-led-pill[data-led='paused'] .pl-led-lamp {
+    box-shadow: none;
+    opacity: 0.5;
+  }
+
+  .pl-led-sub {
+    font-family: var(--font);
+    font-size: 11px;
+    font-weight: 700;
+    padding-left: 6px;
+    border-left: 1px solid currentColor;
+    opacity: 0.9;
+  }
+
+  .pl-stage {
+    display: grid;
+    grid-template-columns: minmax(0, 290px) minmax(0, 1fr);
+    gap: 18px;
+    align-items: stretch;
+  }
+
+  /* Left: Vinyl Turntable Bay */
+  .pl-turntable-bay {
+    background:
+      radial-gradient(circle at 26% 18%, rgba(255, 137, 173, 0.14), transparent 52%), var(--pl-bay);
+    border: 1.5px solid var(--pl-bay-edge);
+    border-radius: 14px;
+    padding: 14px;
+    display: grid;
+    place-items: center;
+    min-width: 0;
+  }
+
+  .pl-platter-btn {
+    width: 100%;
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    border-radius: 12px;
+    padding: 4px;
+    color: #edf4ff;
+    transition: transform 160ms ease;
+  }
+
+  .pl-platter-btn:hover {
+    transform: translateY(-1px);
+  }
+
+  .pl-turntable-svg {
+    width: min(100%, 248px);
+    height: auto;
+    overflow: visible;
+  }
+
+  .pl-vinyl-rotor {
+    transform-origin: 132px 144px;
+    animation: pl-spin 6.5s linear infinite;
+  }
+
+  .pl-deck[data-playing='false'] .pl-vinyl-rotor {
+    animation-play-state: paused;
+  }
+
+  .pl-tonearm-arm {
+    transform-origin: 242px 54px;
+    transform: rotate(0deg);
+    transition: transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .pl-deck[data-playing='false'] .pl-tonearm-arm {
+    transform: rotate(-24deg);
+  }
+
+  .pl-deck[data-playing='false'] .pl-stylus-led {
+    opacity: 0.28;
+  }
+
+  .pl-play-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #e6eefc;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 999px;
+    padding: 5px 12px;
+  }
+
+  .pl-play-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #ff89ad;
+    box-shadow: 0 0 8px #ff89ad;
+  }
+
+  .pl-deck[data-playing='false'] .pl-play-dot {
+    background: #8b99b5;
+    box-shadow: none;
+  }
+
+  /* Right Controls */
+  .pl-controls-col {
+    display: grid;
+    gap: 14px;
+    min-width: 0;
+    align-content: space-between;
+  }
+
+  .pl-panel {
+    background: var(--pl-sub);
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    padding: 13px 14px;
+    display: grid;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .pl-panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .pl-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .pl-mono-tag {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pl-rate-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .pl-rate-btn {
+    display: grid;
+    gap: 3px;
+    text-align: left;
+    padding: 10px 11px;
+    border-radius: 10px;
+    border: 1.5px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+    min-width: 0;
+    transition:
+      border-color 160ms ease,
+      background-color 160ms ease,
+      transform 160ms ease;
+  }
+
+  .pl-rate-btn:hover {
+    border-color: var(--pl-accent);
+    transform: translateY(-1px);
+  }
+
+  .pl-rate-btn.is-active {
+    border-color: var(--pl-accent);
+    background: var(--pl-accent-soft);
+    box-shadow: inset 0 0 0 1px var(--pl-accent);
+  }
+
+  .pl-rate-main {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pl-rate-sub {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Hog Mode Toggle */
+  .pl-hog-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .pl-hog-info {
+    display: grid;
+    gap: 3px;
+    min-width: 0;
+  }
+
+  .pl-hog-desc {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .pl-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 5px 10px 5px 6px;
+    border-radius: 999px;
+    border: 1.5px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+    transition: border-color 180ms ease;
+  }
+
+  .pl-switch[aria-checked='true'] {
+    border-color: var(--pl-ok);
+  }
+
+  .pl-switch-track {
+    width: 40px;
+    height: 22px;
+    border-radius: 999px;
+    background: var(--line);
+    position: relative;
+    transition: background-color 180ms ease;
+    display: block;
+  }
+
+  .pl-switch[aria-checked='true'] .pl-switch-track {
+    background: var(--pl-ok);
+  }
+
+  .pl-switch-thumb {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .pl-switch[aria-checked='true'] .pl-switch-thumb {
+    transform: translateX(18px);
+  }
+
+  .pl-switch-label {
+    font-family: var(--pixel);
+    font-size: 12px;
+    min-width: 24px;
+    text-align: center;
+    color: var(--ink);
+  }
+
+  /* Signal Chain */
+  .pl-chain-wrap {
+    background: var(--pl-sub);
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    padding: 13px;
+    min-width: 0;
+  }
+
+  .pl-chain-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 18px minmax(0, 1.15fr) 18px minmax(0, 1.05fr) 18px minmax(
+        0,
+        1.15fr
+      );
+    align-items: stretch;
+    gap: 6px;
+  }
+
+  .pl-node {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px;
+    display: grid;
+    gap: 5px;
+    min-width: 0;
+    align-content: space-between;
+  }
+
+  .pl-node-dac {
+    border-color: var(--pl-ok);
+    background: color-mix(in srgb, var(--pl-ok) 6%, var(--card));
+    transition:
+      border-color 200ms ease,
+      background-color 200ms ease;
+  }
+
+  .pl-deck[data-hog='false'] .pl-node-dac {
+    border-color: var(--pl-warn);
+    background: color-mix(in srgb, var(--pl-warn) 8%, var(--card));
+  }
+
+  .pl-node-top {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+  }
+
+  .pl-node-idx {
+    font-family: var(--pixel);
+    font-size: 10px;
+    color: var(--muted);
+  }
+
+  .pl-node-name {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .pl-node-val {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .pl-node-meta {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .pl-split-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .pl-split-meta strong {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pl-buf-bar {
+    height: 8px;
+    border-radius: 999px;
+    background: var(--line);
+    overflow: hidden;
+  }
+
+  .pl-buf-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--pl-accent), var(--pl-ok));
+    transition: width 260ms ease;
+  }
+
+  .pl-flow-arrow {
+    position: relative;
+    display: grid;
+    place-items: center;
+  }
+
+  .pl-flow-arrow::before {
+    content: '';
+    width: 100%;
+    height: 2px;
+    background: var(--line);
+    border-radius: 2px;
+  }
+
+  .pl-flow-pulse {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--pl-ok);
+    box-shadow: 0 0 8px var(--pl-ok);
+    animation: pl-pulse-x 1.4s linear infinite;
+  }
+
+  .pl-deck[data-hog='false'] .pl-flow-pulse {
+    background: var(--pl-warn);
+    box-shadow: 0 0 8px var(--pl-warn);
+  }
+
+  .pl-deck[data-playing='false'] .pl-flow-pulse {
+    animation-play-state: paused;
+    opacity: 0.25;
+  }
+
+  @keyframes pl-spin {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes pl-pulse-x {
+    0% {
+      transform: translateX(-8px);
+      opacity: 0;
+    }
+    25% {
+      opacity: 1;
+    }
+    75% {
+      opacity: 1;
+    }
+    100% {
+      transform: translateX(8px);
+      opacity: 0;
+    }
+  }
+
+  @media (max-width: 960px) {
+    .pl-stage {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .pl-turntable-svg {
+      width: min(100%, 220px);
+    }
+  }
+
+  @media (max-width: 680px) {
+    .pl-deck {
+      padding: 14px;
+    }
+
+    .pl-rate-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .pl-chain-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 8px;
+    }
+
+    .pl-flow-arrow {
+      height: 12px;
+    }
+
+    .pl-flow-arrow::before {
+      width: 2px;
+      height: 100%;
+    }
+
+    .pl-flow-pulse {
+      animation: pl-pulse-y 1.2s linear infinite;
+    }
+  }
+
+  @keyframes pl-pulse-y {
+    0% {
+      transform: translateY(-5px);
+      opacity: 0;
+    }
+    50% {
+      opacity: 1;
+    }
+    100% {
+      transform: translateY(5px);
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pl-vinyl-rotor,
+    .pl-flow-pulse {
+      animation: none !important;
+    }
+
+    .pl-tonearm-arm,
+    .pl-switch-thumb,
+    .pl-buf-fill {
+      transition: none !important;
+    }
+  }
+</style>
+
+<script>
+  ;(function () {
+    const PROFILES: Record<
+      string,
+      {
+        rate: string
+        dacRate: string
+        depth: string
+        fmt: string
+        bitrate: string
+        lufs: string
+      }
+    > = {
+      '44.1': {
+        rate: '44.1 kHz',
+        dacRate: '44.1 kHz',
+        depth: '16-BIT FLAC',
+        fmt: '16-bit FLAC',
+        bitrate: '1411 kbps · Float32 PCM',
+        lufs: '只降不升 · -1.8 dB',
+      },
+      '96': {
+        rate: '96 kHz',
+        dacRate: '96.0 kHz',
+        depth: '24-BIT HI-RES',
+        fmt: '24-bit Hi-Res',
+        bitrate: '4608 kbps · Float32 PCM',
+        lufs: '只降不升 · -2.1 dB',
+      },
+      '192': {
+        rate: '192 kHz',
+        dacRate: '192.0 kHz',
+        depth: '24-BIT MASTER',
+        fmt: '24-bit Master',
+        bitrate: '9216 kbps · Float32 PCM',
+        lufs: '只降不升 · -2.4 dB',
+      },
+    }
+
+    function initPureListen() {
+      const roots = document.querySelectorAll<HTMLElement>('[data-showcase="purelisten"]')
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+      roots.forEach((root) => {
+        if (root.dataset.bound === '1') return
+        root.dataset.bound = '1'
+
+        const deck = root.querySelector<HTMLElement>('.pl-deck')
+        const playBtn = root.querySelector<HTMLButtonElement>('[data-el="play-toggle"]')
+        const playState = root.querySelector<HTMLElement>('[data-el="play-state"]')
+        const hogBtn = root.querySelector<HTMLButtonElement>('[data-el="hog-toggle"]')
+        const hogState = root.querySelector<HTMLElement>('[data-el="hog-state"]')
+        const hogDesc = root.querySelector<HTMLElement>('[data-el="hog-desc"]')
+        const rateBtns = root.querySelectorAll<HTMLButtonElement>('[data-rate-btn]')
+
+        const ledPill = root.querySelector<HTMLElement>('.pl-led-pill')
+        const ledLabel = root.querySelector<HTMLElement>('[data-el="led-label"]')
+        const ledSub = root.querySelector<HTMLElement>('[data-el="led-sub"]')
+
+        const vinylRate = root.querySelector<SVGTextElement>('[data-el="vinyl-rate"]')
+        const vinylDepth = root.querySelector<SVGTextElement>('[data-el="vinyl-depth"]')
+        const bitrateReadout = root.querySelector<HTMLElement>('[data-el="bitrate-readout"]')
+        const chainSrc = root.querySelector<HTMLElement>('[data-el="chain-src"]')
+        const chainFmt = root.querySelector<HTMLElement>('[data-el="chain-fmt"]')
+        const lufsMeta = root.querySelector<HTMLElement>('[data-el="lufs-meta"]')
+        const chainDac = root.querySelector<HTMLElement>('[data-el="chain-dac"]')
+        const chainDacMeta = root.querySelector<HTMLElement>('[data-el="chain-dac-meta"]')
+        const spscFill = root.querySelector<HTMLElement>('[data-el="spsc-fill"]')
+        const spscPct = root.querySelector<HTMLElement>('[data-el="spsc-pct"]')
+
+        if (!deck) return
+
+        let playing = true
+        let hogMode = true
+        let activeRate = '192'
+        let phase = 0
+
+        function render() {
+          const prof = PROFILES[activeRate] || PROFILES['192']
+          deck!.dataset.playing = String(playing)
+          deck!.dataset.hog = String(hogMode)
+          deck!.dataset.rate = activeRate
+
+          if (playBtn) playBtn.setAttribute('aria-pressed', String(playing))
+          if (playState) {
+            playState.textContent = playing ? '播放中 · 点击暂停' : '已暂停 · 独占已释放'
+          }
+
+          if (hogBtn) hogBtn.setAttribute('aria-checked', String(hogMode))
+          if (hogState) hogState.textContent = hogMode ? 'ON' : 'OFF'
+          if (hogDesc) {
+            hogDesc.textContent = hogMode
+              ? '硬件独占锁定 · 逐曲对齐原生采样率'
+              : '共享混音器模式 · 系统重采样至 48 kHz'
+          }
+
+          rateBtns.forEach((btn) => {
+            const on = btn.dataset.rateBtn === activeRate
+            btn.classList.toggle('is-active', on)
+            btn.setAttribute('aria-checked', String(on))
+          })
+
+          if (vinylRate) vinylRate.textContent = prof.rate
+          if (vinylDepth) vinylDepth.textContent = prof.depth
+          if (bitrateReadout) bitrateReadout.textContent = prof.bitrate
+          if (chainSrc) chainSrc.textContent = prof.rate
+          if (chainFmt) chainFmt.textContent = prof.fmt
+          if (lufsMeta) lufsMeta.textContent = prof.lufs
+
+          if (chainDac) {
+            chainDac.textContent = hogMode ? prof.dacRate : '48.0 kHz'
+          }
+          if (chainDacMeta) {
+            chainDacMeta.textContent = hogMode ? '硬件租约 · 直出' : '系统 SRC 重采样'
+          }
+
+          if (ledPill && ledLabel && ledSub) {
+            if (!playing) {
+              ledPill.dataset.led = 'paused'
+              ledLabel.textContent = 'IDLE'
+              ledSub.textContent = '已归还权限'
+            } else if (hogMode) {
+              ledPill.dataset.led = 'bitperfect'
+              ledLabel.textContent = 'BIT-PERFECT'
+              ledSub.textContent = '0 SRC'
+            } else {
+              ledPill.dataset.led = 'src'
+              ledLabel.textContent = 'SYSTEM SRC'
+              ledSub.textContent = '48 kHz'
+            }
+          }
+
+          if (!playing && spscFill && spscPct) {
+            spscFill.style.width = '0%'
+            spscPct.textContent = '0%'
+          } else if (reduced && spscFill && spscPct) {
+            spscFill.style.width = '78%'
+            spscPct.textContent = '78%'
+          }
+        }
+
+        playBtn?.addEventListener('click', () => {
+          playing = !playing
+          render()
+        })
+
+        hogBtn?.addEventListener('click', () => {
+          hogMode = !hogMode
+          render()
+        })
+
+        rateBtns.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const rate = btn.dataset.rateBtn
+            if (!rate) return
+            activeRate = rate
+            render()
+          })
+        })
+
+        render()
+
+        if (!reduced) {
+          const timer = window.setInterval(() => {
+            if (!root.isConnected) {
+              window.clearInterval(timer)
+              return
+            }
+            if (!playing) return
+            phase += 0.45
+            const base = activeRate === '192' ? 79 : activeRate === '96' ? 75 : 72
+            const pct = Math.round(base + Math.sin(phase) * 5 + Math.cos(phase * 1.9) * 2)
+            if (spscFill) spscFill.style.width = `${pct}%`
+            if (spscPct) spscPct.textContent = `${pct}%`
+          }, 320)
+        }
+      })
+    }
+
+    initPureListen()
+    document.addEventListener('astro:page-load', initPureListen)
+  })()
+</script>

@@ -1,0 +1,80 @@
+---
+import type { Project } from '../../data/projects'
+
+import Aitank from './aitank.astro'
+import Awake from './awake.astro'
+import Bili from './bili.astro'
+import ClassWorkbench from './class.astro'
+import Codec from './codec.astro'
+import Express from './express.astro'
+import FetchRouter from './fetch.astro'
+import Glass from './glass.astro'
+import Iterator from './iterator.astro'
+import Levitation from './levitation.astro'
+import Lidsleep from './lidsleep.astro'
+import Liquid from './liquid.astro'
+import Lyric from './lyric.astro'
+import Memorie from './memorie.astro'
+import Mist from './mist.astro'
+import Moontone from './moontone.astro'
+import Notice from './notice.astro'
+import Perf from './perf.astro'
+import Playlist from './playlist.astro'
+import Purelisten from './purelisten.astro'
+import Route from './route.astro'
+import Sandlab from './sandlab.astro'
+import Skylark from './skylark.astro'
+import Sleep from './sleep.astro'
+import Spark from './spark.astro'
+import Tallworld from './tallworld.astro'
+import Tankv3 from './tankv3.astro'
+import Update from './update.astro'
+import Voice from './voice.astro'
+import Zoom from './zoom.astro'
+
+interface Props {
+  p: Project
+}
+
+const { p } = Astro.props
+
+const registry = {
+  aitank: Aitank,
+  awake: Awake,
+  bili: Bili,
+  class: ClassWorkbench,
+  codec: Codec,
+  express: Express,
+  fetch: FetchRouter,
+  glass: Glass,
+  iterator: Iterator,
+  levitation: Levitation,
+  lidsleep: Lidsleep,
+  liquid: Liquid,
+  lyric: Lyric,
+  memorie: Memorie,
+  mist: Mist,
+  moontone: Moontone,
+  notice: Notice,
+  perf: Perf,
+  playlist: Playlist,
+  purelisten: Purelisten,
+  route: Route,
+  sandlab: Sandlab,
+  skylark: Skylark,
+  sleep: Sleep,
+  spark: Spark,
+  tallworld: Tallworld,
+  tankv3: Tankv3,
+  update: Update,
+  voice: Voice,
+  zoom: Zoom,
+} as const
+
+type ShowcaseId = keyof typeof registry
+const Component = registry[p.id as ShowcaseId]
+---
+
+<div id="interactive-stage" class="showcase-host">
+  {Component && <Component p={p} />}
+</div>

@@ -1,0 +1,161 @@
+---
+import type { Project } from '../data/projects'
+import { collections } from '../data/projects'
+import { colors, iconFor } from '../data/identity'
+import Icon from './Icon.astro'
+
+interface Props {
+  p: Project
+  eager?: boolean
+}
+const { p, eager = false } = Astro.props
+const icon = iconFor(p.id)
+const loading = eager ? 'eager' : 'lazy'
+const decoding = eager ? 'sync' : 'async'
+---
+
+<div
+  class:list={['cover-plaque', 'skin-' + p.skin, { 'has-icon': Boolean(icon) }]}
+  style={'--tint:' + colors[p.id]}
+  aria-hidden="true"
+>
+  <div class="plaque-top">
+    <span class="plaque-dot"></span>
+    <span class="plaque-cat">{collections[p.collection]}</span>
+    <span class="plaque-plat">{p.platform}</span>
+  </div>
+  <div class="plaque-center">
+    {icon ? (
+      <img
+        src={icon}
+        alt=""
+        width="92"
+        height="92"
+        loading={loading}
+        decoding={decoding}
+        class="plaque-icon"
+      />
+    ) : (
+      <div class="plaque-emblem">
+        <Icon name={p.collection} size={36} />
+      </div>
+    )}
+    <div class="plaque-name">{p.alias.match(/[a-z]/i) ? p.alias : p.title}</div>
+    <p class="plaque-intro">{p.intro}</p>
+  </div>
+  <div class="plaque-tags">
+    {p.tags.slice(0, 3).map((tag) => (
+      <span>{tag}</span>
+    ))}
+  </div>
+</div>
+
+<style>
+  .cover-plaque {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: 18px;
+    padding: 24px 26px;
+    min-height: 300px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 22px;
+    background: color-mix(in srgb, var(--panel, var(--card)) 72%, var(--card));
+    border: 1.5px solid color-mix(in srgb, var(--copy, var(--ink)) 14%, transparent);
+    box-shadow: 0 18px 42px #0b16301e;
+    color: var(--copy, var(--ink));
+  }
+  .cover-plaque:before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent, var(--tint)), transparent 82%);
+  }
+  .skin-arcade.cover-plaque {
+    border-radius: 4px;
+    border: 2px solid color-mix(in srgb, var(--accent, var(--tint)) 65%, transparent);
+    box-shadow: 6px 6px var(--arcade-shadow, #142830);
+  }
+  .plaque-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font:
+      600 12px/1.2 ui-monospace,
+      'SFMono-Regular',
+      var(--font);
+    color: var(--soft, var(--muted));
+  }
+  .plaque-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent, var(--tint));
+    flex: none;
+  }
+  .plaque-plat {
+    margin-left: auto;
+    opacity: 0.85;
+  }
+  .plaque-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 12px;
+    padding-block: 8px;
+  }
+  .plaque-icon {
+    width: 88px;
+    height: 88px;
+    border-radius: 22%;
+    filter: drop-shadow(0 10px 22px #0c17332b);
+  }
+  .plaque-emblem {
+    width: 78px;
+    height: 78px;
+    border-radius: 20px;
+    display: grid;
+    place-items: center;
+    color: var(--accent, var(--tint));
+    background: color-mix(in srgb, var(--accent, var(--tint)) 12%, transparent);
+    border: 1.5px solid color-mix(in srgb, var(--accent, var(--tint)) 30%, transparent);
+  }
+  .plaque-name {
+    font-size: clamp(22px, 2.3vw, 30px);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+  .skin-arcade .plaque-name {
+    font-family: var(--pixel);
+    font-weight: 400;
+  }
+  .skin-workshop .plaque-name {
+    font-family: ui-monospace, 'SFMono-Regular', var(--font);
+  }
+  .plaque-intro {
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: var(--soft, var(--muted));
+    max-width: 34ch;
+  }
+  .plaque-tags {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .plaque-tags span {
+    font-size: 12px;
+    font-weight: 560;
+    padding: 4px 10px;
+    border-radius: 999px;
+    color: var(--soft, var(--muted));
+    background: color-mix(in srgb, var(--copy, var(--ink)) 7%, transparent);
+    border: 1px solid color-mix(in srgb, var(--copy, var(--ink)) 10%, transparent);
+  }
+</style>
